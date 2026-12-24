@@ -1,52 +1,148 @@
 @import "tailwindcss";
 
-:root {
-  --ink: #1e3b32;
-  --pine: #15503d;
-  --pine-dark: #0e3d2f;
-  --paper: #faf9f5;
-  --surface: #ffffff;
-  --line: #e2e4d9;
-  --muted: #586b62;
-  --gold: #fae8bc;
-  --accent: #a84021;
+@theme {
+  --font-sans: var(--font-nunito), "Segoe UI", system-ui, sans-serif;
+
+  /* Teks kecil tetap terbaca di layar ponsel. */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.5;
+
+  --color-ink: #14251e;
+  --color-muted: #50625a;
+  --color-ground: #ffffff;
+  --color-mist: #f4f8f6;
+  --color-soft: #e4f0ea;
+  --color-soft-hover: #d3e6dc;
+  --color-line: #dde7e2;
+  --color-control: #80938a;
+
+  --color-brand: #0a7350;
+  --color-brand-deep: #075a3e;
+  --color-focus: #0a7350;
+  --color-side: #0c3b2d;
+  --color-sky: #d8edff;
+
+  --color-sun: #ffc53d;
+  --color-sun-soft: #fff1cc;
+  --color-sun-ink: #5f3f00;
+
+  --color-danger: #b3261e;
+  --color-danger-soft: #fdebe9;
+  --color-danger-line: #f7cfcb;
+
+  /* Satu warna tetap untuk tiap dimensi, selalu ditemani ikon atau nama. */
+  --color-plan: #f47230;
+  --color-plan-soft: #ffe8db;
+  --color-plan-ink: #873307;
+  --color-act: #257de0;
+  --color-act-soft: #dfecfc;
+  --color-act-ink: #11498c;
+  --color-care: #ee7fac;
+  --color-care-soft: #fde4ee;
+  --color-care-ink: #8f1f52;
+  --color-result: #6a4ce2;
+  --color-result-soft: #e9e5fd;
+  --color-result-ink: #4429ab;
+
+  /* Skala mutu: skor 4-1 dan kategori A-D, selalu ditemani angka atau huruf. */
+  --color-q4: #1f9d5a;
+  --color-q4-soft: #d3f3df;
+  --color-q4-ink: #0b5430;
+  --color-q3: #8bb81f;
+  --color-q3-soft: #e9f5c4;
+  --color-q3-ink: #435600;
+  --color-q2: #f2a600;
+  --color-q2-soft: #ffedbd;
+  --color-q2-ink: #6b4700;
+  --color-q1: #e5484d;
+  --color-q1-soft: #ffdfdd;
+  --color-q1-ink: #93201f;
 }
 
-* {
-  box-sizing: border-box;
+@layer base {
+  body {
+    background-color: var(--color-ground);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  dialog::backdrop {
+    background: rgb(12 59 45 / 0.5);
+  }
+
+  /* Mencegah iOS memperbesar layar saat kolom isian disentuh. */
+  @media (max-width: 640px) {
+    input,
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
 }
 
-html,
-body {
-  margin: 0;
-  padding: 0;
-  background-color: var(--paper);
-  color: var(--ink);
-  font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  -webkit-font-smoothing: antialiased;
+@layer components {
+  /* Bagian halaman dipisah garis tipis dan jarak, bukan kotak. */
+  .section {
+    @apply border-t border-line pt-7;
+  }
+
+  /* Tab bergaris bawah, untuk tombol (aria-pressed) maupun tautan (aria-current). */
+  .tab {
+    @apply inline-flex min-h-11 items-center gap-1.5 border-b-2 border-transparent text-sm font-bold text-muted transition hover:text-ink aria-pressed:border-brand aria-pressed:text-ink aria-[current=page]:border-brand aria-[current=page]:text-ink;
+  }
+
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-sm {
+    @apply min-h-9 px-3.5 text-xs;
+  }
+  .btn-primary {
+    @apply bg-brand text-white hover:bg-brand-deep;
+  }
+  .btn-secondary {
+    @apply bg-soft text-ink hover:bg-soft-hover;
+  }
+  .btn-danger {
+    @apply bg-danger text-white hover:opacity-90;
+  }
+
+  .field {
+    @apply w-full rounded-xl border border-control bg-white px-4 py-3 text-sm outline-none transition focus:border-focus focus:ring-3 focus:ring-focus/20;
+  }
+
+  .dialog {
+    @apply m-auto! w-[min(28rem,calc(100vw-2rem))] rounded-2xl bg-white p-6 text-ink shadow-2xl;
+  }
 }
 
-.font-editorial {
-  font-family: Georgia, "Iowan Old Style", Cambria, "Times New Roman", serif;
-}
-
-.sipena-grain {
-  position: relative;
-  isolation: isolate;
-}
-
-.sipena-grain::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.08;
-  mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+.font-number {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
 }
 
 .gauge-ring {
-  background: conic-gradient(var(--gauge-color, #1b6d54) var(--angle, 0deg), #e6ede6 0);
+  background: conic-gradient(var(--gauge-color, var(--color-brand)) var(--angle, 0deg), var(--color-soft) 0);
 }
 
 @media print {
@@ -57,7 +153,7 @@ body {
 
   body {
     background: #ffffff !important;
-    color: #183e35 !important;
+    color: var(--color-ink) !important;
     font-size: 11px !important;
   }
 
@@ -69,10 +165,17 @@ body {
     display: block !important;
   }
 
-  .print-card {
-    border: 1px solid #d5dfd7 !important;
-    box-shadow: none !important;
-    border-radius: 8px !important;
+  :root {
+    --text-xs: 8.5pt;
+    --text-sm: 9pt;
+    --spacing: 0.2rem;
+  }
+
+  h2 {
+    break-after: avoid;
+  }
+
+  tr {
     break-inside: avoid;
   }
 
@@ -83,5 +186,13 @@ body {
   * {
     print-color-adjust: exact !important;
     -webkit-print-color-adjust: exact !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
   }
 }

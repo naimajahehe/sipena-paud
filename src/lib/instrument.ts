@@ -17,7 +17,6 @@ export interface DimensionDefinition {
   shortName: string;
   objective: string;
   evidenceSource: string;
-  color: string;
   indicators: Omit<IndicatorItem, "dimensionIndex" | "dimensionId">[];
 }
 
@@ -78,7 +77,6 @@ export const DIMENSIONS: DimensionDefinition[] = [
       "Menilai kualitas perencanaan pembelajaran yang disusun pendidik agar sesuai kurikulum, tujuan pembelajaran, karakteristik anak, kebutuhan perkembangan, serta pengalaman belajar yang akan diberikan dan sesuai kebutuhan anak.",
     evidenceSource:
       "Telaah dokumen kurikulum operasional, perencanaan pembelajaran (RPPM/RPPH/modul ajar), rancangan asesmen, serta wawancara pendidik atau kepala satuan PAUD.",
-    color: "#1b6d54",
     indicators: [
       {
         code: "P01",
@@ -155,7 +153,6 @@ export const DIMENSIONS: DimensionDefinition[] = [
       "Menilai kesesuaian pelaksanaan kegiatan pembelajaran, pengelolaan kelas, interaksi guru dan anak, serta keterlibatan anak melalui kemampuan pendidik dalam mengelola tahapan kegiatan, memfasilitasi pengalaman bermain, membangun interaksi edukatif, dan merespons kebutuhan anak secara optimal.",
     evidenceSource:
       "Observasi langsung saat kegiatan pembelajaran berlangsung mulai dari kesiapan ruang, pembukaan, kegiatan inti, hingga kegiatan penutup.",
-    color: "#d99126",
     indicators: [
       {
         code: "L01",
@@ -239,7 +236,6 @@ export const DIMENSIONS: DimensionDefinition[] = [
       "Menilai kelayakan fisik, ketersediaan media, sarana, prasarana, pengaturan waktu dan lingkungan belajar dalam mendukung pembelajaran yang aman, nyaman, dan menyenangkan, serta dukungan inklusif agar anak belajar secara aman dan optimal.",
     evidenceSource:
       "Observasi fisik ruang dan lingkungan belajar, pemeriksaan media/alat main, jadwal kegiatan, serta wawancara pendidik atau kepala satuan PAUD.",
-    color: "#c9653b",
     indicators: [
       {
         code: "D01",
@@ -316,7 +312,6 @@ export const DIMENSIONS: DimensionDefinition[] = [
       "Menilai keberhasilan pelaksanaan program pembelajaran dalam mendukung perkembangan, pengalaman belajar anak secara menyeluruh, ketercapaian tujuan belajar, pelaksanaan asesmen autentik, refleksi pendidik, serta tindak lanjut perbaikan pembelajaran.",
     evidenceSource:
       "Telaah bukti capaian, catatan anekdot, hasil karya, foto/video kegiatan, catatan refleksi guru, dan wawancara pendidik. Gunakan bukti agregat tanpa mencantumkan identitas pribadi anak.",
-    color: "#4f72a8",
     indicators: [
       {
         code: "H01",

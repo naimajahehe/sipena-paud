@@ -2,44 +2,100 @@
 
 import {
   BookOpen,
+  ChevronDown,
   FlaskConical,
   History,
   Home,
   LogOut,
+  Plus,
   ShieldCheck,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { authClient } from "@/lib/auth-client";
+import {
+  discardAllAutosaves,
+  flushAllAutosaves,
+  useFailedAutosaves,
+} from "@/lib/autosave";
 import type { SessionUser } from "@/lib/session";
+import { LogoMark } from "./BrandArt";
 import { NewEvaluationButton } from "./NewEvaluationButton";
-import { SipenaLogoMark } from "./SipenaLogo";
+import { usePortal } from "./PortalProvider";
 
 interface AppShellProps {
   user: SessionUser;
   children: React.ReactNode;
 }
 
+interface NavItem {
+  href: string;
+  label: string;
+  shortLabel?: string;
+  icon: typeof Home;
+}
+
+function Avatar({ name }: { name: string }) {
+  const initials = name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => word[0])
+    .join("")
+    .toUpperCase();
+  return (
+    <span
+      aria-hidden="true"
+      className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-sun text-sm font-extrabold text-sun-ink"
+    >
+      {initials}
+    </span>
+  );
+}
+
 export function AppShell({ user, children }: AppShellProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const { confirm, startEvaluation } = usePortal();
+  const menuRef = useRef<HTMLDivElement | null>(null);
   const [signingOut, setSigningOut] = useState(false);
 
-  const navItems = [
+  // Halaman formulir sudah menampilkan status simpannya sendiri.
+  const failedElsewhere = useFailedAutosaves().filter((key) =>
+    key.startsWith("lab:")
+      ? pathname !== "/uji-instrumen"
+      : pathname !== `/evaluasi/${key.slice("evaluasi:".length)}`
+  );
+
+  const mainItems: NavItem[] = [
     { href: "/beranda", label: "Beranda", icon: Home },
     { href: "/riwayat", label: "Riwayat", icon: History },
-    { href: "/uji-instrumen", label: "Uji Instrumen", icon: FlaskConical },
+    { href: "/uji-instrumen", label: "Uji instrumen", shortLabel: "Uji", icon: FlaskConical },
     { href: "/panduan", label: "Panduan", icon: BookOpen },
-    ...(user.role === "admin"
-      ? [{ href: "/admin", label: "Admin", icon: ShieldCheck }]
-      : []),
   ];
+  const adminItems: NavItem[] =
+    user.role === "admin" ? [{ href: "/admin", label: "Rekap Admin", icon: ShieldCheck }] : [];
+
+  const isActive = (href: string) =>
+    pathname === href || pathname.startsWith(`${href}/`);
 
   async function handleSignOut() {
     setSigningOut(true);
     try {
+      const saved = await flushAllAutosaves();
+      if (
+        !saved &&
+        !(await confirm({
+          title: "Tetap keluar?",
+          message: "Ada isian yang belum tersimpan dan akan hilang.",
+          confirmLabel: "Keluar",
+          danger: true,
+        }))
+      ) {
+        return;
+      }
       await authClient.signOut();
+      discardAllAutosaves();
       router.push("/masuk");
       router.refresh();
     } finally {
@@ -47,142 +103,161 @@ export function AppShell({ user, children }: AppShellProps) {
     }
   }
 
+  // Formulir pengisian memakai seluruh layar tanpa menu.
+  if (/^\/evaluasi\/[^/]+$/.test(pathname)) return <>{children}</>;
+
+  const roleLabel = user.role === "admin" ? "Admin" : "Evaluator";
+  const renderSideLink = (item: NavItem) => {
+    const active = isActive(item.href);
+    return (
+      <Link
+        key={item.href}
+        href={item.href}
+        aria-current={active ? "page" : undefined}
+        className={`flex min-h-11 items-center gap-3 rounded-full px-4 font-bold transition ${
+          active ? "bg-soft text-brand" : "text-muted hover:bg-mist hover:text-ink"
+        }`}
+      >
+        <item.icon aria-hidden="true" className="h-5 w-5" />
+        {item.label}
+      </Link>
+    );
+  };
+
+  const renderTab = (item: NavItem) => {
+    const active = isActive(item.href);
+    return (
+      <Link
+        key={item.href}
+        href={item.href}
+        aria-current={active ? "page" : undefined}
+        className={`flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl text-xs ${
+          active ? "font-extrabold text-brand" : "font-semibold text-muted"
+        }`}
+      >
+        <item.icon aria-hidden="true" className="h-5 w-5" />
+        {item.shortLabel ?? item.label}
+      </Link>
+    );
+  };
+
   return (
-    <div className="min-h-screen bg-[#faf9f5] text-[#1e3b32]">
-      {/* Desktop Sidebar */}
-      <aside className="no-print fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-[#e2e4d9] bg-[#fffefa] px-4 py-6 lg:flex">
-        <Link href="/beranda" className="flex items-center gap-2.5 px-2">
-          <SipenaLogoMark className="h-10 w-10 shrink-0" />
-          <div>
-            <div className="text-xl font-extrabold tracking-tight text-[#1e3b32]">
-              SIPENA
-            </div>
-            <div className="text-[11px] font-medium text-[#586b62]">
-              Evaluasi PAUD · 38 Indikator
-            </div>
-          </div>
+    <div className="min-h-screen lg:pl-60 print:pl-0">
+      {/* Bilah atas, menu samping, dan isi halaman menyatu: satu warna tanpa garis pemisah. */}
+      <header className="no-print sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line bg-white px-4 sm:px-6 lg:-ml-60 lg:border-0 lg:pl-5 lg:pr-8">
+        <Link href="/beranda" className="flex items-center gap-2.5">
+          <LogoMark className="h-10 w-10 shrink-0" />
+          <span className="text-2xl font-extrabold">Tilik</span>
         </Link>
-
-        <nav className="mt-6 flex flex-col gap-1.5" aria-label="Navigasi utama">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const active =
-              pathname === item.href || pathname.startsWith(`${item.href}/`);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm transition ${
-                  active
-                    ? "bg-[#e1ede1] font-bold text-[#15503d]"
-                    : "font-medium text-[#51645b] hover:bg-[#eef3ec] hover:text-[#1e3b32]"
-                }`}
-              >
-                <Icon className="h-[18px] w-[18px] shrink-0" />
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
-        </nav>
-
-        <div className="mt-5">
-          <NewEvaluationButton className="w-full" />
-        </div>
-
-        <div className="mt-auto border-t border-[#e2e4d9] pt-4">
-          <div className="mb-3 rounded-xl bg-[#f4f7f2] p-3">
-            <div className="flex items-center justify-between gap-2">
-              <span className="truncate text-sm font-semibold text-[#1e3b32]">
-                {user.name}
-              </span>
-              <span
-                className={`shrink-0 rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
-                  user.role === "admin"
-                    ? "bg-[#fae8bc] text-[#784812]"
-                    : "bg-[#dff0e5] text-[#15503d]"
-                }`}
-              >
-                {user.role === "admin" ? "Admin" : "Evaluator"}
-              </span>
-            </div>
-            <p className="mt-0.5 truncate text-xs text-[#586b62]">{user.email}</p>
-            {user.institution && (
-              <p className="mt-1 truncate text-xs font-medium text-[#3b5549]">
-                {user.institution}
-              </p>
-            )}
-            <div className="mt-2 flex items-center gap-1.5 text-[11px] font-medium text-[#2d6d50]">
-              <span className="inline-block h-2 w-2 rounded-full bg-emerald-500" />
-              <span>Cloud Neon Postgres</span>
-            </div>
-          </div>
+        <div className="flex items-center gap-3">
+          <NewEvaluationButton className="btn btn-primary hidden lg:inline-flex" />
           <button
             type="button"
-            onClick={handleSignOut}
-            disabled={signingOut}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#dfe4d9] bg-white px-3 py-2 text-xs font-semibold text-[#586b62] transition hover:bg-[#fff3ec] hover:text-[#973f22]"
+            popoverTarget="menu-akun"
+            aria-label="Menu akun"
+            className="flex items-center gap-2.5 rounded-full text-left leading-tight lg:px-2 lg:py-1 lg:pr-3 lg:hover:bg-mist"
           >
-            <LogOut className="h-3.5 w-3.5" />
-            <span>{signingOut ? "Keluar..." : "Keluar Akun"}</span>
-          </button>
-        </div>
-      </aside>
-
-      {/* Mobile Top Header */}
-      <header className="no-print sticky top-0 z-20 flex items-center justify-between border-b border-[#e2e4d9] bg-[#fffefa]/95 px-4 py-3 backdrop-blur lg:hidden">
-        <Link href="/beranda" className="flex items-center gap-2">
-          <SipenaLogoMark className="h-8 w-8" />
-          <span className="text-lg font-extrabold tracking-tight text-[#1e3b32]">
-            SIPENA
-          </span>
-        </Link>
-        <div className="flex items-center gap-2">
-          <NewEvaluationButton label="Baru" variant="compact" />
-          <button
-            type="button"
-            onClick={handleSignOut}
-            disabled={signingOut}
-            title="Keluar akun"
-            className="rounded-xl border border-[#e2e4d9] bg-white p-2 text-[#586b62] hover:bg-[#fff3ec] hover:text-[#973f22]"
-          >
-            <LogOut className="h-4 w-4" />
+            <Avatar name={user.name} />
+            <span className="hidden lg:block">
+              <span className="block max-w-44 truncate text-sm font-bold">{user.name}</span>
+              <span className="block text-xs text-muted">{roleLabel}</span>
+            </span>
+            <ChevronDown aria-hidden="true" className="hidden h-4 w-4 text-muted lg:block" />
           </button>
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="mx-auto max-w-6xl px-4 pb-24 pt-6 sm:px-6 lg:ml-60 lg:px-10 lg:pb-12 lg:pt-8">
-        {children}
-        <footer className="no-print mt-12 border-t border-[#e2e4d9] pt-5 text-center text-xs text-[#66786e]">
-          SIPENA · Sistem Evaluasi Pembelajaran PAUD · 38 Indikator Tervalidasi Ahli &amp; Praktisi
-        </footer>
-      </main>
-
-      {/* Mobile Bottom Nav */}
-      <nav
-        aria-label="Navigasi seluler"
-        className="no-print fixed inset-x-0 bottom-0 z-30 grid border-t border-[#e2e4d9] bg-[#fffefa] px-1 py-1.5 lg:hidden"
-        style={{ gridTemplateColumns: `repeat(${navItems.length}, minmax(0, 1fr))` }}
+      <aside className="no-print fixed bottom-0 left-0 top-16 z-20 hidden w-60 overflow-y-auto bg-white px-3 py-4 lg:block">
+        <nav className="space-y-1" aria-label="Navigasi utama">
+          {mainItems.map(renderSideLink)}
+          {adminItems.length > 0 && (
+            <div className="mt-4 border-t border-line pt-4">{adminItems.map(renderSideLink)}</div>
+          )}
+        </nav>
+      </aside>
+      <div
+        ref={menuRef}
+        id="menu-akun"
+        popover="auto"
+        className="fixed inset-auto right-3 top-[4.25rem] m-0 w-64 lg:right-8 rounded-2xl border border-line bg-white p-2 text-ink shadow-xl"
       >
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          const active =
-            pathname === item.href || pathname.startsWith(`${item.href}/`);
-          return (
+        <div className="border-b border-line px-3 pb-3 pt-2 leading-tight">
+          <div className="truncate font-bold">{user.name}</div>
+          <div className="truncate text-sm text-muted">{user.email}</div>
+        </div>
+        <div className="pt-2">
+          {adminItems.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className={`flex flex-col items-center justify-center gap-1 rounded-lg py-1.5 text-[11px] transition ${
-                active
-                  ? "bg-[#e1ede1] font-bold text-[#15503d]"
-                  : "font-medium text-[#586b62]"
-              }`}
+              onClick={() => menuRef.current?.hidePopover()}
+              className="flex min-h-11 items-center gap-3 rounded-xl px-3 font-bold hover:bg-soft lg:hidden"
             >
-              <Icon className="h-4 w-4" />
-              <span className="truncate">{item.label}</span>
+              <item.icon aria-hidden="true" className="h-5 w-5" />
+              {item.label}
             </Link>
-          );
-        })}
+          ))}
+          <button
+            type="button"
+            onClick={handleSignOut}
+            disabled={signingOut}
+            className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 font-bold hover:bg-soft"
+          >
+            <LogOut aria-hidden="true" className="h-5 w-5" />
+            Keluar
+          </button>
+        </div>
+      </div>
+
+      <main className="mx-auto max-w-6xl px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-14 lg:pt-4 print:max-w-none print:p-0">
+        {failedElsewhere.length > 0 && (
+          <div
+            role="alert"
+            className="no-print mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger"
+          >
+            <span>
+              Isian terakhir Anda belum tersimpan. Jangan tutup tab ini.
+            </span>
+            <span className="flex gap-2">
+              <Link
+                href={
+                  failedElsewhere[0].startsWith("lab:")
+                    ? "/uji-instrumen"
+                    : `/evaluasi/${failedElsewhere[0].slice("evaluasi:".length)}`
+                }
+                className="btn btn-sm btn-secondary"
+              >
+                Buka isian
+              </Link>
+              <button
+                type="button"
+                onClick={() => void flushAllAutosaves()}
+                className="btn btn-sm btn-danger"
+              >
+                Coba lagi
+              </button>
+            </span>
+          </div>
+        )}
+        {children}
+      </main>
+
+      <nav
+        aria-label="Navigasi seluler"
+        className="no-print fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 items-end border-t border-line bg-white px-1 pb-[max(0.375rem,env(safe-area-inset-bottom))] pt-1.5 lg:hidden"
+      >
+        {mainItems.slice(0, 2).map(renderTab)}
+        <button
+          type="button"
+          onClick={startEvaluation}
+          className="flex flex-col items-center gap-0.5 text-xs font-bold text-brand"
+        >
+          <span className="-mt-6 grid h-13 w-13 place-items-center rounded-full border-4 border-white bg-brand text-white shadow-md">
+            <Plus aria-hidden="true" className="h-6 w-6" />
+          </span>
+          Baru
+        </button>
+        {mainItems.slice(2).map(renderTab)}
       </nav>
     </div>
   );

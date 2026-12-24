@@ -1,68 +1,55 @@
 import { desc, eq, sql } from "drizzle-orm";
-import {
-  AdminDashboardClient,
-  type AdminEvaluationItem,
-  type AdminUserItem,
-} from "@/components/AdminDashboardClient";
+import { AdminDashboardClient, type AdminUserItem } from "@/components/AdminDashboardClient";
 import { getDb } from "@/db";
 import { evaluations, user as userTable } from "@/db/schema";
+import {
+  getAdminStats,
+  listAdminEvaluations,
+  parseAdminFilters,
+} from "@/lib/admin-evaluations";
 import { requireAdmin } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminPage() {
+async function listUsers(): Promise<AdminUserItem[]> {
+  const rows = await getDb()
+    .select({
+      id: userTable.id,
+      name: userTable.name,
+      email: userTable.email,
+      role: userTable.role,
+      institution: userTable.institution,
+      evaluationCount: sql<number>`count(${evaluations.id})::int`,
+    })
+    .from(userTable)
+    .leftJoin(evaluations, eq(evaluations.userId, userTable.id))
+    .groupBy(userTable.id)
+    .orderBy(desc(userTable.createdAt));
+  return rows;
+}
+
+export default async function AdminPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const adminUser = await requireAdmin();
-  const db = getDb();
+  const params = await searchParams;
+  const showAccounts = params.tab === "akun";
+  const filters = parseAdminFilters(params);
 
-  const [evalRows, userRows] = await Promise.all([
-    db
-      .select({
-        evaluation: evaluations,
-        ownerName: userTable.name,
-        ownerEmail: userTable.email,
-        ownerInstitution: userTable.institution,
-      })
-      .from(evaluations)
-      .leftJoin(userTable, eq(evaluations.userId, userTable.id))
-      .orderBy(desc(evaluations.updatedAt)),
-    db
-      .select({
-        id: userTable.id,
-        name: userTable.name,
-        email: userTable.email,
-        role: userTable.role,
-        institution: userTable.institution,
-        createdAt: userTable.createdAt,
-        evaluationCount: sql<number>`cast(count(${evaluations.id}) as int)`,
-      })
-      .from(userTable)
-      .leftJoin(evaluations, eq(evaluations.userId, userTable.id))
-      .groupBy(userTable.id)
-      .orderBy(desc(userTable.createdAt)),
+  const [stats, list, users] = await Promise.all([
+    getAdminStats(),
+    showAccounts ? null : listAdminEvaluations(filters),
+    showAccounts ? listUsers() : [],
   ]);
-
-  const initialEvaluations: AdminEvaluationItem[] = evalRows.map((row) => ({
-    ...row.evaluation,
-    ownerName: row.ownerName ?? "",
-    ownerEmail: row.ownerEmail ?? "",
-    ownerInstitution: row.ownerInstitution ?? "",
-  }));
-
-  const initialUsers: AdminUserItem[] = userRows.map((row) => ({
-    id: row.id,
-    name: row.name,
-    email: row.email,
-    role: row.role,
-    institution: row.institution ?? "",
-    createdAt: row.createdAt.toISOString(),
-    evaluationCount: Number(row.evaluationCount ?? 0),
-  }));
 
   return (
     <AdminDashboardClient
       currentUserId={adminUser.id}
-      initialEvaluations={initialEvaluations}
-      initialUsers={initialUsers}
+      stats={stats}
+      evaluations={list && { ...list, filters }}
+      users={users}
     />
   );
 }

@@ -2,14 +2,16 @@
 
 import {
   ArrowLeft,
-  Cloud,
   Download,
   Eraser,
-  Loader2,
   Printer,
   Upload,
 } from "lucide-react";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { usePortal } from "@/components/PortalProvider";
+import { PageHeader } from "@/components/ui";
+import { SaveStatus } from "@/components/SaveStatus";
+import { getNewerLocalCopy, labQueueKey, sendJson, useAutosave } from "@/lib/autosave";
 import {
   ALL_INDICATORS,
   DIMENSIONS,
@@ -22,6 +24,7 @@ import {
   computeLinearWeightedKappa,
   formatDecimalId,
   formatProbId,
+  getHolmFeasibility,
   isValidScore,
 } from "@/lib/stats";
 
@@ -29,6 +32,7 @@ export interface LabState {
   title: string;
   raterCount: number;
   rows: number[][];
+  updatedAt?: string;
 }
 
 export interface CompletedEvalOption {
@@ -98,10 +102,21 @@ export function InstrumentLabClient({
   isAdmin,
 }: Props) {
   const [view, setView] = useState<"hub" | "aiken" | "kappa">("hub");
+  const { confirm, toast } = usePortal();
   const [isSimulation, setIsSimulation] = useState(false);
 
-  const [savedAiken, setSavedAiken] = useState<LabState>(initialAiken);
-  const [savedKappa, setSavedKappa] = useState<LabState>(initialKappa);
+  const [savedAiken, setSavedAiken] = useState<LabState>(
+    () => getNewerLocalCopy<LabState>(labQueueKey("aiken"), initialAiken.updatedAt) ?? initialAiken
+  );
+  const [savedKappa, setSavedKappa] = useState<LabState>(
+    () => getNewerLocalCopy<LabState>(labQueueKey("kappa"), initialKappa.updatedAt) ?? initialKappa
+  );
+  const aikenSave = useAutosave<LabState>(labQueueKey("aiken"), (lab, options) =>
+    sendJson("/api/labs/aiken", "PUT", lab, options)
+  );
+  const kappaSave = useAutosave<LabState>(labQueueKey("kappa"), (lab, options) =>
+    sendJson("/api/labs/kappa", "PUT", lab, options)
+  );
   const [simState, setSimState] = useState<LabState | null>(null);
 
   const [dimFilter, setDimFilter] = useState<number>(-1);
@@ -109,10 +124,8 @@ export function InstrumentLabClient({
   const [labMessage, setLabMessage] = useState("");
   const [pickA, setPickA] = useState("");
   const [pickB, setPickB] = useState("");
-  const [saveState, setSaveState] = useState<"saved" | "saving" | "error">("saved");
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const activeLab: LabState | null =
     view === "hub"
@@ -123,23 +136,6 @@ export function InstrumentLabClient({
           ? savedAiken
           : savedKappa;
 
-  const persistLab = useCallback((mode: "aiken" | "kappa", nextLab: LabState) => {
-    setSaveState("saving");
-    if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
-    saveTimerRef.current = setTimeout(async () => {
-      try {
-        const res = await fetch(`/api/labs/${mode}`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(nextLab),
-        });
-        setSaveState(res.ok ? "saved" : "error");
-      } catch {
-        setSaveState("error");
-      }
-    }, 550);
-  }, []);
-
   function updateActiveLab(updater: (prev: LabState) => LabState) {
     if (view === "hub" || !activeLab) return;
     const next = updater(activeLab);
@@ -149,10 +145,10 @@ export function InstrumentLabClient({
     }
     if (view === "aiken") {
       setSavedAiken(next);
-      persistLab("aiken", next);
+      aikenSave.edit(next);
     } else {
       setSavedKappa(next);
-      persistLab("kappa", next);
+      kappaSave.edit(next);
     }
   }
 
@@ -186,12 +182,17 @@ export function InstrumentLabClient({
     });
   }
 
-  function handleResizeExperts(nextCount: number) {
+  async function handleResizeExperts(nextCount: number) {
     if (!activeLab || view !== "aiken") return;
     if (
       nextCount < activeLab.raterCount &&
       activeLab.rows.some((r) => r.slice(nextCount).some(Boolean)) &&
-      !confirm("Hapus skor pada kolom ahli terakhir?")
+      !(await confirm({
+        title: "Kurangi jumlah ahli?",
+        message: "Skor pada kolom ahli terakhir akan dihapus.",
+        confirmLabel: "Kurangi",
+        danger: true,
+      }))
     ) {
       return;
     }
@@ -204,11 +205,15 @@ export function InstrumentLabClient({
     }));
   }
 
-  function handleResetLab() {
+  async function handleResetLab() {
     if (!activeLab) return;
-    if (!confirm("Kosongkan seluruh skor dan nama studi pada lembar ini?")) {
-      return;
-    }
+    const ok = await confirm({
+      title: "Kosongkan lembar?",
+      message: "Seluruh skor dan nama studi pada lembar ini akan dihapus.",
+      confirmLabel: "Kosongkan",
+      danger: true,
+    });
+    if (!ok) return;
     updateActiveLab((prev) => ({
       ...prev,
       title: "",
@@ -231,20 +236,23 @@ export function InstrumentLabClient({
         return;
       }
     }
-    alert("Semua skor pada tampilan ini sudah terisi.");
+    toast("Semua skor pada tampilan ini sudah terisi.");
   }
 
-  function handleCopyPairFromHistory() {
+  async function handleCopyPairFromHistory() {
     const evalA = completedEvaluations.find((e) => e.id === pickA);
     const evalB = completedEvaluations.find((e) => e.id === pickB);
     if (!evalA || !evalB || evalA.id === evalB.id) {
-      alert("Pilih dua evaluasi selesai yang berbeda.");
+      toast("Pilih dua evaluasi selesai yang berbeda.", "error");
       return;
     }
     if (
-      !confirm(
-        "Konfirmasi bahwa dua evaluator berbeda menilai sesi dan bukti yang sama. Ganti seluruh data pasangan?"
-      )
+      !(await confirm({
+        title: "Ganti data pasangan?",
+        message:
+          "Pastikan dua evaluator berbeda menilai sesi dan bukti yang sama. Seluruh skor di lembar ini akan diganti.",
+        confirmLabel: "Ganti",
+      }))
     ) {
       return;
     }
@@ -324,14 +332,14 @@ export function InstrumentLabClient({
     );
     const a = document.createElement("a");
     a.href = url;
-    a.download = `SIPENA-${isSimulation ? "simulasi-" : ""}${
+    a.download = `Tilik-${isSimulation ? "simulasi-" : ""}${
       isV ? "Aiken" : "Kappa"
     }-${withResults ? "hasil" : "skor"}-38.csv`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1500);
   }
 
-  function importScoresText(rawText: string) {
+  async function importScoresText(rawText: string) {
     if (!activeLab || view === "hub") return;
     try {
       const lines = rawText
@@ -397,9 +405,11 @@ export function InstrumentLabClient({
       }
 
       if (
-        !confirm(
-          `Impor ${TOTAL_INDICATORS} baris skor sesuai urutan P01–H10 dan ganti skor pada lembar ini?`
-        )
+        !(await confirm({
+          title: "Impor skor?",
+          message: `${TOTAL_INDICATORS} baris skor sesuai urutan P01–H10 akan mengganti skor pada lembar ini.`,
+          confirmLabel: "Impor",
+        }))
       ) {
         return;
       }
@@ -410,7 +420,7 @@ export function InstrumentLabClient({
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Format impor tidak valid.";
       setLabMessage(msg);
-      alert(msg);
+      toast(msg, "error");
     }
   }
 
@@ -419,9 +429,9 @@ export function InstrumentLabClient({
     if (!file) return;
     try {
       const text = await file.text();
-      importScoresText(text);
+      await importScoresText(text);
     } catch {
-      alert("File gagal dibaca. Simpan kembali sebagai CSV UTF-8.");
+      toast("File gagal dibaca. Simpan kembali sebagai CSV UTF-8.", "error");
     } finally {
       e.target.value = "";
     }
@@ -444,39 +454,29 @@ export function InstrumentLabClient({
 
     return (
       <div className="space-y-6">
-        <section className="rounded-3xl bg-[#174735] p-7 text-white sm:p-9">
-          <div className="text-xs font-bold uppercase tracking-widest text-[#d6ebdd]">
-            SIPENA · Metode Penelitian &amp; Psikometrika
-          </div>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
-            Uji Instrumen ({TOTAL_INDICATORS} Indikator)
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#e0eedd]">
-            Uji validitas isi setiap indikator oleh panel ahli (Aiken&apos;s V +
-            koreksi Holm) atau ukur kesepakatan antarpenilai dari dua evaluator
-            independen (Cohen&apos;s Kappa berbobot linear). Lembar kerja Anda
-            tersimpan otomatis di database cloud terpisah dari laporan mutu PAUD.
-          </p>
-        </section>
+        <PageHeader
+          title="Uji instrumen"
+          description={`Ukur kelayakan ${TOTAL_INDICATORS} indikator menurut para ahli, atau kesepakatan dua evaluator. Lembar kerja ini terpisah dari laporan mutu PAUD dan tersimpan otomatis.`}
+        />
 
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="section grid gap-x-14 gap-y-10 md:grid-cols-2">
           {/* Aiken's V Card */}
-          <section className="flex flex-col rounded-2xl border border-[#e2e4d9] bg-white p-6">
+          <section className="flex flex-col">
             <div className="flex items-center justify-between gap-2">
-              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#def1e4] font-serif text-3xl font-bold italic text-[#145444]">
+              <span className="grid h-12 w-12 place-items-center rounded-full bg-act-soft font-extrabold text-3xl text-act-ink">
                 V
               </span>
-              <span className="rounded-lg bg-[#eff5f0] px-2.5 py-1 text-xs font-semibold text-[#356654]">
+              <span className="text-xs font-bold text-muted">
                 {aikenComplete} / {TOTAL_INDICATORS} indikator lengkap
               </span>
             </div>
-            <h2 className="mt-4 text-xl font-bold text-[#1e3b32]">
+            <h2 className="mt-4 text-xl font-bold text-ink">
               Validitas Isi
             </h2>
-            <p className="text-sm font-semibold text-[#15503d]">
+            <p className="text-sm font-bold text-brand">
               Aiken&apos;s V &amp; Koreksi Holm ({savedAiken.raterCount} ahli)
             </p>
-            <p className="mt-2 text-sm text-[#586b62]">
+            <p className="mt-2 text-sm text-muted">
               Ukur tingkat relevansi tiap indikator terhadap dimensinya
               berdasarkan penilaian independen dari 3 hingga 25 ahli/praktisi.
             </p>
@@ -484,7 +484,7 @@ export function InstrumentLabClient({
               <button
                 type="button"
                 onClick={() => openMode("aiken", false)}
-                className="rounded-xl bg-[#15503d] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0e3d2f]"
+                className="btn btn-primary"
               >
                 {savedAiken.rows.flat().some(Boolean)
                   ? "Lanjutkan Lembar Kerja"
@@ -493,7 +493,7 @@ export function InstrumentLabClient({
               <button
                 type="button"
                 onClick={() => openMode("aiken", true)}
-                className="rounded-xl bg-[#edf1e9] px-4 py-2.5 text-sm font-semibold text-[#1e3b32] hover:bg-[#dce8dc]"
+                className="btn btn-secondary"
               >
                 Lihat Simulasi
               </button>
@@ -501,22 +501,22 @@ export function InstrumentLabClient({
           </section>
 
           {/* Kappa Card */}
-          <section className="flex flex-col rounded-2xl border border-[#e2e4d9] bg-white p-6">
+          <section className="flex flex-col">
             <div className="flex items-center justify-between gap-2">
-              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#fae8bd] font-serif text-3xl font-bold italic text-[#724817]">
+              <span className="grid h-12 w-12 place-items-center rounded-full bg-care-soft font-extrabold text-3xl text-care-ink">
                 κ
               </span>
-              <span className="rounded-lg bg-[#faf2de] px-2.5 py-1 text-xs font-semibold text-[#724817]">
+              <span className="text-xs font-bold text-muted">
                 {kappaComplete} / {TOTAL_INDICATORS} indikator lengkap
               </span>
             </div>
-            <h2 className="mt-4 text-xl font-bold text-[#1e3b32]">
+            <h2 className="mt-4 text-xl font-bold text-ink">
               Kesepakatan Evaluator
             </h2>
-            <p className="text-sm font-semibold text-[#8c5216]">
+            <p className="text-sm font-bold text-brand">
               Kappa Cohen Berbobot Linear (2 Evaluator)
             </p>
-            <p className="mt-2 text-sm text-[#586b62]">
+            <p className="mt-2 text-sm text-muted">
               Bandingkan skor dua evaluator independen yang mengamati sesi
               pembelajaran dan bukti yang sama (termasuk ambil langsung dari
               riwayat evaluasi selesai).
@@ -525,7 +525,7 @@ export function InstrumentLabClient({
               <button
                 type="button"
                 onClick={() => openMode("kappa", false)}
-                className="rounded-xl bg-[#15503d] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0e3d2f]"
+                className="btn btn-primary"
               >
                 {savedKappa.rows.flat().some(Boolean)
                   ? "Lanjutkan Lembar Kerja"
@@ -534,7 +534,7 @@ export function InstrumentLabClient({
               <button
                 type="button"
                 onClick={() => openMode("kappa", true)}
-                className="rounded-xl bg-[#edf1e9] px-4 py-2.5 text-sm font-semibold text-[#1e3b32] hover:bg-[#dce8dc]"
+                className="btn btn-secondary"
               >
                 Lihat Simulasi
               </button>
@@ -543,8 +543,8 @@ export function InstrumentLabClient({
         </div>
 
         {/* Order & References */}
-        <section className="rounded-2xl border border-[#e2e4d9] bg-white p-6 text-sm text-[#4a6056]">
-          <h2 className="text-lg font-bold text-[#1e3b32]">
+        <section className="section text-sm text-muted">
+          <h2 className="text-lg font-bold text-ink">
             Urutan 38 Indikator &amp; Alur Kerja Tim
           </h2>
           <p className="mt-2">
@@ -555,21 +555,21 @@ export function InstrumentLabClient({
           <p className="mt-2">
             Untuk mengisi bersama tim ahli, unduh lembar skor CSV kosong lalu
             bagikan kepada masing-masing penilai, gabungkan kolom skornya, dan
-            impor kembali ke SIPENA. Untuk dokumentasi skripsi/jurnal, klik{" "}
+            impor kembali ke Tilik. Untuk dokumentasi skripsi/jurnal, klik{" "}
             <strong>Cetak / Simpan PDF</strong> atau{" "}
             <strong>Unduh Hasil CSV</strong>.
           </p>
         </section>
 
-        <section className="rounded-2xl border border-[#e2e4d9] bg-white p-6 text-xs text-[#4a6056] space-y-2">
-          <h3 className="text-sm font-bold text-[#1e3b32]">Rujukan Metodologi</h3>
+        <section className="section space-y-2 text-xs text-muted">
+          <h3 className="text-sm font-bold text-ink">Rujukan Metodologi</h3>
           <p>
             Aiken, L. R. (1985).{" "}
             <a
               href="https://doi.org/10.1177/0013164485451012"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[#15503d] underline"
+              className="text-brand underline"
             >
               Three Coefficients for Analyzing the Reliability and Validity of
               Ratings
@@ -582,7 +582,7 @@ export function InstrumentLabClient({
               href="https://www.jstor.org/stable/4615733"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[#15503d] underline"
+              className="text-brand underline"
             >
               A Simple Sequentially Rejective Multiple Test Procedure
             </a>
@@ -594,7 +594,7 @@ export function InstrumentLabClient({
               href="https://doi.org/10.1037/h0026256"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[#15503d] underline"
+              className="text-brand underline"
             >
               Weighted kappa: Nominal scale agreement with provision for scaled
               disagreement or partial credit
@@ -608,7 +608,7 @@ export function InstrumentLabClient({
               href="https://doi.org/10.1007/s00357-021-09386-5"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[#15503d] underline"
+              className="text-brand underline"
             >
               A Comparison of Reliability Coefficients for Ordinal Rating Scales
             </a>
@@ -622,6 +622,8 @@ export function InstrumentLabClient({
   // WORKSHEET VIEW (Aiken or Kappa)
   if (!activeLab) return null;
   const isV = view === "aiken";
+  const activeSave = isV ? aikenSave : kappaSave;
+  const holmFeasibility = getHolmFeasibility(activeLab.raterCount, TOTAL_INDICATORS);
   const completedRows = countCompleteRows(activeLab);
 
   return (
@@ -631,7 +633,7 @@ export function InstrumentLabClient({
         <button
           type="button"
           onClick={() => setView("hub")}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#edf1e9] px-4 py-2 text-sm font-semibold text-[#1e3b32] hover:bg-[#dce8dc]"
+          className="btn btn-secondary"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Uji Instrumen</span>
@@ -639,31 +641,19 @@ export function InstrumentLabClient({
 
         <div className="flex flex-wrap items-center gap-2">
           {!isSimulation && (
-            <span className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-[#3c564a] ring-1 ring-[#e2e4d9]">
-              {saveState === "saving" ? (
-                <>
-                  <Loader2 className="h-3.5 w-3.5 animate-spin text-[#15503d]" />
-                  <span>Menyimpan...</span>
-                </>
-              ) : (
-                <>
-                  <Cloud className="h-3.5 w-3.5 text-emerald-600" />
-                  <span>Tersimpan di cloud</span>
-                </>
-              )}
-            </span>
+            <SaveStatus status={activeSave.status} onRetry={() => void activeSave.flush()} />
           )}
           <button
             type="button"
             onClick={() => openMode(view, !isSimulation)}
-            className="rounded-xl bg-[#edf1e9] px-3.5 py-2 text-xs font-semibold text-[#1e3b32] hover:bg-[#dce8dc]"
+            className="btn btn-sm btn-secondary"
           >
             {isSimulation ? "Buka Data Saya" : "Lihat Simulasi"}
           </button>
           <button
             type="button"
             onClick={() => handleDownloadCsv(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#ccdace] bg-white px-3.5 py-2 text-xs font-semibold text-[#1e3b32] hover:bg-[#f4f7f2]"
+            className="btn btn-sm btn-secondary"
           >
             <Download className="h-3.5 w-3.5" />
             <span>Unduh Hasil CSV</span>
@@ -671,7 +661,7 @@ export function InstrumentLabClient({
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#15503d] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0e3d2f]"
+            className="btn btn-sm btn-primary"
           >
             <Printer className="h-3.5 w-3.5" />
             <span>Cetak / PDF</span>
@@ -679,23 +669,30 @@ export function InstrumentLabClient({
         </div>
       </div>
 
+      {!isSimulation && activeSave.error && (
+        <p
+          role="alert"
+          className="no-print rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger"
+        >
+          {activeSave.error}
+        </p>
+      )}
+
       {/* Header & Controls */}
-      <section
-        className={`print-card rounded-2xl border p-6 ${
-          isSimulation
-            ? "border-[#e9d4a1] bg-[#fff7df]"
-            : "border-[#e2e4d9] bg-white"
-        }`}
-      >
-        <div className="text-xs font-bold uppercase tracking-widest text-[#356654]">
+      <section>
+        <div
+          className={`w-fit text-xs font-bold ${
+            isSimulation ? "rounded-full bg-sun-soft px-3 py-1 text-sun-ink" : "text-muted"
+          }`}
+        >
           {isSimulation
             ? "Data Simulasi · Perubahan Tidak Disimpan ke Cloud"
-            : "SIPENA · Lembar Kerja Uji Instrumen (38 Indikator)"}
+            : "Tilik · Lembar Kerja Uji Instrumen (38 Indikator)"}
         </div>
-        <h1 className="mt-1 text-2xl font-bold text-[#1e3b32]">
+        <h1 className="mt-1 text-2xl font-bold text-ink">
           {isV ? "Validitas Isi — Aiken's V" : "Kesepakatan Evaluator — Kappa Linear"}
         </h1>
-        <p className="mt-1 text-sm text-[#586b62]">
+        <p className="mt-1 text-sm text-muted">
           {isV
             ? `Penilaian relevansi tiap indikator oleh ${activeLab.raterCount} ahli independen (skala 1–4) dengan nilai p eksak satu sisi dan koreksi Holm untuk ${TOTAL_INDICATORS} uji.`
             : "Bandingkan skor 2 evaluator independen (A dan B) pada sesi observasi dan bukti yang sama."}
@@ -705,7 +702,7 @@ export function InstrumentLabClient({
           <div>
             <label
               htmlFor="lab-study-title"
-              className="mb-1 block text-xs font-semibold text-[#1e3b32]"
+              className="mb-1 block text-xs font-bold text-ink"
             >
               Nama Studi / Kode Sesi
             </label>
@@ -717,7 +714,7 @@ export function InstrumentLabClient({
                 updateActiveLab((prev) => ({ ...prev, title: e.target.value }))
               }
               placeholder="Misalnya: Validasi Instrumen PAUD · Putaran 1"
-              className="w-full rounded-xl border border-[#ccdace] bg-white px-3.5 py-2 text-sm outline-none focus:border-[#15503d]"
+              className="field py-2.5"
             />
           </div>
 
@@ -725,15 +722,15 @@ export function InstrumentLabClient({
             <div>
               <label
                 htmlFor="expert-count"
-                className="mb-1 block text-xs font-semibold text-[#1e3b32]"
+                className="mb-1 block text-xs font-bold text-ink"
               >
                 Jumlah Ahli
               </label>
               <select
                 id="expert-count"
                 value={activeLab.raterCount}
-                onChange={(e) => handleResizeExperts(Number(e.target.value))}
-                className="rounded-xl border border-[#ccdace] bg-white px-3.5 py-2 text-sm font-semibold text-[#1e3b32]"
+                onChange={(e) => void handleResizeExperts(Number(e.target.value))}
+                className="field py-2.5 font-bold"
               >
                 {Array.from({ length: 23 }, (_, i) => i + 3).map((n) => (
                   <option key={n} value={n}>
@@ -749,7 +746,7 @@ export function InstrumentLabClient({
           <button
             type="button"
             onClick={() => handleDownloadCsv(false)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#edf1e9] px-3.5 py-2 text-xs font-semibold text-[#1e3b32] hover:bg-[#dce8dc]"
+            className="btn btn-sm btn-secondary"
           >
             <Download className="h-3.5 w-3.5" />
             <span>Unduh Lembar CSV</span>
@@ -757,7 +754,7 @@ export function InstrumentLabClient({
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#edf1e9] px-3.5 py-2 text-xs font-semibold text-[#1e3b32] hover:bg-[#dce8dc]"
+            className="btn btn-sm btn-secondary"
           >
             <Upload className="h-3.5 w-3.5" />
             <span>Impor CSV</span>
@@ -771,8 +768,8 @@ export function InstrumentLabClient({
           />
           <button
             type="button"
-            onClick={handleResetLab}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#fff3ec] px-3.5 py-2 text-xs font-semibold text-[#973f22] hover:bg-[#fde2d3]"
+            onClick={() => void handleResetLab()}
+            className="btn btn-sm btn-secondary text-danger"
           >
             <Eraser className="h-3.5 w-3.5" />
             <span>Kosongkan</span>
@@ -780,25 +777,25 @@ export function InstrumentLabClient({
         </div>
 
         {/* Paste from Excel */}
-        <details className="no-print mt-4 rounded-xl border border-[#e3e9e2] bg-white/80 p-3 text-xs">
-          <summary className="cursor-pointer font-semibold text-[#1e3b32]">
+        <details className="no-print mt-4 text-sm">
+          <summary className="cursor-pointer font-bold text-ink">
             Tempel skor langsung dari Excel / Google Sheets
           </summary>
-          <p className="mt-2 text-[#586b62]">
+          <p className="mt-2 text-muted">
             Tempel {TOTAL_INDICATORS} baris × {activeLab.raterCount} kolom angka
-            (1–4) tanpa judul, atau tempel langsung isi file CSV SIPENA.
+            (1–4) tanpa judul, atau tempel langsung isi file CSV Tilik.
           </p>
           <textarea
             rows={4}
             value={pastedText}
             onChange={(e) => setPastedText(e.target.value)}
             placeholder="Tempel seluruh baris skor di sini..."
-            className="mt-2 w-full rounded-lg border border-[#ccdace] bg-white p-2.5 text-xs outline-none focus:border-[#15503d]"
+            className="mt-2 w-full rounded-lg border border-control bg-white p-2.5 text-xs outline-none focus:border-focus"
           />
           <button
             type="button"
-            onClick={() => importScoresText(pastedText)}
-            className="mt-2 rounded-lg bg-[#15503d] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#0e3d2f]"
+            onClick={() => void importScoresText(pastedText)}
+            className="btn btn-sm btn-primary mt-2"
           >
             Gunakan Skor
           </button>
@@ -806,12 +803,12 @@ export function InstrumentLabClient({
 
         {/* Copy 2 evaluations from history (Kappa only) */}
         {!isV && !isSimulation && completedEvaluations.length >= 2 && (
-          <details className="no-print mt-3 rounded-xl border border-[#e3e9e2] bg-white/80 p-3 text-xs">
-            <summary className="cursor-pointer font-semibold text-[#1e3b32]">
+          <details className="no-print mt-3 text-sm">
+            <summary className="cursor-pointer font-bold text-ink">
               Ambil 2 evaluasi selesai dari riwayat{" "}
               {isAdmin ? "(seluruh evaluator)" : "(akun Anda)"}
             </summary>
-            <p className="mt-1.5 text-[#586b62]">
+            <p className="mt-1.5 text-muted">
               Pastikan dua evaluator berbeda mengamati sesi dan bukti yang sama.
               Skor disalin ke lembar Kappa tanpa mengubah laporan asli.
             </p>
@@ -819,7 +816,7 @@ export function InstrumentLabClient({
               <select
                 value={pickA}
                 onChange={(e) => setPickA(e.target.value)}
-                className="rounded-lg border border-[#ccdace] bg-white px-2.5 py-2 text-xs"
+                className="rounded-lg border border-control bg-white px-2.5 py-2 text-xs"
               >
                 <option value="">Pilih Evaluasi A</option>
                 {completedEvaluations.map((ev) => (
@@ -831,7 +828,7 @@ export function InstrumentLabClient({
               <select
                 value={pickB}
                 onChange={(e) => setPickB(e.target.value)}
-                className="rounded-lg border border-[#ccdace] bg-white px-2.5 py-2 text-xs"
+                className="rounded-lg border border-control bg-white px-2.5 py-2 text-xs"
               >
                 <option value="">Pilih Evaluasi B</option>
                 {completedEvaluations.map((ev) => (
@@ -843,8 +840,8 @@ export function InstrumentLabClient({
             </div>
             <button
               type="button"
-              onClick={handleCopyPairFromHistory}
-              className="mt-2.5 rounded-lg bg-[#15503d] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#0e3d2f]"
+              onClick={() => void handleCopyPairFromHistory()}
+              className="btn btn-sm btn-primary mt-2.5"
             >
               Salin Pasangan Skor
             </button>
@@ -852,23 +849,23 @@ export function InstrumentLabClient({
         )}
 
         {labMessage && (
-          <p role="alert" className="mt-3 text-xs font-semibold text-[#954215]">
+          <p role="alert" className="mt-3 text-xs font-bold text-sun-ink">
             {labMessage}
           </p>
         )}
       </section>
 
       {/* Summary Results */}
-      <section className="print-card rounded-2xl border border-[#e2e4d9] bg-white p-6">
+      <section className="section">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-xl font-bold text-[#1e3b32]">
+          <h2 className="text-xl font-bold text-ink">
             {completedRows === TOTAL_INDICATORS ? "Hasil Uji" : "Hasil Sementara"}
           </h2>
           <span
-            className={`rounded-lg px-2.5 py-1 text-xs font-bold ${
+            className={`text-sm font-bold ${
               completedRows === TOTAL_INDICATORS
-                ? "bg-[#e3f2e9] text-[#15503d]"
-                : "bg-[#fae8bc] text-[#784812]"
+                ? "text-brand"
+                : "text-sun-ink"
             }`}
           >
             {isSimulation ? "Simulasi · " : ""}
@@ -878,56 +875,56 @@ export function InstrumentLabClient({
 
         {isV && aikenSummary && (
           <div className="mt-4 space-y-4">
-            <div className="grid gap-3 sm:grid-cols-3">
-              <div className="rounded-xl bg-[#f1f6f1] p-4">
-                <div className="text-2xl font-extrabold tabular-nums text-[#1e3b32]">
+            <div className="grid gap-5 sm:grid-cols-3">
+              <div>
+                <div className="text-3xl font-extrabold tabular-nums text-ink">
                   {formatDecimalId(aikenSummary.criticalV, 4)}
                 </div>
-                <div className="text-xs text-[#586b62]">
+                <div className="text-xs text-muted">
                   V minimum per indikator (α = 0,05)
                 </div>
               </div>
-              <div className="rounded-xl bg-[#f1f6f1] p-4">
-                <div className="text-2xl font-extrabold tabular-nums text-[#1e3b32]">
+              <div>
+                <div className="text-3xl font-extrabold tabular-nums text-ink">
                   {aikenSummary.completedCount > 0
                     ? `${aikenSummary.rawSignificantCount} / ${aikenSummary.completedCount}`
                     : "—"}
                 </div>
-                <div className="text-xs text-[#586b62]">
+                <div className="text-xs text-muted">
                   p ≤ 0,05 sebelum koreksi
                 </div>
               </div>
-              <div className="rounded-xl bg-[#f1f6f1] p-4">
-                <div className="text-2xl font-extrabold tabular-nums text-[#1e3b32]">
+              <div>
+                <div className="text-3xl font-extrabold tabular-nums text-ink">
                   {aikenSummary.completedCount === TOTAL_INDICATORS
                     ? `${aikenSummary.holmSignificantCount} / ${TOTAL_INDICATORS}`
                     : "—"}
                 </div>
-                <div className="text-xs text-[#586b62]">
+                <div className="text-xs text-muted">
                   p Holm ≤ 0,05 ({TOTAL_INDICATORS} uji)
                 </div>
               </div>
             </div>
 
-            {activeLab.raterCount < 6 && (
-              <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-[#8a4314]">
-                Dengan 3–5 ahli, bahkan skor maksimum pada skala 1–4 belum dapat
-                melewati ambang pertama koreksi Holm untuk {TOTAL_INDICATORS}{" "}
-                uji. Gunakan nilai V dan alasan ahli sebagai bukti deskriptif.
+            {holmFeasibility !== "reachable" && (
+              <p className="text-sm text-sun-ink">
+                {holmFeasibility === "impossible"
+                  ? `Dengan ${activeLab.raterCount} ahli, skor maksimum pun belum dapat melewati ambang pertama koreksi Holm untuk ${TOTAL_INDICATORS} uji. Gunakan nilai V dan alasan ahli sebagai bukti deskriptif.`
+                  : `Dengan ${activeLab.raterCount} ahli, koreksi Holm untuk ${TOTAL_INDICATORS} uji sangat ketat: harus ada indikator yang diberi skor 4 oleh semua ahli agar hasilnya bisa signifikan. Sertakan nilai V dan alasan ahli sebagai pendukung.`}
               </p>
             )}
 
             {aikenSummary.lowestItems.length > 0 && (
               <div>
-                <h3 className="text-sm font-bold text-[#1e3b32]">
+                <h3 className="text-sm font-bold text-ink">
                   Indikator dengan V terendah
                 </h3>
-                <div className="mt-2 space-y-1.5 text-xs text-[#4a6056]">
+                <div className="mt-2 space-y-1.5 text-xs text-muted">
                   {aikenSummary.lowestItems.slice(0, 3).map((item) => {
                     const ind = ALL_INDICATORS[item.index];
                     return (
                       <p key={ind.code}>
-                        <strong className="text-[#1e3b32]">
+                        <strong className="text-ink">
                           {ind.code} · V = {formatDecimalId(item.v, 4)}
                         </strong>{" "}
                         ({ind.aspect}) — {ind.statement}
@@ -943,7 +940,7 @@ export function InstrumentLabClient({
         {!isV && kappaSummary && (
           <div className="mt-4 space-y-4">
             {kappaSummary.n < TOTAL_INDICATORS ? (
-              <p className="text-sm text-[#586b62]">
+              <p className="text-sm text-muted">
                 Lengkapi{" "}
                 <strong>{TOTAL_INDICATORS - kappaSummary.n} pasangan</strong>{" "}
                 lagi untuk menghitung Kappa Cohen berbobot linear. Skor kosong
@@ -951,51 +948,51 @@ export function InstrumentLabClient({
               </p>
             ) : (
               <>
-                <div className="grid gap-3 sm:grid-cols-3">
-                  <div className="rounded-xl bg-[#f1f6f1] p-4">
-                    <div className="text-2xl font-extrabold tabular-nums text-[#1e3b32]">
+                <div className="grid gap-5 sm:grid-cols-3">
+                  <div>
+                    <div className="text-3xl font-extrabold tabular-nums text-ink">
                       {kappaSummary.k === null
                         ? "N/A"
                         : formatDecimalId(kappaSummary.k, 4)}
                     </div>
-                    <div className="text-xs text-[#586b62]">
+                    <div className="text-xs text-muted">
                       Kappa Berbobot Linear (κ)
                     </div>
                   </div>
-                  <div className="rounded-xl bg-[#f1f6f1] p-4">
-                    <div className="text-2xl font-extrabold tabular-nums text-[#1e3b32]">
+                  <div>
+                    <div className="text-3xl font-extrabold tabular-nums text-ink">
                       {formatDecimalId(kappaSummary.exactAgreementPct, 1)}%
                     </div>
-                    <div className="text-xs text-[#586b62]">
+                    <div className="text-xs text-muted">
                       Skor identik ({kappaSummary.same} dari {TOTAL_INDICATORS})
                     </div>
                   </div>
-                  <div className="rounded-xl bg-[#f1f6f1] p-4">
-                    <div className="text-2xl font-extrabold tabular-nums text-[#1e3b32]">
+                  <div>
+                    <div className="text-3xl font-extrabold tabular-nums text-ink">
                       {kappaSummary.n - kappaSummary.same}
                     </div>
-                    <div className="text-xs text-[#586b62]">
+                    <div className="text-xs text-muted">
                       Indikator berbeda skor
                     </div>
                   </div>
                 </div>
 
-                <p className="text-xs text-[#4a6056]">
+                <p className="text-xs text-muted">
                   {kappaSummary.k === null
                     ? "Kedua evaluator hanya memakai satu kategori skor yang sama sehingga penyebut E = 0 dan κ tidak terdefinisi."
                     : `κ = 1 − (${TOTAL_INDICATORS} × ${kappaSummary.obs}) / ${kappaSummary.exp}.`}
                 </p>
 
                 <div>
-                  <h3 className="mb-2 text-sm font-bold text-[#1e3b32]">
+                  <h3 className="mb-2 text-sm font-bold text-ink">
                     Matriks Kontingensi (Baris = A, Kolom = B)
                   </h3>
                   <table className="w-full max-w-md border-collapse text-center text-xs tabular-nums">
                     <thead>
-                      <tr className="bg-[#e8f3e9]">
-                        <th className="border border-[#dae5de] p-2">A / B</th>
+                      <tr className="bg-soft">
+                        <th className="border border-line p-2">A / B</th>
                         {[1, 2, 3, 4].map((n) => (
-                          <th key={n} className="border border-[#dae5de] p-2">
+                          <th key={n} className="border border-line p-2">
                             {n}
                           </th>
                         ))}
@@ -1004,14 +1001,14 @@ export function InstrumentLabClient({
                     <tbody>
                       {kappaSummary.matrix.map((row, rIdx) => (
                         <tr key={rIdx}>
-                          <th className="border border-[#dae5de] bg-[#e8f3e9] p-2">
+                          <th className="border border-line bg-soft p-2">
                             {rIdx + 1}
                           </th>
                           {row.map((val, cIdx) => (
                             <td
                               key={cIdx}
-                              className={`border border-[#dae5de] p-2 ${
-                                rIdx === cIdx ? "bg-[#e8f3e9] font-bold" : ""
+                              className={`border border-line p-2 ${
+                                rIdx === cIdx ? "bg-soft font-bold" : ""
                               }`}
                             >
                               {val}
@@ -1021,7 +1018,7 @@ export function InstrumentLabClient({
                       ))}
                     </tbody>
                   </table>
-                  <p className="mt-2 text-xs text-[#586b62]">
+                  <p className="mt-2 text-xs text-muted">
                     Selisih ≥ 2 tingkat:{" "}
                     <strong>
                       {kappaSummary.majorDiffCodes.length > 0
@@ -1038,8 +1035,8 @@ export function InstrumentLabClient({
       </section>
 
       {/* Sticky Filter Shelf */}
-      <div className="no-print sticky top-14 z-10 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#e2e4d9] bg-white/95 px-4 py-2.5 shadow-sm backdrop-blur lg:top-2">
-        <strong className="text-xs text-[#15503d]">
+      <div className="no-print sticky top-18 z-10 flex flex-wrap items-center justify-between gap-2 border-y border-line bg-white py-2.5">
+        <strong className="text-xs text-brand">
           {completedRows} / {TOTAL_INDICATORS} lengkap
         </strong>
         <div className="flex flex-wrap items-center gap-2">
@@ -1047,7 +1044,7 @@ export function InstrumentLabClient({
             aria-label="Filter dimensi"
             value={dimFilter}
             onChange={(e) => setDimFilter(Number(e.target.value))}
-            className="rounded-lg border border-[#ccdace] bg-white px-2.5 py-1.5 text-xs"
+            className="rounded-lg border border-control bg-white px-2.5 py-1.5 text-xs"
           >
             <option value={-1}>Semua dimensi (38)</option>
             {DIMENSIONS.map((d) => (
@@ -1059,7 +1056,7 @@ export function InstrumentLabClient({
           <button
             type="button"
             onClick={jumpToFirstEmpty}
-            className="rounded-lg bg-[#edf1e9] px-3 py-1.5 text-xs font-semibold text-[#1e3b32] hover:bg-[#dce8dc]"
+            className="btn btn-sm btn-secondary"
           >
             Cari Kosong
           </button>
@@ -1067,17 +1064,17 @@ export function InstrumentLabClient({
       </div>
 
       {/* Indicator Matrix Table */}
-      <section className="print-card rounded-2xl border border-[#e2e4d9] bg-white p-5 sm:p-6">
-        <h2 className="text-lg font-bold text-[#1e3b32]">
+      <section>
+        <h2 className="text-lg font-bold text-ink">
           Skor per Indikator (P01–H10)
         </h2>
-        <p className="mt-1 text-xs text-[#586b62]">
+        <p className="mt-1 text-xs text-muted">
           {isV
             ? RELEVANCE_SCALE.map((r) => `${r.value} ${r.label}`).join(" · ")
             : SCORE_SCALE.map((s) => `${s.value} ${s.shortLabel}`).join(" · ")}
         </p>
 
-        <div className="mt-4 divide-y divide-[#e4ece5]">
+        <div className="mt-4 divide-y divide-line">
           {ALL_INDICATORS.map((ind, rowIdx) => {
             if (dimFilter >= 0 && ind.dimensionIndex !== dimFilter) return null;
             const dim = DIMENSIONS[ind.dimensionIndex];
@@ -1090,10 +1087,10 @@ export function InstrumentLabClient({
                 className="print-break-avoid grid gap-3 py-3.5 md:grid-cols-[1.15fr_1fr] md:items-center"
               >
                 <div>
-                  <div className="text-[11px] font-bold uppercase tracking-wide text-[#356654]">
+                  <div className="text-xs font-bold text-muted">
                     {ind.code} · {dim.shortName} · {ind.aspect}
                   </div>
-                  <p className="mt-0.5 text-sm text-[#1e3b32]">
+                  <p className="mt-0.5 text-sm text-ink">
                     {ind.statement}
                   </p>
                 </div>
@@ -1103,7 +1100,7 @@ export function InstrumentLabClient({
                     {rowValues.map((val, colIdx) => (
                       <label
                         key={colIdx}
-                        className="flex flex-col items-center text-[11px] font-semibold text-[#53695f]"
+                        className="flex flex-col items-center text-xs font-bold text-muted"
                       >
                         <span>
                           {isV ? `A${colIdx + 1}` : colIdx === 0 ? "A" : "B"}
@@ -1119,13 +1116,13 @@ export function InstrumentLabClient({
                             handleCellChange(rowIdx, colIdx, e.target.value)
                           }
                           aria-label={`${ind.code} ${isV ? `Ahli ${colIdx + 1}` : colIdx === 0 ? "A" : "B"}`}
-                          className="mt-1 h-10 w-10 rounded-lg border border-[#ccdace] bg-[#fafbf9] text-center text-base font-bold text-[#15503d] outline-none focus:border-[#15503d] focus:ring-2 focus:ring-[#15503d]/25"
+                          className="mt-1 h-10 w-10 rounded-lg border border-control bg-mist text-center text-base font-bold text-brand outline-none focus:border-focus focus:ring-2 focus:ring-focus/25"
                         />
                       </label>
                     ))}
                   </div>
-                  <div className="mt-1.5 text-xs tabular-nums text-[#4a6056]">
-                    <span className="hidden print-only font-semibold">
+                  <div className="mt-1.5 text-xs tabular-nums text-muted">
+                    <span className="hidden print-only font-bold">
                       Skor: {rowValues.map((x) => x || "–").join(" / ")} ·{" "}
                     </span>
                     {isV ? (
@@ -1142,11 +1139,11 @@ export function InstrumentLabClient({
                       )
                     ) : isValidScore(rowValues[0]) && isValidScore(rowValues[1]) ? (
                       rowValues[0] === rowValues[1] ? (
-                        <span className="text-emerald-700 font-medium">
+                        <span className="text-brand font-medium">
                           Skor sama
                         </span>
                       ) : (
-                        <span className="text-amber-800 font-medium">
+                        <span className="text-sun-ink font-medium">
                           Selisih {Math.abs(rowValues[0] - rowValues[1])}
                         </span>
                       )

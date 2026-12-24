@@ -123,13 +123,13 @@ export async function PUT(
       });
     }
 
-    metric("sipena.lab.saved", 1, { outcome: "success", mode });
+    metric("tilik.lab.saved", 1, { outcome: "success", mode });
     return NextResponse.json({ ok: true, updatedAt: now.toISOString() });
   } catch (error) {
     console.error("PUT /api/labs/[mode] error:", error);
-    metric("sipena.lab.saved", 1, { outcome: "error" });
+    metric("tilik.lab.saved", 1, { outcome: "error" });
     return NextResponse.json({ error: "Gagal menyimpan lembar uji instrumen." }, { status: 500 });
   } finally {
-    metric("sipena.lab.duration_ms", performance.now() - startedAt);
+    metric("tilik.lab.duration_ms", performance.now() - startedAt);
   }
 }

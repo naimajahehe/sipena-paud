@@ -39,6 +39,7 @@ export default async function UjiInstrumenPage() {
           title: aikenRow.title,
           raterCount: aikenRow.raterCount,
           rows: aikenRow.rows,
+          updatedAt: aikenRow.updatedAt.toISOString(),
         }
       : makeBlank(5);
 
@@ -48,6 +49,7 @@ export default async function UjiInstrumenPage() {
           title: kappaRow.title,
           raterCount: 2,
           rows: kappaRow.rows,
+          updatedAt: kappaRow.updatedAt.toISOString(),
         }
       : makeBlank(2);
 

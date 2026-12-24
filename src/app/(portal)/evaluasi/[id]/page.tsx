@@ -29,5 +29,9 @@ export default async function EvaluasiEditPage({
     redirect("/riwayat");
   }
 
+  if (record.status === "completed") {
+    redirect(`/evaluasi/${id}/laporan`);
+  }
+
   return <EvaluationWizard initialData={record} />;
 }

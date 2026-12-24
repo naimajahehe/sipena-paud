@@ -22,7 +22,7 @@ export const QUALITY_CATEGORIES: Record<CategoryCode, QualityCategory> = {
     title: "Kategori A (Sangat Baik / Mandiri)",
     shortLabel: "Sangat Baik / Mandiri",
     rangeLabel: "86% – 100%",
-    badgeClass: "bg-emerald-100 text-emerald-900 border-emerald-200",
+    badgeClass: "bg-q4-soft text-q4-ink",
     description:
       "Program pembelajaran berjalan sangat sistematis, efektif, holistik, dan dapat menjadi praktik baik rujukan.",
   },
@@ -30,8 +30,8 @@ export const QUALITY_CATEGORIES: Record<CategoryCode, QualityCategory> = {
     code: "B",
     title: "Kategori B (Baik / Berkembang)",
     shortLabel: "Baik / Berkembang",
-    rangeLabel: "71% – 85%",
-    badgeClass: "bg-teal-100 text-teal-900 border-teal-200",
+    rangeLabel: "71% – < 86%",
+    badgeClass: "bg-q3-soft text-q3-ink",
     description:
       "Program pembelajaran berjalan baik dan konsisten pada sebagian besar indikator, dengan beberapa ruang penguatan.",
   },
@@ -39,8 +39,8 @@ export const QUALITY_CATEGORIES: Record<CategoryCode, QualityCategory> = {
     code: "C",
     title: "Kategori C (Cukup / Rintisan)",
     shortLabel: "Cukup / Rintisan",
-    rangeLabel: "56% – 70%",
-    badgeClass: "bg-amber-100 text-amber-900 border-amber-200",
+    rangeLabel: "56% – < 71%",
+    badgeClass: "bg-q2-soft text-q2-ink",
     description:
       "Program pembelajaran sudah berjalan namun masih memerlukan perbaikan terarah pada beberapa dimensi.",
   },
@@ -49,7 +49,7 @@ export const QUALITY_CATEGORIES: Record<CategoryCode, QualityCategory> = {
     title: "Kategori D (Perlu Pendampingan Khusus)",
     shortLabel: "Perlu Pendampingan Khusus",
     rangeLabel: "< 56%",
-    badgeClass: "bg-rose-100 text-rose-900 border-rose-200",
+    badgeClass: "bg-q1-soft text-q1-ink",
     description:
       "Program pembelajaran memerlukan pendampingan intensif dan perbaikan menyeluruh sejak perencanaan hingga evaluasi.",
   },
@@ -71,7 +71,6 @@ export interface DimensionSummary {
   id: string;
   name: string;
   shortName: string;
-  color: string;
   indicatorCount: number;
   answeredCount: number;
   score: number;
@@ -134,7 +133,6 @@ export function computeEvaluationSummary(
       id: dim.id,
       name: dim.name,
       shortName: dim.shortName,
-      color: dim.color,
       indicatorCount: dim.indicators.length,
       answeredCount: dimAnswered,
       score: dimScore,
@@ -175,6 +173,26 @@ export function computeEvaluationSummary(
     dimensions,
     weakIndicators,
   };
+}
+
+/** Contoh: "115 dari 152 poin (75,66%), Kategori B". */
+export function describeResult(summary: EvaluationSummary): string {
+  return `${summary.totalScore} dari ${summary.maxScore} poin (${formatDecimalId(
+    summary.percentage
+  )}%), Kategori ${summary.category.code}`;
+}
+
+/** "2026-12-24" menjadi "24 Des 2026"; teks lain dikembalikan apa adanya. */
+export function formatDateId(value: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+  const date = new Date(`${value}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toLocaleDateString("id-ID", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
 }
 
 export function formatDecimalId(value: number, digits = 2): string {
@@ -266,6 +284,24 @@ export function computeAikenV(rows: number[][], nExperts: number): AikenSummary 
     holmSignificantCount,
     lowestItems,
   };
+}
+
+export type HolmFeasibility = "impossible" | "only-unanimous" | "reachable";
+
+/**
+ * Apakah koreksi Holm bisa dilewati pada skala 1–4 dengan sejumlah ahli?
+ * Nilai p terkecil harus ≤ α / jumlah uji: p = 4^-n bila semua ahli memberi
+ * skor 4, dan p = (n + 1) · 4^-n bila satu ahli memberi skor 3.
+ */
+export function getHolmFeasibility(
+  nExperts: number,
+  testCount: number,
+  alpha = 0.05
+): HolmFeasibility {
+  const unanimousP = 0.25 ** nExperts;
+  if (unanimousP * testCount > alpha) return "impossible";
+  if ((nExperts + 1) * unanimousP * testCount > alpha) return "only-unanimous";
+  return "reachable";
 }
 
 export interface KappaSummary {

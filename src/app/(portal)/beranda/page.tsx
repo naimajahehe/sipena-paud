@@ -1,18 +1,20 @@
 import {
-  ArrowRight,
-  BookOpen,
-  Calendar,
-  FlaskConical,
-  History,
-  ShieldCheck,
+  ChartNoAxesColumn,
+  CircleCheckBig,
+  Files,
+  PencilLine,
 } from "lucide-react";
 import { desc, eq } from "drizzle-orm";
 import Link from "next/link";
 import { NewEvaluationButton } from "@/components/NewEvaluationButton";
-import { SipenaHeroIllustration } from "@/components/SipenaLogo";
+import { PlaygroundIllustration } from "@/components/BrandArt";
+import { RecentChart } from "@/components/RecentChart";
+import { DimensionBars, ResultBadge, Stat } from "@/components/ui";
 import { getDb } from "@/db";
 import { evaluations } from "@/db/schema";
-import { TOTAL_INDICATORS } from "@/lib/instrument";
+import { countAdmins } from "@/lib/admin";
+import { APP_TIME_ZONE } from "@/lib/dates";
+import { DIMENSIONS, TOTAL_INDICATORS } from "@/lib/instrument";
 import { requireUser } from "@/lib/session";
 import { computeEvaluationSummary, formatDecimalId } from "@/lib/stats";
 
@@ -28,267 +30,168 @@ export default async function BerandaPage() {
     .where(eq(evaluations.userId, user.id))
     .orderBy(desc(evaluations.updatedAt));
 
-  const latestCompleted = userEvaluations.find((e) => e.status === "completed");
-  const latestDraft = userEvaluations.find((e) => e.status !== "completed");
-  const completedCount = userEvaluations.filter((e) => e.status === "completed").length;
+  const adminMissing = (await countAdmins(db)) === 0;
 
-  const profileSummary = latestCompleted
-    ? computeEvaluationSummary(latestCompleted.scores, latestCompleted.evidenceNotes)
-    : null;
+  const completed = userEvaluations.filter((e) => e.status === "completed");
+  const drafts = userEvaluations.filter((e) => e.status !== "completed");
+  const latestDraft = drafts.at(0);
+  const average = (values: number[]) =>
+    values.reduce((sum, value) => sum + value, 0) / (values.length || 1);
+  const averagePercentage = average(completed.map((e) => e.percentage));
+  const summaries = completed.map((e) => computeEvaluationSummary(e.scores));
+  const dimensionAverages = DIMENSIONS.map((dim) =>
+    average(summaries.map((summary) => summary.dimensions[dim.index].percentage))
+  );
+  const weakest = DIMENSIONS[dimensionAverages.indexOf(Math.min(...dimensionAverages))];
+  const chartItems = completed
+    .toSorted((a, b) => a.tanggalEvaluasi.localeCompare(b.tanggalEvaluasi))
+    .slice(-8);
 
   const todayLabel = new Date().toLocaleDateString("id-ID", {
     weekday: "long",
     day: "numeric",
     month: "long",
     year: "numeric",
+    timeZone: APP_TIME_ZONE,
   });
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-[#1e3b32]">
-            Beranda
-          </h1>
-          <p className="text-sm text-[#586b62]">
-            Selamat datang, <strong>{user.name}</strong>
-            {user.institution ? ` · ${user.institution}` : ""}
+    <div className="space-y-9">
+      <section className="grid items-end overflow-hidden rounded-2xl bg-sky sm:grid-cols-[1.25fr_1fr]">
+        <div className="p-6 sm:self-center sm:p-8">
+          <p className="text-sm font-bold">{todayLabel}</p>
+          <h1 className="mt-1 text-3xl leading-tight sm:text-4xl">Halo, {user.name}</h1>
+          <p className="mt-2 max-w-sm">
+            {latestDraft
+              ? `${latestDraft.namaProgram || "Evaluasi tanpa nama program"} belum selesai, ${latestDraft.answeredCount} dari ${TOTAL_INDICATORS} indikator sudah dinilai.`
+              : completed.length > 0
+                ? "Semua evaluasi Anda sudah selesai."
+                : "Mulai dengan menilai satu kegiatan pembelajaran."}
           </p>
-        </div>
-        <div className="inline-flex items-center gap-2 rounded-xl border border-[#e2e4d9] bg-white px-3.5 py-2 text-xs font-medium text-[#586b62]">
-          <Calendar className="h-4 w-4 text-[#15503d]" />
-          <span>{todayLabel}</span>
-        </div>
-      </div>
-
-      {/* Hero Cover */}
-      <section className="sipena-grain relative overflow-hidden rounded-3xl bg-[#fae8bc] p-6 sm:p-8 lg:p-10">
-        <div className="relative z-10 max-w-md">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#5f5024]">
-            <BookOpen className="h-4 w-4" />
-            <span>Evaluasi Pembelajaran PAUD</span>
-          </div>
-          <h2 className="font-editorial mt-3 text-4xl font-bold leading-[1.02] tracking-tight text-[#1c412f] sm:text-5xl">
-            Pembelajaran{" "}
-            <em className="text-[#a84021] not-italic">Mendalam</em> PAUD
-          </h2>
-          <p className="mt-3 text-sm leading-relaxed text-[#46482e]">
-            Amati kegiatan pembelajaran dan nilai mutu program satuan PAUD
-            melalui <strong>38 indikator tervalidasi</strong> dalam 4 dimensi
-            (Perencanaan, Pelaksanaan, Dukungan, dan Hasil).
-          </p>
-          <div className="mt-5">
-            <NewEvaluationButton label="Mulai evaluasi baru" variant="hero" />
+          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
+            {latestDraft && (
+              <Link href={`/evaluasi/${latestDraft.id}`} className="btn btn-primary">
+                Lanjutkan mengisi
+              </Link>
+            )}
+            <NewEvaluationButton
+              label="Mulai evaluasi baru"
+              className={
+                latestDraft
+                  ? "inline-flex min-h-11 items-center gap-2 text-sm font-bold hover:underline"
+                  : "btn btn-primary"
+              }
+            />
           </div>
         </div>
-        <SipenaHeroIllustration className="pointer-events-none mt-4 ml-auto w-full max-w-[360px] md:absolute md:right-0 md:bottom-0 md:mt-0 md:w-[52%] md:max-w-[500px]" />
+        <PlaygroundIllustration className="hidden w-full max-w-md justify-self-end sm:block" />
       </section>
 
-      {/* Continue Draft Banner */}
-      {latestDraft && (
-        <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#dfeadf] bg-white px-5 py-4">
-          <div className="min-w-0">
-            <div className="text-xs font-semibold text-[#586b62]">
-              Draf tersimpan · {latestDraft.answeredCount} dari {TOTAL_INDICATORS}{" "}
-              indikator terisi
-            </div>
-            <h3 className="mt-0.5 truncate text-lg font-bold text-[#1e3b32]">
-              {latestDraft.namaProgram || "Evaluasi Tanpa Nama Program"}
-              {latestDraft.satuanPaud ? ` · ${latestDraft.satuanPaud}` : ""}
-            </h3>
-          </div>
-          <Link
-            href={`/evaluasi/${latestDraft.id}`}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#15503d] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0e3d2f]"
-          >
-            <span>Lanjutkan Draf</span>
-            <ArrowRight className="h-4 w-4" />
-          </Link>
+      {adminMissing && (
+        <p className="rounded-2xl bg-sun-soft px-5 py-4 text-sun-ink">
+          Aplikasi ini belum punya Admin.{" "}
+          <Link href="/aktivasi-admin" className="font-bold underline underline-offset-4">
+            Aktifkan akun ini sebagai Admin
+          </Link>{" "}
+          bila Anda pengelolanya.
+        </p>
+      )}
+
+      <div className="grid grid-cols-2 gap-x-6 gap-y-7 lg:grid-cols-4">
+        <Stat
+          icon={Files}
+          tone="text-act"
+          label="Semua evaluasi"
+          value={userEvaluations.length}
+          hint="Di akun Anda"
+        />
+        <Stat
+          icon={CircleCheckBig}
+          tone="text-q4"
+          label="Selesai"
+          value={completed.length}
+          hint="Laporan siap cetak"
+        />
+        <Stat
+          icon={PencilLine}
+          tone="text-plan"
+          label="Draf"
+          value={drafts.length}
+          hint="Bisa dilanjutkan"
+        />
+        <Stat
+          icon={ChartNoAxesColumn}
+          tone="text-result"
+          label="Rata-rata capaian"
+          value={completed.length > 0 ? `${formatDecimalId(averagePercentage, 1)}%` : "–"}
+          hint="Dari evaluasi selesai"
+        />
+      </div>
+
+      {completed.length > 0 ? (
+        <div className="section grid gap-x-14 gap-y-9 lg:grid-cols-[1.35fr_1fr]">
+          <section>
+            <h2 className="text-lg">Capaian evaluasi selesai</h2>
+            <p className="text-sm text-muted">
+              {chartItems.length < completed.length
+                ? `${chartItems.length} evaluasi terbaru menurut tanggal`
+                : "Menurut tanggal evaluasi"}
+            </p>
+            <RecentChart items={chartItems} />
+          </section>
+          <section>
+            <h2 className="text-lg">Rata-rata per dimensi</h2>
+            <p className="mb-5 text-sm text-muted">Terendah: {weakest.shortName}</p>
+            <DimensionBars values={dimensionAverages} />
+          </section>
+        </div>
+      ) : (
+        <section className="section">
+          <h2 className="text-lg">Belum ada evaluasi yang selesai</h2>
+          <p className="mt-1 max-w-xl text-muted">
+            Setelah {TOTAL_INDICATORS} indikator dinilai, kategori mutu dan capaian
+            tiap dimensi tampil di sini.
+          </p>
         </section>
       )}
 
-      {/* Main Dashboard Grid */}
-      <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
-        {/* Quality Profile Card */}
-        <section className="rounded-2xl border border-[#e2e4d9] bg-white p-6">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="text-xl font-bold text-[#1e3b32]">
-              Profil mutu terbaru
-            </h2>
-            <span
-              className={`rounded-lg px-2.5 py-1 text-xs font-bold ${
-                latestCompleted
-                  ? "bg-[#e3f2e9] text-[#15503d]"
-                  : "bg-[#fae8bc] text-[#724817]"
-              }`}
-            >
-              {latestCompleted ? "Hasil Evaluasi" : "Belum Ada Selesai"}
-            </span>
+      {userEvaluations.length > 0 && (
+        <section className="section">
+          <div className="flex items-center justify-between gap-3 pb-2">
+            <h2 className="text-lg">Terakhir diubah</h2>
+            <Link href="/riwayat" className="text-sm font-bold text-brand hover:underline">
+              Lihat semua
+            </Link>
           </div>
-
-          {latestCompleted && profileSummary ? (
-            <>
-              <div className="my-5 flex items-center gap-4">
-                <div
-                  className="gauge-ring grid h-24 w-24 shrink-0 place-items-center rounded-full"
-                  style={
-                    {
-                      "--angle": `${Math.min(360, profileSummary.percentage * 3.6)}deg`,
-                    } as React.CSSProperties
+          <ul className="divide-y divide-line">
+            {userEvaluations.slice(0, 5).map((ev) => (
+              <li key={ev.id}>
+                <Link
+                  href={
+                    ev.status === "completed" ? `/evaluasi/${ev.id}/laporan` : `/evaluasi/${ev.id}`
                   }
+                  className="flex items-center gap-4 py-3 hover:bg-mist"
                 >
-                  <div className="grid h-[78px] w-[78px] place-content-center rounded-full bg-white text-center leading-tight">
-                    <strong className="text-xl font-extrabold tracking-tight text-[#1e3b32]">
-                      {formatDecimalId(profileSummary.percentage, 1)}%
-                    </strong>
-                    <span className="text-[11px] font-semibold text-[#586b62]">
-                      Kat. {profileSummary.category.code}
+                  <ResultBadge item={ev} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-bold">
+                      {ev.namaProgram || "Tanpa nama program"}
                     </span>
-                  </div>
-                </div>
-                <div className="min-w-0">
-                  <div className="text-base font-bold text-[#1e3b32]">
-                    {profileSummary.category.shortLabel}
-                  </div>
-                  <p className="truncate text-sm text-[#4a6056]">
-                    {latestCompleted.namaProgram || "Tanpa nama program"}
-                  </p>
-                  <p className="truncate text-xs text-[#586b62]">
-                    {latestCompleted.satuanPaud || "Tanpa satuan PAUD"} ·{" "}
-                    {profileSummary.totalScore} / {profileSummary.maxScore} poin
-                  </p>
-                </div>
-              </div>
-
-              <div className="space-y-3">
-                {profileSummary.dimensions.map((dim) => (
-                  <div
-                    key={dim.id}
-                    className="grid grid-cols-[120px_1fr_54px] items-center gap-3 text-xs sm:grid-cols-[140px_1fr_58px] sm:text-sm"
-                  >
-                    <span className="truncate font-medium text-[#364d43]">
-                      {dim.shortName}
+                    <span className="block truncate text-sm text-muted">
+                      {ev.satuanPaud || "Satuan PAUD belum diisi"}
                     </span>
-                    <div className="h-2.5 overflow-hidden rounded-full bg-[#edf1ed]">
-                      <div
-                        className="h-full rounded-full transition-all"
-                        style={{
-                          width: `${dim.percentage}%`,
-                          backgroundColor: dim.color,
-                        }}
-                      />
-                    </div>
-                    <b className="text-right tabular-nums text-[#1e3b32]">
-                      {formatDecimalId(dim.percentage, 1)}%
-                    </b>
-                  </div>
-                ))}
-              </div>
-
-              <Link
-                href={`/evaluasi/${latestCompleted.id}/laporan`}
-                className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#15503d] hover:underline"
-              >
-                <span>Buka laporan lengkap</span>
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </>
-          ) : (
-            <div className="mt-5 rounded-2xl border border-dashed border-[#d4ded4] bg-[#fafcf9] p-6 text-center">
-              <p className="text-sm font-semibold text-[#1e3b32]">
-                Belum ada evaluasi yang diselesaikan
-              </p>
-              <p className="mt-1 text-xs text-[#586b62]">
-                Mulai evaluasi pertama Anda dan lengkapi 38 indikator untuk
-                melihat profil mutu per dimensi serta status Kategori A–D.
-              </p>
-              <div className="mt-4">
-                <NewEvaluationButton label="Buat evaluasi pertama" />
-              </div>
-            </div>
-          )}
-        </section>
-
-        {/* Quick Access Card */}
-        <section className="rounded-2xl border border-[#e2e4d9] bg-white p-6">
-          <h2 className="mb-3 text-xl font-bold text-[#1e3b32]">Akses cepat</h2>
-          <div className="divide-y divide-[#e2e4d9]">
-            <Link
-              href="/riwayat"
-              className="flex items-center gap-3.5 py-4 transition hover:bg-[#f7f9f3]"
-            >
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#e2efe4] text-[#15503d]">
-                <History className="h-5 w-5" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-bold text-[#1e3b32]">
-                  Riwayat evaluasi saya
-                </span>
-                <span className="block text-xs text-[#586b62]">
-                  {userEvaluations.length} tersimpan ({completedCount} selesai)
-                </span>
-              </span>
-              <ArrowRight className="h-4 w-4 text-[#586b62]" />
-            </Link>
-
-            <Link
-              href="/uji-instrumen"
-              className="flex items-center gap-3.5 py-4 transition hover:bg-[#f7f9f3]"
-            >
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#fce4ce] text-[#a34124]">
-                <FlaskConical className="h-5 w-5" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-bold text-[#1e3b32]">
-                  Uji instrumen (38 indikator)
-                </span>
-                <span className="block text-xs text-[#586b62]">
-                  Validitas isi Aiken&apos;s V &amp; Cohen&apos;s Kappa
-                </span>
-              </span>
-              <ArrowRight className="h-4 w-4 text-[#586b62]" />
-            </Link>
-
-            <Link
-              href="/panduan"
-              className="flex items-center gap-3.5 py-4 transition hover:bg-[#f7f9f3]"
-            >
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#eae5f6] text-[#65548e]">
-                <BookOpen className="h-5 w-5" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-bold text-[#1e3b32]">
-                  Panduan penilaian &amp; rubrik
-                </span>
-                <span className="block text-xs text-[#586b62]">
-                  Skala 1–4, persentase, dan Kategori A–D
-                </span>
-              </span>
-              <ArrowRight className="h-4 w-4 text-[#586b62]" />
-            </Link>
-
-            {user.role === "admin" && (
-              <Link
-                href="/admin"
-                className="flex items-center gap-3.5 py-4 transition hover:bg-[#f7f9f3]"
-              >
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#fae8bc] text-[#784812]">
-                  <ShieldCheck className="h-5 w-5" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-bold text-[#1e3b32]">
-                    Dasbor Rekap Admin
                   </span>
-                  <span className="block text-xs text-[#586b62]">
-                    Rekap seluruh lembaga PAUD, ekspor CSV &amp; kelola akun
+                  <span className="shrink-0 text-sm font-bold tabular-nums">
+                    {ev.status === "completed"
+                      ? `${formatDecimalId(ev.percentage, 1)}%`
+                      : `${ev.answeredCount}/${TOTAL_INDICATORS}`}
                   </span>
-                </span>
-                <ArrowRight className="h-4 w-4 text-[#586b62]" />
-              </Link>
-            )}
-          </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
-      </div>
+      )}
     </div>
   );
 }

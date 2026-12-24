@@ -1,8 +1,8 @@
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { notFound, redirect } from "next/navigation";
 import { EvaluationReportClient } from "@/components/EvaluationReportClient";
 import { getDb } from "@/db";
-import { evaluations } from "@/db/schema";
+import { evaluationEvents, evaluations } from "@/db/schema";
 import { requireUser } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
@@ -32,11 +32,18 @@ export default async function EvaluasiLaporanPage({
     redirect("/riwayat");
   }
 
+  const events = await db
+    .select()
+    .from(evaluationEvents)
+    .where(eq(evaluationEvents.evaluationId, id))
+    .orderBy(desc(evaluationEvents.createdAt));
+
   const backHref = from === "admin" && user.role === "admin" ? "/admin" : "/riwayat";
 
   return (
     <EvaluationReportClient
       evaluation={record}
+      events={events}
       canEdit={record.userId === user.id || user.role === "admin"}
       backHref={backHref}
     />

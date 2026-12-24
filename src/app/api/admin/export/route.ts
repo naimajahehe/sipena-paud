@@ -3,19 +3,13 @@ import { desc, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { evaluations, user as userTable } from "@/db/schema";
+import { csvCell } from "@/lib/csv";
+import { APP_TIME_ZONE, todayIso } from "@/lib/dates";
 import { ALL_INDICATORS } from "@/lib/instrument";
 import { getCurrentUser } from "@/lib/session";
 import { computeEvaluationSummary, formatDecimalId } from "@/lib/stats";
 
 export const dynamic = "force-dynamic";
-
-function csvCell(value: unknown): string {
-  const text = String(value ?? "").replace(/\r?\n/g, " ");
-  if (/[;"\t,]/.test(text)) {
-    return `"${text.replace(/"/g, '""')}"`;
-  }
-  return text;
-}
 
 export async function GET() {
   const currentUser = await getCurrentUser();
@@ -88,13 +82,13 @@ export async function GET() {
     }),
   ];
 
-  metric("sipena.admin.exported", 1, { outcome: "success" });
-  const dateStr = new Date().toISOString().slice(0, 10);
+  metric("tilik.admin.exported", 1, { outcome: "success" });
+  const dateStr = todayIso(APP_TIME_ZONE);
   return new NextResponse(`\uFEFF${lines.join("\r\n")}`, {
     status: 200,
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="SIPENA-Rekap-Semua-Lembaga-${dateStr}.csv"`,
+      "Content-Disposition": `attachment; filename="Tilik-Rekap-Semua-Lembaga-${dateStr}.csv"`,
     },
   });
 }

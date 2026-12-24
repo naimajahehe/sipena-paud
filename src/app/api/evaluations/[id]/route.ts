@@ -1,12 +1,19 @@
+import crypto from "node:crypto";
 import { metric } from "@vercel/functions";
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getDb } from "@/db";
-import { evaluations } from "@/db/schema";
+import {
+  evaluationEvents,
+  evaluations,
+  type EvaluationAction,
+  type EvaluationRecord,
+} from "@/db/schema";
+import { completionProblem } from "@/lib/completion";
 import { ALL_INDICATORS } from "@/lib/instrument";
-import { getCurrentUser } from "@/lib/session";
-import { computeEvaluationSummary } from "@/lib/stats";
+import { getCurrentUser, type SessionUser } from "@/lib/session";
+import { computeEvaluationSummary, describeResult } from "@/lib/stats";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +32,117 @@ const patchEvaluationSchema = z.object({
   dimensionNotes: z.array(z.string().max(3000)).length(4).optional(),
   recommendation: z.string().max(5000).optional(),
   status: z.enum(["draft", "completed"]).optional(),
+  /** Wajib saat evaluasi yang sudah selesai dibuka kembali. */
+  reason: z.string().trim().min(5, "Alasan terlalu singkat.").max(500).optional(),
 });
+
+type PatchInput = z.infer<typeof patchEvaluationSchema>;
+
+type Transaction = Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0];
+type UpdateResult = { item: EvaluationRecord } | { error: string; status: number };
+
+const LOCKED_MESSAGE =
+  "Evaluasi ini sudah diselesaikan. Buka kembali dari halaman laporan untuk mengubahnya.";
+
+async function updateEvaluation(
+  tx: Transaction,
+  id: string,
+  { status: nextStatus, reason, scores, evidenceNotes, ...fields }: PatchInput,
+  actor: SessionUser
+): Promise<UpdateResult> {
+  // Baris dikunci agar dua simpanan bersamaan tidak saling menimpa.
+  const [existing] = await tx
+    .select()
+    .from(evaluations)
+    .where(eq(evaluations.id, id))
+    .for("update");
+  if (!existing) return { error: "Evaluasi tidak ditemukan.", status: 404 };
+  const isOwner = existing.userId === actor.id;
+  if (!isOwner && actor.role !== "admin") {
+    return { error: "Anda tidak memiliki akses untuk mengubah evaluasi ini.", status: 403 };
+  }
+
+  const log = (action: EvaluationAction, detail: string) =>
+    tx.insert(evaluationEvents).values({
+      id: crypto.randomUUID(),
+      evaluationId: id,
+      actorId: actor.id,
+      actorName: actor.name,
+      action,
+      detail,
+    });
+  const save = async (values: Partial<EvaluationRecord>): Promise<UpdateResult> => {
+    const [item] = await tx
+      .update(evaluations)
+      .set({ ...values, updatedAt: new Date() })
+      .where(eq(evaluations.id, id))
+      .returning();
+    return { item };
+  };
+
+  if (existing.status === "completed") {
+    if (nextStatus === "draft") {
+      if (!reason) return { error: "Tuliskan alasan membuka kembali evaluasi.", status: 400 };
+      const before = computeEvaluationSummary(existing.scores);
+      await log("reopened", `${reason} (hasil sebelumnya: ${describeResult(before)})`);
+      return save({ status: "draft" });
+    }
+    // Setelah selesai, hanya rencana tindak lanjut yang masih boleh ditulis.
+    const onlyRecommendation =
+      !scores && !evidenceNotes && Object.keys(fields).every((key) => key === "recommendation");
+    if (!onlyRecommendation) return { error: LOCKED_MESSAGE, status: 409 };
+    if (fields.recommendation === undefined || fields.recommendation === existing.recommendation) {
+      return { item: existing };
+    }
+    await log("recommendation", "");
+    return save({ recommendation: fields.recommendation });
+  }
+
+  const pickKnown = <T,>(values: Record<string, T> | undefined) =>
+    Object.fromEntries(
+      ALL_INDICATORS.filter(({ code }) => values?.[code] !== undefined).map(({ code }) => [
+        code,
+        values![code],
+      ])
+    );
+  const merged = {
+    ...existing,
+    ...fields,
+    scores: { ...existing.scores, ...pickKnown(scores) },
+    evidenceNotes: { ...existing.evidenceNotes, ...pickKnown(evidenceNotes) },
+  };
+  const summary = computeEvaluationSummary(merged.scores);
+
+  if (nextStatus === "completed") {
+    const problem = completionProblem(merged, summary.answeredCount);
+    if (problem) return { error: problem, status: 400 };
+  }
+
+  // Simpan otomatis Admin dicatat sekali per rangkaian, bukan tiap ketikan.
+  if (!isOwner) {
+    const [last] = await tx
+      .select({ action: evaluationEvents.action, actorId: evaluationEvents.actorId })
+      .from(evaluationEvents)
+      .where(eq(evaluationEvents.evaluationId, id))
+      .orderBy(desc(evaluationEvents.createdAt))
+      .limit(1);
+    if (last?.action !== "edited_by_admin" || last.actorId !== actor.id) {
+      await log("edited_by_admin", "");
+    }
+  }
+  if (nextStatus === "completed") await log("completed", describeResult(summary));
+
+  return save({
+    ...fields,
+    scores: merged.scores,
+    evidenceNotes: merged.evidenceNotes,
+    status: nextStatus ?? existing.status,
+    answeredCount: summary.answeredCount,
+    totalScore: summary.totalScore,
+    percentage: Number(summary.percentage.toFixed(2)),
+    categoryCode: summary.answeredCount > 0 ? summary.category.code : null,
+  });
+}
 
 export async function GET(
   _request: Request,
@@ -66,22 +183,7 @@ export async function PATCH(
     }
 
     const { id } = await context.params;
-    const db = getDb();
-    const [existing] = await db
-      .select()
-      .from(evaluations)
-      .where(eq(evaluations.id, id))
-      .limit(1);
-
-    if (!existing) {
-      return NextResponse.json({ error: "Evaluasi tidak ditemukan." }, { status: 404 });
-    }
-    if (existing.userId !== currentUser.id && currentUser.role !== "admin") {
-      return NextResponse.json({ error: "Anda tidak memiliki akses untuk mengubah evaluasi ini." }, { status: 403 });
-    }
-
-    const body = await request.json();
-    const parsed = patchEvaluationSchema.safeParse(body);
+    const parsed = patchEvaluationSchema.safeParse(await request.json().catch(() => null));
     if (!parsed.success) {
       return NextResponse.json(
         { error: "Data pembaruan tidak valid.", details: parsed.error.flatten() },
@@ -89,82 +191,24 @@ export async function PATCH(
       );
     }
 
-    const data = parsed.data;
-    const mergedScores: Record<string, number> = { ...existing.scores };
-    if (data.scores) {
-      for (const ind of ALL_INDICATORS) {
-        if (typeof data.scores[ind.code] === "number") {
-          mergedScores[ind.code] = data.scores[ind.code];
-        }
-      }
+    const result = await getDb().transaction((tx) =>
+      updateEvaluation(tx, id, parsed.data, currentUser)
+    );
+    if ("error" in result) {
+      return NextResponse.json({ error: result.error }, { status: result.status });
     }
 
-    const mergedEvidence: Record<string, string> = { ...existing.evidenceNotes };
-    if (data.evidenceNotes) {
-      for (const ind of ALL_INDICATORS) {
-        if (typeof data.evidenceNotes[ind.code] === "string") {
-          mergedEvidence[ind.code] = data.evidenceNotes[ind.code];
-        }
-      }
-    }
-
-    const satuanPaud = data.satuanPaud !== undefined ? data.satuanPaud : existing.satuanPaud;
-    const namaProgram = data.namaProgram !== undefined ? data.namaProgram : existing.namaProgram;
-    const summary = computeEvaluationSummary(mergedScores, mergedEvidence);
-
-    let nextStatus = data.status ?? existing.status;
-    if (nextStatus === "completed") {
-      if (!summary.isComplete) {
-        return NextResponse.json(
-          { error: `Lengkapi seluruh ${summary.totalIndicators} indikator sebelum menyelesaikan evaluasi.` },
-          { status: 400 }
-        );
-      }
-      if (!satuanPaud.trim() || !namaProgram.trim()) {
-        return NextResponse.json(
-          { error: "Nama Satuan PAUD dan Nama Program wajib diisi sebelum menyelesaikan evaluasi." },
-          { status: 400 }
-        );
-      }
-    }
-
-    const [updated] = await db
-      .update(evaluations)
-      .set({
-        satuanPaud,
-        namaProgram,
-        temaTopik: data.temaTopik ?? existing.temaTopik,
-        namaPendidik: data.namaPendidik ?? existing.namaPendidik,
-        kelompokUsia: data.kelompokUsia ?? existing.kelompokUsia,
-        periodePelaksanaan: data.periodePelaksanaan ?? existing.periodePelaksanaan,
-        tanggalEvaluasi: data.tanggalEvaluasi ?? existing.tanggalEvaluasi,
-        namaEvaluator: data.namaEvaluator ?? existing.namaEvaluator,
-        namaKepalaSekolah: data.namaKepalaSekolah ?? existing.namaKepalaSekolah,
-        scores: mergedScores,
-        evidenceNotes: mergedEvidence,
-        dimensionNotes: data.dimensionNotes ?? existing.dimensionNotes,
-        recommendation: data.recommendation ?? existing.recommendation,
-        status: nextStatus,
-        answeredCount: summary.answeredCount,
-        totalScore: summary.totalScore,
-        percentage: Number(summary.percentage.toFixed(2)),
-        categoryCode: summary.answeredCount > 0 ? summary.category.code : null,
-        updatedAt: new Date(),
-      })
-      .where(eq(evaluations.id, id))
-      .returning();
-
-    metric("sipena.evaluations.updated", 1, {
+    metric("tilik.evaluations.updated", 1, {
       outcome: "success",
-      status: updated.status,
+      status: result.item.status,
     });
-    return NextResponse.json({ item: updated });
+    return NextResponse.json({ item: result.item });
   } catch (error) {
     console.error("PATCH /api/evaluations/[id] error:", error);
-    metric("sipena.evaluations.updated", 1, { outcome: "error" });
+    metric("tilik.evaluations.updated", 1, { outcome: "error" });
     return NextResponse.json({ error: "Gagal menyimpan perubahan evaluasi." }, { status: 500 });
   } finally {
-    metric("sipena.evaluations.duration_ms", performance.now() - startedAt, { method: "PATCH" });
+    metric("tilik.evaluations.duration_ms", performance.now() - startedAt, { method: "PATCH" });
   }
 }
 
@@ -195,13 +239,13 @@ export async function DELETE(
     }
 
     await db.delete(evaluations).where(eq(evaluations.id, id));
-    metric("sipena.evaluations.deleted", 1, { outcome: "success" });
+    metric("tilik.evaluations.deleted", 1, { outcome: "success" });
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("DELETE /api/evaluations/[id] error:", error);
-    metric("sipena.evaluations.deleted", 1, { outcome: "error" });
+    metric("tilik.evaluations.deleted", 1, { outcome: "error" });
     return NextResponse.json({ error: "Gagal menghapus evaluasi." }, { status: 500 });
   } finally {
-    metric("sipena.evaluations.duration_ms", performance.now() - startedAt, { method: "DELETE" });
+    metric("tilik.evaluations.duration_ms", performance.now() - startedAt, { method: "DELETE" });
   }
 }
