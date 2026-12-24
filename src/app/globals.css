@@ -57,6 +57,18 @@
   --color-q1: #e5484d;
   --color-q1-soft: #ffdfdd;
   --color-q1-ink: #93201f;
+
+  /* Palet Editorial Hangat PAUD untuk halaman depan & beranda. */
+  --color-cream: #faf7f0;
+  --color-cream-soft: #fcfaf4;
+  --color-cream-deep: #f6ecd2;
+  --color-cream-line: #e5dfd0;
+  --color-forest: #134737;
+  --color-forest-deep: #0d3428;
+  --color-terracotta: #b84a24;
+  --color-butter: #fdf3d7;
+  --color-butter-line: #e5d4a6;
+  --color-butter-ink: #6a490c;
 }
 
 @layer base {
@@ -139,6 +151,26 @@
   font-weight: 800;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
+}
+
+.font-editorial {
+  font-family: Georgia, "Iowan Old Style", Cambria, "Times New Roman", serif;
+  letter-spacing: -0.02em;
+}
+
+.editorial-grain {
+  position: relative;
+  isolation: isolate;
+}
+
+.editorial-grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.05;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 .gauge-ring {
