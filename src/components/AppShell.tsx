@@ -12,6 +12,11 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
+import {
+  discardAllAutosaves,
+  flushAllAutosaves,
+  useFailedAutosaves,
+} from "@/lib/autosave";
 import type { SessionUser } from "@/lib/session";
 import { NewEvaluationButton } from "./NewEvaluationButton";
 import { SipenaLogoMark } from "./SipenaLogo";
@@ -26,6 +31,13 @@ export function AppShell({ user, children }: AppShellProps) {
   const router = useRouter();
   const [signingOut, setSigningOut] = useState(false);
 
+  // Halaman formulir sudah menampilkan status simpannya sendiri.
+  const failedElsewhere = useFailedAutosaves().filter((key) =>
+    key.startsWith("lab:")
+      ? pathname !== "/uji-instrumen"
+      : pathname !== `/evaluasi/${key.slice("evaluasi:".length)}`
+  );
+
   const navItems = [
     { href: "/beranda", label: "Beranda", icon: Home },
     { href: "/riwayat", label: "Riwayat", icon: History },
@@ -39,7 +51,15 @@ export function AppShell({ user, children }: AppShellProps) {
   async function handleSignOut() {
     setSigningOut(true);
     try {
+      const saved = await flushAllAutosaves();
+      if (
+        !saved &&
+        !confirm("Ada isian yang belum tersimpan dan akan hilang. Tetap keluar?")
+      ) {
+        return;
+      }
       await authClient.signOut();
+      discardAllAutosaves();
       router.push("/masuk");
       router.refresh();
     } finally {
@@ -152,6 +172,35 @@ export function AppShell({ user, children }: AppShellProps) {
 
       {/* Main Content */}
       <main className="mx-auto max-w-6xl px-4 pb-24 pt-6 sm:px-6 lg:ml-60 lg:px-10 lg:pb-12 lg:pt-8">
+        {failedElsewhere.length > 0 && (
+          <div
+            role="alert"
+            className="no-print mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900"
+          >
+            <span>
+              Isian terakhir Anda belum tersimpan. Jangan tutup tab ini.
+            </span>
+            <span className="flex gap-2">
+              <Link
+                href={
+                  failedElsewhere[0].startsWith("lab:")
+                    ? "/uji-instrumen"
+                    : `/evaluasi/${failedElsewhere[0].slice("evaluasi:".length)}`
+                }
+                className="rounded-lg bg-white px-3 py-1.5 font-semibold ring-1 ring-rose-200"
+              >
+                Buka isian
+              </Link>
+              <button
+                type="button"
+                onClick={() => void flushAllAutosaves()}
+                className="rounded-lg bg-rose-700 px-3 py-1.5 font-semibold text-white hover:bg-rose-800"
+              >
+                Coba lagi
+              </button>
+            </span>
+          </div>
+        )}
         {children}
         <footer className="no-print mt-12 border-t border-[#e2e4d9] pt-5 text-center text-xs text-[#66786e]">
           SIPENA · Sistem Evaluasi Pembelajaran PAUD · 38 Indikator Tervalidasi Ahli &amp; Praktisi

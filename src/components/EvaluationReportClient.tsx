@@ -41,6 +41,9 @@ export function EvaluationReportClient({
     [evaluation.scores, evaluation.evidenceNotes]
   );
 
+  const isFinal = evaluation.status === "completed" && summary.isComplete;
+  const missingCount = summary.totalIndicators - summary.answeredCount;
+
   async function handleSaveRecommendation() {
     setSavingPlan(true);
     setSavedNotice("");
@@ -53,8 +56,10 @@ export function EvaluationReportClient({
       if (res.ok) {
         setSavedNotice("Rekomendasi berhasil disimpan.");
       } else {
-        setSavedNotice("Gagal menyimpan rekomendasi.");
+        setSavedNotice("Gagal menyimpan rekomendasi. Coba lagi.");
       }
+    } catch {
+      setSavedNotice("Koneksi terputus. Rekomendasi belum tersimpan, coba lagi.");
     } finally {
       setSavingPlan(false);
     }
@@ -69,7 +74,8 @@ export function EvaluationReportClient({
         totalScore: summary.totalScore,
         maxScore: summary.maxScore,
         percentage: Number(summary.percentage.toFixed(2)),
-        category: summary.category.title,
+        category: isFinal ? summary.category.title : null,
+        isFinal,
       },
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], {
@@ -122,23 +128,48 @@ export function EvaluationReportClient({
             <Download className="h-4 w-4" />
             <span>Unduh JSON</span>
           </button>
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#15503d] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0e3d2f]"
-          >
-            <Printer className="h-4 w-4" />
-            <span>Cetak / Simpan PDF</span>
-          </button>
+          {isFinal && (
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#15503d] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0e3d2f]"
+            >
+              <Printer className="h-4 w-4" />
+              <span>Cetak / Simpan PDF</span>
+            </button>
+          )}
         </div>
       </div>
+
+      {!isFinal && (
+        <section className="rounded-2xl border border-amber-300 bg-amber-50 p-5 text-amber-950">
+          <h2 className="text-lg font-bold">Draf, bukan laporan resmi</h2>
+          <p className="mt-1 text-sm">
+            {missingCount > 0
+              ? `${missingCount} dari ${summary.totalIndicators} indikator belum diberi skor.`
+              : "Semua indikator sudah diberi skor, tetapi evaluasi belum diselesaikan."}{" "}
+            Kategori mutu, kolom pengesahan, dan tombol cetak muncul setelah
+            evaluasi diselesaikan.
+          </p>
+          {canEdit && (
+            <Link
+              href={`/evaluasi/${evaluation.id}`}
+              className="no-print mt-3 inline-flex rounded-xl bg-[#15503d] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0e3d2f]"
+            >
+              Lanjutkan pengisian
+            </Link>
+          )}
+        </section>
+      )}
 
       {/* Report Header & Identity */}
       <section className="print-card rounded-2xl border border-[#e2e4d9] bg-white p-6 sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#e5ece5] pb-5">
           <div>
             <div className="text-xs font-bold uppercase tracking-widest text-[#356654]">
-              SIPENA · Laporan Resmi Evaluasi Pembelajaran PAUD
+              {isFinal
+                ? "SIPENA · Laporan Resmi Evaluasi Pembelajaran PAUD"
+                : "SIPENA · Draf Evaluasi Pembelajaran PAUD"}
             </div>
             <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#1e3b32] sm:text-3xl">
               {evaluation.namaProgram || "Evaluasi Pembelajaran PAUD"}
@@ -149,9 +180,9 @@ export function EvaluationReportClient({
             </p>
           </div>
           <span
-            className={`inline-flex items-center rounded-xl border px-3.5 py-1.5 text-xs font-bold ${summary.category.badgeClass}`}
+            className={`inline-flex items-center rounded-xl border px-3.5 py-1.5 text-xs font-bold ${isFinal ? summary.category.badgeClass : "border-amber-300 bg-amber-100 text-amber-950"}`}
           >
-            {summary.category.title}
+            {isFinal ? summary.category.title : "Draf"}
           </span>
         </div>
 
@@ -173,7 +204,7 @@ export function EvaluationReportClient({
                     {formatDecimalId(summary.percentage, 1)}%
                   </strong>
                   <span className="text-[10px] font-bold uppercase text-[#586b62]">
-                    Kat. {summary.category.code}
+                    {isFinal ? `Kat. ${summary.category.code}` : "Sementara"}
                   </span>
                 </div>
               </div>
@@ -196,7 +227,9 @@ export function EvaluationReportClient({
               </div>
             </div>
             <p className="mt-4 text-xs leading-relaxed text-[#465b52]">
-              {summary.category.description}
+              {isFinal
+                ? summary.category.description
+                : "Persentase sementara dihitung terhadap skor maksimal seluruh indikator, jadi akan naik selama pengisian."}
             </p>
           </div>
 
@@ -316,7 +349,9 @@ export function EvaluationReportClient({
                     {formatDecimalId(dim.percentage, 2)}%
                   </td>
                   <td className="border border-[#d5e0d7] px-3 py-2 text-center text-xs font-bold">
-                    {dim.category.code} ({dim.category.shortLabel})
+                    {isFinal
+                      ? `${dim.category.code} (${dim.category.shortLabel})`
+                      : `${dim.answeredCount} / ${dim.indicatorCount} terisi`}
                   </td>
                 </tr>
               ))}
@@ -335,7 +370,7 @@ export function EvaluationReportClient({
                   {formatDecimalId(summary.percentage, 2)}%
                 </td>
                 <td className="border border-[#d5e0d7] px-3 py-2.5 text-center text-xs text-[#15503d]">
-                  {summary.category.title}
+                  {isFinal ? summary.category.title : "Belum ditetapkan"}
                 </td>
               </tr>
             </tbody>
@@ -347,7 +382,7 @@ export function EvaluationReportClient({
             <div
               key={cat.code}
               className={`rounded-lg border px-2.5 py-2 ${
-                cat.code === summary.category.code
+                isFinal && cat.code === summary.category.code
                   ? cat.badgeClass
                   : "border-[#e5ebe4] bg-white"
               }`}
@@ -371,7 +406,11 @@ export function EvaluationReportClient({
           <div className="mt-3 space-y-2.5">
             <p className="text-xs text-[#586b62]">
               Terdapat <strong>{summary.weakIndicators.length} indikator</strong>{" "}
-              dengan skor 1 atau 2 (diurutkan dari skor terendah):
+              dengan skor 1 atau 2, diurutkan dari yang terendah
+              {summary.weakIndicators.length > 6
+                ? " (6 teratas ditampilkan; selebihnya ada di rincian per dimensi)"
+                : ""}
+              :
             </p>
             {summary.weakIndicators.slice(0, 6).map((item) => (
               <div
@@ -395,6 +434,11 @@ export function EvaluationReportClient({
               </div>
             ))}
           </div>
+        ) : !isFinal ? (
+          <p className="mt-2 text-sm text-[#586b62]">
+            Prioritas perbaikan muncul setelah ada indikator yang diberi skor 1
+            atau 2.
+          </p>
         ) : (
           <p className="mt-2 rounded-xl bg-emerald-50 p-3.5 text-xs font-medium text-emerald-900">
             Seluruh indikator mencapai skor 3 (Terpenuhi) atau 4 (Sangat
@@ -463,8 +507,10 @@ export function EvaluationReportClient({
                 </h2>
                 <p className="text-xs text-[#586b62]">
                   Skor {dimSummary.score} / {dimSummary.maxScore} (
-                  {formatDecimalId(dimSummary.percentage, 2)}%) · Kategori{" "}
-                  {dimSummary.category.code}
+                  {formatDecimalId(dimSummary.percentage, 2)}%) ·{" "}
+                  {isFinal
+                    ? `Kategori ${dimSummary.category.code}`
+                    : `${dimSummary.answeredCount} / ${dimSummary.indicatorCount} terisi`}
                 </p>
               </div>
             </div>
@@ -519,6 +565,7 @@ export function EvaluationReportClient({
       })}
 
       {/* Signature Block (matching DOCX) */}
+      {isFinal && (
       <section className="print-card print-break-avoid rounded-2xl border border-[#e2e4d9] bg-white p-6">
         <div className="text-right text-xs text-[#4a6056]">
           {evaluation.satuanPaud || "........................"}, {formattedDate}
@@ -549,6 +596,7 @@ export function EvaluationReportClient({
           </div>
         </div>
       </section>
+      )}
     </div>
   );
 }

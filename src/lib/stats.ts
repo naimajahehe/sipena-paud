@@ -268,6 +268,24 @@ export function computeAikenV(rows: number[][], nExperts: number): AikenSummary 
   };
 }
 
+export type HolmFeasibility = "impossible" | "only-unanimous" | "reachable";
+
+/**
+ * Apakah koreksi Holm bisa dilewati pada skala 1–4 dengan sejumlah ahli?
+ * Nilai p terkecil harus ≤ α / jumlah uji: p = 4^-n bila semua ahli memberi
+ * skor 4, dan p = (n + 1) · 4^-n bila satu ahli memberi skor 3.
+ */
+export function getHolmFeasibility(
+  nExperts: number,
+  testCount: number,
+  alpha = 0.05
+): HolmFeasibility {
+  const unanimousP = 0.25 ** nExperts;
+  if (unanimousP * testCount > alpha) return "impossible";
+  if ((nExperts + 1) * unanimousP * testCount > alpha) return "only-unanimous";
+  return "reachable";
+}
+
 export interface KappaSummary {
   matrix: number[][];
   n: number;

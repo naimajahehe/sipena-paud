@@ -12,6 +12,7 @@ import {
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { EvaluationRecord } from "@/db/schema";
+import { discardAutosave, evaluationQueueKey } from "@/lib/autosave";
 import { DIMENSIONS, TOTAL_INDICATORS } from "@/lib/instrument";
 import {
   computeEvaluationSummary,
@@ -98,7 +99,9 @@ export function AdminDashboardClient({
     const q = search.trim().toLowerCase();
     return evals.filter((e) => {
       if (statusFilter !== "all" && e.status !== statusFilter) return false;
-      if (catFilter !== "all" && e.categoryCode !== catFilter) return false;
+      if (catFilter !== "all" && (e.status !== "completed" || e.categoryCode !== catFilter)) {
+        return false;
+      }
       if (!q) return true;
       return [
         e.satuanPaud,
@@ -120,6 +123,7 @@ export function AdminDashboardClient({
     try {
       const res = await fetch(`/api/evaluations/${id}`, { method: "DELETE" });
       if (res.ok) {
+        discardAutosave(evaluationQueueKey(id));
         setEvals((prev) => prev.filter((e) => e.id !== id));
       } else {
         const data = await res.json();

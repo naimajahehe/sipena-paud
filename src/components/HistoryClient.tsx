@@ -12,6 +12,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import { NewEvaluationButton } from "@/components/NewEvaluationButton";
 import type { EvaluationRecord } from "@/db/schema";
+import { discardAutosave, evaluationQueueKey } from "@/lib/autosave";
 import { TOTAL_INDICATORS } from "@/lib/instrument";
 import {
   computeEvaluationSummary,
@@ -37,7 +38,10 @@ export function HistoryClient({ initialItems }: Props) {
     const q = search.trim().toLowerCase();
     return items.filter((item) => {
       if (statusFilter !== "all" && item.status !== statusFilter) return false;
-      if (categoryFilter !== "all" && item.categoryCode !== categoryFilter) {
+      if (
+        categoryFilter !== "all" &&
+        (item.status !== "completed" || item.categoryCode !== categoryFilter)
+      ) {
         return false;
       }
       if (!q) return true;
@@ -60,6 +64,7 @@ export function HistoryClient({ initialItems }: Props) {
     try {
       const res = await fetch(`/api/evaluations/${id}`, { method: "DELETE" });
       if (res.ok) {
+        discardAutosave(evaluationQueueKey(id));
         setItems((prev) => prev.filter((item) => item.id !== id));
       } else {
         const data = await res.json();

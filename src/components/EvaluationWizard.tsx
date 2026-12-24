@@ -7,14 +7,20 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
-  Cloud,
   Loader2,
   MessageSquareText,
   Save,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { SaveStatus } from "@/components/SaveStatus";
 import type { EvaluationRecord } from "@/db/schema";
+import {
+  evaluationQueueKey,
+  getNewerLocalCopy,
+  sendJson,
+  useAutosave,
+} from "@/lib/autosave";
 import {
   ALL_INDICATORS,
   DIMENSIONS,
@@ -30,39 +36,70 @@ interface Props {
 
 type IdentityKey = (typeof IDENTITY_FIELDS)[number]["key"];
 
+interface EvaluationForm {
+  identity: Record<IdentityKey, string>;
+  scores: Record<string, number>;
+  evidenceNotes: Record<string, string>;
+  dimensionNotes: string[];
+  recommendation: string;
+}
+
+function toForm(data: EvaluationRecord): EvaluationForm {
+  return {
+    identity: {
+      satuanPaud: data.satuanPaud || "",
+      namaProgram: data.namaProgram || "",
+      temaTopik: data.temaTopik || "",
+      namaPendidik: data.namaPendidik || "",
+      kelompokUsia: data.kelompokUsia || "",
+      periodePelaksanaan: data.periodePelaksanaan || "",
+      tanggalEvaluasi: data.tanggalEvaluasi || new Date().toISOString().slice(0, 10),
+      namaEvaluator: data.namaEvaluator || "",
+      namaKepalaSekolah: data.namaKepalaSekolah || "",
+    },
+    scores: data.scores ?? {},
+    evidenceNotes: data.evidenceNotes ?? {},
+    dimensionNotes:
+      data.dimensionNotes?.length === 4 ? data.dimensionNotes : ["", "", "", ""],
+    recommendation: data.recommendation || "",
+  };
+}
+
 export function EvaluationWizard({ initialData }: Props) {
   const router = useRouter();
   const [step, setStep] = useState<number>(0);
-  const [identity, setIdentity] = useState<Record<IdentityKey, string>>({
-    satuanPaud: initialData.satuanPaud || "",
-    namaProgram: initialData.namaProgram || "",
-    temaTopik: initialData.temaTopik || "",
-    namaPendidik: initialData.namaPendidik || "",
-    kelompokUsia: initialData.kelompokUsia || "",
-    periodePelaksanaan: initialData.periodePelaksanaan || "",
-    tanggalEvaluasi:
-      initialData.tanggalEvaluasi || new Date().toISOString().slice(0, 10),
-    namaEvaluator: initialData.namaEvaluator || "",
-    namaKepalaSekolah: initialData.namaKepalaSekolah || "",
-  });
-  const [scores, setScores] = useState<Record<string, number>>(
-    initialData.scores ?? {}
+  const queueKey = evaluationQueueKey(initialData.id);
+  const [form, setForm] = useState<EvaluationForm>(
+    () =>
+      getNewerLocalCopy<EvaluationForm>(queueKey, initialData.updatedAt) ??
+      toForm(initialData)
   );
-  const [evidenceNotes, setEvidenceNotes] = useState<Record<string, string>>(
-    initialData.evidenceNotes ?? {}
+  const formRef = useRef(form);
+  const { identity, scores, evidenceNotes, dimensionNotes, recommendation } = form;
+
+  const autosave = useAutosave<EvaluationForm>(
+    queueKey,
+    ({ identity: fields, ...rest }, options) =>
+      sendJson(
+        `/api/evaluations/${initialData.id}`,
+        "PATCH",
+        { ...fields, ...rest },
+        options
+      ),
+    () => router.refresh()
   );
-  const [dimensionNotes, setDimensionNotes] = useState<string[]>(
-    initialData.dimensionNotes?.length === 4
-      ? initialData.dimensionNotes
-      : ["", "", "", ""]
-  );
-  const [recommendation, setRecommendation] = useState<string>(
-    initialData.recommendation || ""
-  );
+
+  function change(update: (prev: EvaluationForm) => EvaluationForm) {
+    const next = update(formRef.current);
+    formRef.current = next;
+    setForm(next);
+    autosave.edit(next);
+  }
+
   const [openNoteCodes, setOpenNoteCodes] = useState<Record<string, boolean>>(
     () => {
       const initial: Record<string, boolean> = {};
-      for (const [k, v] of Object.entries(initialData.evidenceNotes ?? {})) {
+      for (const [k, v] of Object.entries(form.evidenceNotes)) {
         if (v && v.trim()) initial[k] = true;
       }
       return initial;
@@ -70,106 +107,34 @@ export function EvaluationWizard({ initialData }: Props) {
   );
   const [showRubric, setShowRubric] = useState(false);
 
-  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("saved");
-  const [saveError, setSaveError] = useState("");
+  const [finishError, setFinishError] = useState("");
   const [submitting, setSubmitting] = useState(false);
-
-  const dirtyRef = useRef(false);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const latestPayloadRef = useRef({
-    identity,
-    scores,
-    evidenceNotes,
-    dimensionNotes,
-    recommendation,
-  });
-
-  latestPayloadRef.current = {
-    identity,
-    scores,
-    evidenceNotes,
-    dimensionNotes,
-    recommendation,
-  };
 
   const summary = useMemo(
     () => computeEvaluationSummary(scores, evidenceNotes),
     [scores, evidenceNotes]
   );
 
-  const persist = useCallback(
-    async (statusOverride?: "draft" | "completed") => {
-      const p = latestPayloadRef.current;
-      setSaveState("saving");
-      setSaveError("");
-      try {
-        const res = await fetch(`/api/evaluations/${initialData.id}`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            ...p.identity,
-            scores: p.scores,
-            evidenceNotes: p.evidenceNotes,
-            dimensionNotes: p.dimensionNotes,
-            recommendation: p.recommendation,
-            ...(statusOverride ? { status: statusOverride } : {}),
-          }),
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          setSaveState("error");
-          setSaveError(data?.error || "Gagal menyimpan perubahan.");
-          return false;
-        }
-        dirtyRef.current = false;
-        setSaveState("saved");
-        return true;
-      } catch {
-        setSaveState("error");
-        setSaveError("Koneksi terputus saat menyimpan.");
-        return false;
-      }
-    },
-    [initialData.id]
-  );
-
-  const scheduleSave = useCallback(() => {
-    dirtyRef.current = true;
-    setSaveState("idle");
-    if (timerRef.current) clearTimeout(timerRef.current);
-    timerRef.current = setTimeout(() => {
-      void persist();
-    }, 650);
-  }, [persist]);
-
-  useEffect(() => {
-    return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
-    };
-  }, []);
-
   function updateIdentity(key: IdentityKey, value: string) {
-    setIdentity((prev) => ({ ...prev, [key]: value }));
-    scheduleSave();
+    change((prev) => ({ ...prev, identity: { ...prev.identity, [key]: value } }));
   }
 
   function setIndicatorScore(code: string, val: number) {
-    setScores((prev) => ({ ...prev, [code]: val }));
-    scheduleSave();
+    change((prev) => ({ ...prev, scores: { ...prev.scores, [code]: val } }));
   }
 
   function setIndicatorNote(code: string, text: string) {
-    setEvidenceNotes((prev) => ({ ...prev, [code]: text }));
-    scheduleSave();
+    change((prev) => ({
+      ...prev,
+      evidenceNotes: { ...prev.evidenceNotes, [code]: text },
+    }));
   }
 
   function setDimNote(dimIdx: number, text: string) {
-    setDimensionNotes((prev) => {
-      const copy = [...prev];
-      copy[dimIdx] = text;
-      return copy;
-    });
-    scheduleSave();
+    change((prev) => ({
+      ...prev,
+      dimensionNotes: prev.dimensionNotes.map((note, i) => (i === dimIdx ? text : note)),
+    }));
   }
 
   function jumpToFirstMissing() {
@@ -192,21 +157,33 @@ export function EvaluationWizard({ initialData }: Props) {
     }
   }
 
-  async function handleSaveAndExit() {
-    if (timerRef.current) clearTimeout(timerRef.current);
-    await persist();
-    router.push("/riwayat");
+  // Tetap di halaman bila gagal, supaya isian dan pesan galat masih terlihat.
+  async function leaveTo(href: string) {
+    if (!(await autosave.flush())) return;
+    router.push(href);
     router.refresh();
   }
 
   async function handleFinish() {
-    if (timerRef.current) clearTimeout(timerRef.current);
     setSubmitting(true);
-    const ok = await persist("completed");
-    if (ok) {
+    setFinishError("");
+    try {
+      if (!(await autosave.flush())) return;
+      const result = await sendJson(
+        `/api/evaluations/${initialData.id}`,
+        "PATCH",
+        { status: "completed" },
+        { leaving: false }
+      );
+      if (!result.ok) {
+        setFinishError(result.error);
+        return;
+      }
       router.push(`/evaluasi/${initialData.id}/laporan`);
       router.refresh();
-    } else {
+    } catch {
+      setFinishError("Koneksi terputus. Evaluasi belum diselesaikan, coba lagi.");
+    } finally {
       setSubmitting(false);
     }
   }
@@ -240,24 +217,7 @@ export function EvaluationWizard({ initialData }: Props) {
           </div>
 
           <div className="flex items-center gap-3">
-            <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#f3f6f1] px-3 py-1.5 text-xs font-semibold text-[#3c564a]">
-              {saveState === "saving" ? (
-                <>
-                  <Loader2 className="h-3.5 w-3.5 animate-spin text-[#15503d]" />
-                  <span>Menyimpan...</span>
-                </>
-              ) : saveState === "error" ? (
-                <>
-                  <AlertCircle className="h-3.5 w-3.5 text-rose-600" />
-                  <span className="text-rose-700">Gagal simpan</span>
-                </>
-              ) : (
-                <>
-                  <Cloud className="h-3.5 w-3.5 text-emerald-600" />
-                  <span>Tersimpan di cloud</span>
-                </>
-              )}
-            </span>
+            <SaveStatus status={autosave.status} onRetry={() => void autosave.flush()} />
             <strong className="rounded-lg bg-[#e3f2e9] px-3 py-1.5 text-xs font-bold tabular-nums text-[#15503d]">
               {summary.answeredCount} / {TOTAL_INDICATORS} indikator
             </strong>
@@ -313,12 +273,12 @@ export function EvaluationWizard({ initialData }: Props) {
           })}
         </div>
 
-        {saveError && (
+        {(finishError || autosave.error) && (
           <div
             role="alert"
             className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800"
           >
-            {saveError}
+            {finishError || autosave.error}
           </div>
         )}
       </section>
@@ -664,9 +624,11 @@ export function EvaluationWizard({ initialData }: Props) {
                     </td>
                     <td className="px-3 py-3 text-right text-xs">
                       <span
-                        className={`inline-block rounded-md border px-2 py-0.5 font-bold ${summary.category.badgeClass}`}
+                        className={`inline-block rounded-md border px-2 py-0.5 font-bold ${summary.isComplete ? summary.category.badgeClass : "border-slate-200 bg-slate-50 text-slate-700"}`}
                       >
-                        Kategori {summary.category.code}
+                        {summary.isComplete
+                          ? `Kategori ${summary.category.code}`
+                          : "Belum lengkap"}
                       </span>
                     </td>
                   </tr>
@@ -686,8 +648,8 @@ export function EvaluationWizard({ initialData }: Props) {
                 rows={4}
                 value={recommendation}
                 onChange={(e) => {
-                  setRecommendation(e.target.value);
-                  scheduleSave();
+                  const text = e.target.value;
+                  change((prev) => ({ ...prev, recommendation: text }));
                 }}
                 placeholder="Tuliskan aspek yang perlu dipertahankan, prioritas perbaikan, penanggung jawab, dan target waktu tindak lanjut..."
                 className="w-full rounded-xl border border-[#ccdace] bg-[#fafbf9] px-3.5 py-2.5 text-sm outline-none transition focus:border-[#15503d] focus:ring-2 focus:ring-[#15503d]/20"
@@ -706,7 +668,7 @@ export function EvaluationWizard({ initialData }: Props) {
               setStep(step - 1);
               window.scrollTo({ top: 0, behavior: "smooth" });
             } else {
-              router.push("/beranda");
+              void leaveTo("/beranda");
             }
           }}
           className="inline-flex items-center gap-1.5 rounded-xl bg-[#edf1e9] px-4 py-2.5 text-sm font-semibold text-[#1e3b32] hover:bg-[#dce8dc]"
@@ -718,7 +680,7 @@ export function EvaluationWizard({ initialData }: Props) {
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={handleSaveAndExit}
+            onClick={() => void leaveTo("/riwayat")}
             className="inline-flex items-center gap-1.5 rounded-xl border border-[#ccdace] bg-white px-4 py-2.5 text-sm font-semibold text-[#1e3b32] hover:bg-[#f4f7f2]"
           >
             <Save className="h-4 w-4" />

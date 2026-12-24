@@ -2,14 +2,14 @@
 
 import {
   ArrowLeft,
-  Cloud,
   Download,
   Eraser,
-  Loader2,
   Printer,
   Upload,
 } from "lucide-react";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { SaveStatus } from "@/components/SaveStatus";
+import { getNewerLocalCopy, labQueueKey, sendJson, useAutosave } from "@/lib/autosave";
 import {
   ALL_INDICATORS,
   DIMENSIONS,
@@ -22,6 +22,7 @@ import {
   computeLinearWeightedKappa,
   formatDecimalId,
   formatProbId,
+  getHolmFeasibility,
   isValidScore,
 } from "@/lib/stats";
 
@@ -29,6 +30,7 @@ export interface LabState {
   title: string;
   raterCount: number;
   rows: number[][];
+  updatedAt?: string;
 }
 
 export interface CompletedEvalOption {
@@ -100,8 +102,18 @@ export function InstrumentLabClient({
   const [view, setView] = useState<"hub" | "aiken" | "kappa">("hub");
   const [isSimulation, setIsSimulation] = useState(false);
 
-  const [savedAiken, setSavedAiken] = useState<LabState>(initialAiken);
-  const [savedKappa, setSavedKappa] = useState<LabState>(initialKappa);
+  const [savedAiken, setSavedAiken] = useState<LabState>(
+    () => getNewerLocalCopy<LabState>(labQueueKey("aiken"), initialAiken.updatedAt) ?? initialAiken
+  );
+  const [savedKappa, setSavedKappa] = useState<LabState>(
+    () => getNewerLocalCopy<LabState>(labQueueKey("kappa"), initialKappa.updatedAt) ?? initialKappa
+  );
+  const aikenSave = useAutosave<LabState>(labQueueKey("aiken"), (lab, options) =>
+    sendJson("/api/labs/aiken", "PUT", lab, options)
+  );
+  const kappaSave = useAutosave<LabState>(labQueueKey("kappa"), (lab, options) =>
+    sendJson("/api/labs/kappa", "PUT", lab, options)
+  );
   const [simState, setSimState] = useState<LabState | null>(null);
 
   const [dimFilter, setDimFilter] = useState<number>(-1);
@@ -109,10 +121,8 @@ export function InstrumentLabClient({
   const [labMessage, setLabMessage] = useState("");
   const [pickA, setPickA] = useState("");
   const [pickB, setPickB] = useState("");
-  const [saveState, setSaveState] = useState<"saved" | "saving" | "error">("saved");
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const activeLab: LabState | null =
     view === "hub"
@@ -123,23 +133,6 @@ export function InstrumentLabClient({
           ? savedAiken
           : savedKappa;
 
-  const persistLab = useCallback((mode: "aiken" | "kappa", nextLab: LabState) => {
-    setSaveState("saving");
-    if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
-    saveTimerRef.current = setTimeout(async () => {
-      try {
-        const res = await fetch(`/api/labs/${mode}`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(nextLab),
-        });
-        setSaveState(res.ok ? "saved" : "error");
-      } catch {
-        setSaveState("error");
-      }
-    }, 550);
-  }, []);
-
   function updateActiveLab(updater: (prev: LabState) => LabState) {
     if (view === "hub" || !activeLab) return;
     const next = updater(activeLab);
@@ -149,10 +142,10 @@ export function InstrumentLabClient({
     }
     if (view === "aiken") {
       setSavedAiken(next);
-      persistLab("aiken", next);
+      aikenSave.edit(next);
     } else {
       setSavedKappa(next);
-      persistLab("kappa", next);
+      kappaSave.edit(next);
     }
   }
 
@@ -622,6 +615,8 @@ export function InstrumentLabClient({
   // WORKSHEET VIEW (Aiken or Kappa)
   if (!activeLab) return null;
   const isV = view === "aiken";
+  const activeSave = isV ? aikenSave : kappaSave;
+  const holmFeasibility = getHolmFeasibility(activeLab.raterCount, TOTAL_INDICATORS);
   const completedRows = countCompleteRows(activeLab);
 
   return (
@@ -639,19 +634,7 @@ export function InstrumentLabClient({
 
         <div className="flex flex-wrap items-center gap-2">
           {!isSimulation && (
-            <span className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-[#3c564a] ring-1 ring-[#e2e4d9]">
-              {saveState === "saving" ? (
-                <>
-                  <Loader2 className="h-3.5 w-3.5 animate-spin text-[#15503d]" />
-                  <span>Menyimpan...</span>
-                </>
-              ) : (
-                <>
-                  <Cloud className="h-3.5 w-3.5 text-emerald-600" />
-                  <span>Tersimpan di cloud</span>
-                </>
-              )}
-            </span>
+            <SaveStatus status={activeSave.status} onRetry={() => void activeSave.flush()} />
           )}
           <button
             type="button"
@@ -678,6 +661,15 @@ export function InstrumentLabClient({
           </button>
         </div>
       </div>
+
+      {!isSimulation && activeSave.error && (
+        <p
+          role="alert"
+          className="no-print rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+        >
+          {activeSave.error}
+        </p>
+      )}
 
       {/* Header & Controls */}
       <section
@@ -909,11 +901,11 @@ export function InstrumentLabClient({
               </div>
             </div>
 
-            {activeLab.raterCount < 6 && (
+            {holmFeasibility !== "reachable" && (
               <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-[#8a4314]">
-                Dengan 3–5 ahli, bahkan skor maksimum pada skala 1–4 belum dapat
-                melewati ambang pertama koreksi Holm untuk {TOTAL_INDICATORS}{" "}
-                uji. Gunakan nilai V dan alasan ahli sebagai bukti deskriptif.
+                {holmFeasibility === "impossible"
+                  ? `Dengan ${activeLab.raterCount} ahli, skor maksimum pun belum dapat melewati ambang pertama koreksi Holm untuk ${TOTAL_INDICATORS} uji. Gunakan nilai V dan alasan ahli sebagai bukti deskriptif.`
+                  : `Dengan ${activeLab.raterCount} ahli, koreksi Holm untuk ${TOTAL_INDICATORS} uji sangat ketat: harus ada indikator yang diberi skor 4 oleh semua ahli agar hasilnya bisa signifikan. Sertakan nilai V dan alasan ahli sebagai pendukung.`}
               </p>
             )}
 
