@@ -1,0 +1,5 @@
+*.docx
+SIPENA_Beta_3.html
+.env*.local
+node_modules
+.next

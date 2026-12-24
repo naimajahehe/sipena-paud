@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+:root {
+  --ink: #1e3b32;
+  --pine: #15503d;
+  --pine-dark: #0e3d2f;
+  --paper: #faf9f5;
+  --surface: #ffffff;
+  --line: #e2e4d9;
+  --muted: #586b62;
+  --gold: #fae8bc;
+  --accent: #a84021;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-editorial {
+  font-family: Georgia, "Iowan Old Style", Cambria, "Times New Roman", serif;
+}
+
+.sipena-grain {
+  position: relative;
+  isolation: isolate;
+}
+
+.sipena-grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.08;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.gauge-ring {
+  background: conic-gradient(var(--gauge-color, #1b6d54) var(--angle, 0deg), #e6ede6 0);
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #183e35 !important;
+    font-size: 11px !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-card {
+    border: 1px solid #d5dfd7 !important;
+    box-shadow: none !important;
+    border-radius: 8px !important;
+    break-inside: avoid;
+  }
+
+  .print-break-avoid {
+    break-inside: avoid;
+  }
+
+  * {
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+  }
+}

@@ -1,0 +1,489 @@
+<!doctype html><html lang=id><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>SIPENA 3 · Evaluasi PAUD</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f8f4;color:#183e35;font:15px/1.55 'Segoe UI',sans-serif}header,.row,nav,.line{display:flex;align-items:center;gap:14px;flex-wrap:wrap}header,.row{justify-content:space-between}header{background:white;padding:17px max(5%,(100% - 1110px)/2);border-bottom:1px solid #dfe7df}.brand{font-size:22px;font-weight:800;letter-spacing:1px;display:flex;align-items:center;gap:9px}small,p{color:#60746e}small{font-size:13px}button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;background:#e8f0ea;border:none;border-radius:11px;padding:11px 17px;font-weight:600}button:hover{filter:brightness(.94)}nav button{background:white}nav .active,.tag{background:#e3f2e9;color:#19624b}.primary,.selected{background:#12614c;color:white}.tag{padding:5px 10px;border-radius:8px;font-size:12px;font-weight:700}main{max-width:1150px;margin:32px auto;padding:0 20px}section,article{background:white;border:1px solid #dfe6de;padding:25px;border-radius:20px;margin-bottom:18px}h1,h2,h3,p{margin:0 0 12px}h1{font-size:clamp(29px,4vw,44px);line-height:1.12;letter-spacing:-1.5px}h2{font-size:21px}h3{font-size:16px}.hero{background:#e3efdf;position:relative;overflow:hidden;padding:40px;border:none}.hero div{width:58%;position:relative}.hero svg{position:absolute;right:0;bottom:0;width:44%}.hero p{max-width:480px;margin:15px 0 23px}.grid,.fields{display:grid;grid-template-columns:1.15fr 1fr;gap:18px}.fields{grid-template-columns:1fr 1fr}label{display:block;font-weight:600}input,textarea{display:block;width:100%;background:#fafbf9;border:1px solid #ccdace;padding:12px;border-radius:10px;margin:6px 0 14px;font-weight:400}textarea{min-height:85px}hr{border:none;border-top:1px solid #e2e9e2;margin:18px 0}progress{width:100%;accent-color:#16755c}.bar{height:10px;border-radius:10px;background:#eef1ed;margin:6px 0 16px}.bar div{height:100%;border-radius:10px}.num{font-size:32px;font-weight:700}.rating{display:flex;gap:8px}.rating button{flex:1;padding:10px 4px}.rating span{display:block;font-size:12px}@media screen{#planText{display:none}}footer{text-align:center;padding:20px;color:#66786e;font-size:13px}.item{break-inside:avoid;overflow-wrap:anywhere}summary{cursor:pointer;font-weight:600}button:disabled{opacity:.55}#warn{background:#fee9c2;text-align:center}section,article{min-width:0;overflow-wrap:anywhere}
+@media(max-width:760px){.grid,.fields{display:block}.hero div{width:100%}.hero{padding:25px 22px 160px}.hero svg{width:255px}header,nav,.rating,.line{gap:6px}button{padding:10px}main{margin:16px auto;padding:0 12px}section,article{padding:17px}.rating span{font-size:10px}nav button{font-size:13px}}
+@media print{header,button,footer,.no,#warn{display:none!important}body{background:white;font-size:12px}section,article{border:none;padding:6px}.grid{display:block}main{margin:0}*{print-color-adjust:exact}}
+select{border:1px solid #ccdace;background:#fff;border-radius:9px;color:inherit;padding:9px;font:inherit;max-width:100%}
+a{color:#165f50;text-underline-offset:3px}
+.sub{font-size:12px;letter-spacing:1.4px;color:#356654;font-weight:700;text-transform:uppercase}
+.labhead{background:#163f37;color:white;padding:29px 32px;border-radius:20px;position:relative;overflow:hidden}
+.labhead p,.labhead .sub{color:#d6ebdd}.labhead h1{margin-top:10px}.labhead p{max-width:620px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}.pair section{display:flex;flex-direction:column}.pair .line{margin-top:auto}
+.sig{display:inline-grid;place-items:center;min-width:51px;height:51px;background:#def1e4;color:#145444;font:italic bold 30px Georgia;border-radius:15px;margin-bottom:15px}
+.gold{background:#fae8bd;color:#724817}.metrics{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}.metric{flex:1;min-width:127px;background:#f1f6f1;border-radius:13px;padding:14px}.metric b{display:block;font-size:25px;letter-spacing:-.6px}.metric small{display:block}
+.labrow{padding:15px 0;display:grid;grid-template-columns:minmax(200px,1fr) minmax(240px,1fr);gap:12px;border-top:1px solid #deebe2;align-items:center;break-inside:avoid}.labrow p{color:inherit;margin:4px 0}.digits{display:flex;gap:5px;flex-wrap:wrap}.digits label{font-size:12px;text-align:center;color:#53695f}.digits input{padding:6px 0;height:41px;width:42px;text-align:center;margin:3px 0 0;font-size:17px;font-weight:bold;color:#195845}.digits input:focus{outline:2px solid #17765d}.digits input:invalid{background:#ffe0cf}
+.labrow output{display:block;font-variant-numeric:tabular-nums;font-size:13px;margin-top:6px}.flag{color:#954215}.formula{border-left:3px solid #d0a445;background:#faf6e9;padding:14px;margin:15px 0;font-weight:600}.demo{background:#fff4d9;border-color:#e9d4a1}.shelf{position:sticky;top:0;z-index:1;padding:10px 14px;border-radius:12px;box-shadow:0 3px 12px #193d3610}.shelf button{padding:8px 11px}.ref{font-size:14px}.ref a{overflow-wrap:anywhere}table{border-collapse:collapse;width:100%;text-align:center;font-variant-numeric:tabular-nums;margin:14px 0}th,td{padding:7px;border:1px solid #dae5de}th,.diag{background:#e8f3e9}
+@media(max-width:760px){.pair,.labrow{display:block}.labhead{padding:20px}.metric{min-width:100px;padding:10px}.metric b{font-size:21px}.shelf{gap:4px}.shelf button{font-size:13px}.digits{margin-top:8px}.digits input{width:40px}header{justify-content:center}nav{order:3;justify-content:center;width:100%}nav button{padding:8px}header>.primary{font-size:13px}th,td{padding:4px}}
+@media print{.labhead{color:#183e35;background:white;padding:0}.labhead p,.labhead .sub{color:#183e35}.labhead h1{font-size:24px}.labrow{display:block;padding:5px}.digits{display:none}.labrow output{margin:0}.metric{padding:7px}.ref{font-size:12px}.pair{display:block}h2,h3{break-after:avoid}.labrow p{margin:0}.labrow small{font-size:11px}.labrow output{font-size:11px}}
+@media screen{.onlyprint,.omit,#studyLabel{display:none}}@media print{details{display:none}}
+:root{--ink:#203d34;--pine:#15503d;--paper:#faf9f5;--line:#e3e4d9;--muted:#596b62;--side:224px}
+body{background:var(--paper);color:var(--ink);font-family:"Segoe UI",system-ui,sans-serif}
+button{display:inline-flex;align-items:center;justify-content:center;gap:9px;border-radius:10px;background:#edf1e9;min-height:43px;transition:background .16s,transform .16s}
+button:hover{filter:none;background:#dbe9db}button:active{transform:translateY(1px)}
+.primary,.selected,.primary:hover,.selected:hover{background:var(--pine);color:#fff}
+.primary:hover,.selected:hover{background:#0e3d2f}
+:focus-visible{outline:3px solid #a34a16;outline-offset:3px}
+.ic{flex:none;vertical-align:middle}
+h1,h2,h3{color:inherit}h1{font-size:32px;letter-spacing:-1.1px}h2{font-size:21px;letter-spacing:-.5px}h3{letter-spacing:-.15px}
+small,p{color:var(--muted)}.labhead p,.labhead .sub{color:#e0eedd}.labhead{background:#174735}
+section,article{border-color:var(--line);border-radius:17px}
+header{position:fixed;inset:0 auto 0 0;width:var(--side);display:flex;align-items:stretch;flex-flow:column nowrap;justify-content:start;padding:32px 17px 23px;border-right:1px solid var(--line);background:#fffefa;z-index:4;overflow:auto}
+.brand{gap:10px;padding:0 10px;font-size:23px;letter-spacing:.4px}.brand svg{width:40px;height:40px}
+nav{display:grid;gap:7px;margin:18px 0}nav button{justify-content:flex-start;gap:14px;background:transparent;padding:13px 15px;color:#51645b;font-weight:500}
+nav .active,nav .active:hover{background:#e1ede1;color:#174835;font-weight:700}
+header>.primary{margin-top:22px}
+.local{margin-top:auto;padding:16px 9px 0;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.local b{display:flex;gap:8px;align-items:center;margin-bottom:5px;font-weight:600;color:var(--ink)}
+.local b:before{content:"";width:8px;height:8px;border-radius:50%;background:#489367}
+.local small{font-size:12px}
+body{padding-left:var(--side)}main{max-width:1220px;margin:0 auto;padding:32px clamp(24px,4vw,70px) 16px}
+.title{margin-bottom:24px}.title h1{margin:0}.title span{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:14px;font-weight:500}
+.title .ic{width:18px}
+.cover{isolation:isolate;position:relative;display:flex;align-items:center;background:#fae8bc;overflow:hidden;min-height:310px;border:none;border-radius:22px;padding:34px 4%;margin-bottom:24px}
+.cover:after{position:absolute;inset:0;pointer-events:none;content:"";opacity:.095;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.story{position:absolute;bottom:-1px;right:-1px;width:55%;z-index:-1;max-width:605px}
+.intro{width:51%}.over{display:flex;align-items:center;gap:9px;font-weight:700;color:#5f5024;font-size:12px;text-transform:uppercase;letter-spacing:1.4px}
+.intro h2{font:700 clamp(42px,4.7vw,66px)/.99 Georgia,serif;letter-spacing:-2.2px;margin:16px 0 12px;color:#1c412f}.intro em{color:#a84021}
+.intro p{max-width:365px;color:#46482e;font-size:15px;line-height:1.5;margin:14px 0 21px}.intro button{padding:13px 21px;gap:17px}
+.dashgrid{display:grid;grid-template-columns:1.2fr 1fr;gap:23px}.dashgrid section{padding:24px 27px;margin:0}.dashgrid h2{margin:0}
+.result{display:flex;gap:17px;align-items:center;margin:18px 0}.result b{font-size:20px}
+.result p{margin:1px 0;font-size:14px}.result small{font-size:12px}
+.gauge{display:grid;place-items:center;width:92px;height:92px;flex:none;background:conic-gradient(#247059 var(--angle),#e7eee6 0);border-radius:50%}
+.gauge>div{border-radius:50%;background:white;width:76px;height:76px;display:grid;place-content:center;text-align:center;line-height:1.25}
+.gauge strong{font-size:24px;letter-spacing:-1px}.gauge small{font-size:11px}
+.measure{display:grid;grid-template-columns:139px 1fr 38px;align-items:center;gap:10px;margin:10px 0;font-size:14px}.measure b{text-align:right;font-variant-numeric:tabular-nums}.measure .bar{margin:0;height:8px;overflow:hidden}
+.textlink{padding:0;min-height:35px;color:#146146;background:none;font-size:14px;margin-top:5px}.textlink:hover{background:none;text-decoration:underline}
+.quick{background:none;text-align:left;justify-content:flex-start;width:100%;gap:14px;min-height:88px;padding:16px 1px;border-radius:0;border-bottom:1px solid var(--line);font-size:16px}
+.quick:hover{background:#f7f9f3}.quick small{display:block;font-size:13px;font-weight:400;margin-top:2px}.quick>.ic{margin-left:auto;width:18px}.quick:last-child{border:none}
+.links h2{margin-bottom:10px}.badge{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:#e2efe4;color:#216247;flex:none}.quick:nth-of-type(2) .badge{background:#fce4ce;color:#a34124}.quick:nth-of-type(3) .badge{background:#eae5f6;color:#65548e}
+.filters{margin:12px 0 18px}.log h3{margin:4px 0 8px;font-size:18px}.delete{background:#fff3ec;color:#973f22}.log>div,.draft>div{min-width:0}
+.wizard .line{gap:7px;margin-top:12px}.wizard button{font-size:14px;padding:9px 12px}.wizard progress{height:9px;display:block;margin:8px 0 0}.wizard h2{margin:0}
+.rating button{flex-direction:column;gap:2px;font-size:19px}.rating span{font-weight:500}
+.question{scroll-margin-top:40px}.question:focus{outline:3px solid #b26328;outline-offset:1px}.question:focus-within{border-color:#46826a}
+.question h3{font-weight:600;font-size:17px}.question .sub{display:block;margin-bottom:6px}
+.bottomnav{position:sticky;bottom:0;background:var(--paper);padding:12px 0;border-top:1px solid var(--line);margin-top:12px;z-index:2}
+#summaryLab{scroll-margin-top:90px}#warn:not(:empty){padding:10px}footer{font-size:12px}.digits input{border-radius:7px}.digits label{min-width:42px}.labrow{gap:18px}
+@media(min-width:1200px){.question{display:grid;grid-template-columns:1fr 47%;align-items:center;gap:25px}.question h3{margin:0}}
+@media(max-width:1130px){:root{--side:198px}main{padding:27px 24px}.dashgrid{gap:15px;grid-template-columns:1.1fr 1fr}.dashgrid section{padding:20px}.measure{grid-template-columns:130px 1fr 35px;font-size:13px}.intro{width:52%}.intro p{max-width:95%}.story{width:54%}.quick{font-size:15px;gap:9px}.quick small{font-size:12px}.brand{font-size:21px}.intro h2{font-size:44px}}
+@media(max-width:950px){
+body{padding:0 0 72px}header{position:static;width:100%;height:68px;align-items:center;justify-content:space-between;flex-direction:row;padding:12px 22px;overflow:visible;border-bottom:1px solid var(--line)}nav{position:fixed;display:grid;grid-template-columns:repeat(4,1fr);margin:0;padding:6px 8px calc(6px + env(safe-area-inset-bottom));bottom:0;left:0;right:0;z-index:5;background:#fffefa;border-top:1px solid var(--line);gap:2px}
+nav button{flex-direction:column;gap:3px;text-align:center;font-size:12px;padding:6px 2px;min-height:54px;justify-content:center}
+.local{display:none}header>.primary{margin:0}.brand{padding:0}.bottomnav{bottom:calc(66px + env(safe-area-inset-bottom))}main{padding:24px}.story{width:56%}}
+@media(max-width:740px){main{padding:18px 15px}.title{gap:6px;margin-bottom:15px}.title span{font-size:12px;gap:6px}.title .ic{width:16px}h1{font-size:26px}.title h1{font-size:25px}header{padding:11px 15px;gap:5px}.brand{font-size:19px;gap:6px}.brand svg{width:34px;height:34px}header>.primary{padding:9px 12px;font-size:13px;gap:5px}
+.dashgrid{display:grid;grid-template-columns:100%;gap:16px}.cover{display:block;padding:25px 24px 0;min-height:0;margin-bottom:17px}.intro{width:100%}.intro h2{font-size:42px;letter-spacing:-1.4px;margin:10px 0}.over{font-size:10px}.intro p{font-size:14px;margin:11px 0 15px;max-width:360px}.intro button{font-size:14px;padding:11px 16px}.story{position:relative;display:block;float:right;right:-24px;margin-top:-11px;width:min(100%,340px)}.cover{display:flex;flex-direction:column-reverse;align-items:flex-end}.measure{grid-template-columns:124px 1fr 32px;gap:7px}.dashgrid section{padding:18px}.dashgrid h2{font-size:18px}.result{margin:14px 0}.wizard button,.bottomnav button{padding:8px;font-size:12px}.bottomnav{gap:5px}.wizard h2{font-size:17px}.wizard .line{gap:5px}.question h3{font-size:15px}.rating span{font-size:11px;line-height:1.2}.rating button{min-width:0;font-size:16px;padding:9px 3px}.rating{align-items:stretch}.shelf{position:static}.labrow{padding:14px 0}.digits input{min-height:44px}.line{gap:7px}.labrow p{margin:5px 0}.quick{min-height:74px}.tag{padding:5px 8px;font-size:11px}
+}
+@media(max-width:370px){.title span{font-size:11px}.title h1{font-size:22px}.cover{padding:19px 17px 0}.intro h2{font-size:36px}.story{right:-17px}.bottomnav button{font-size:11px;padding:6px}.measure{grid-template-columns:120px 1fr 32px}.rating span{font-size:10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media print{body{padding:0;background:white}header,nav,footer,button,.no{display:none!important}main{padding:0;margin:0}section,article{border:0;padding:5px;margin-bottom:8px;border-radius:0}.labhead{background:white}.labhead p,.labhead .sub{color:var(--ink)}.labrow{display:block}.labrow p{margin:0}.grid{display:block}.item{break-inside:avoid}hr{margin:6px 0}}
+</style>
+<header><div class=brand><svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#125942"/><circle cx="18" cy="10" r="4" fill="#ffcb65"/><path fill="white" d="M6 13Q16 14 17 21V29Q14 25 6 24M30 13Q20 14 19 21V29Q22 25 30 24"/></svg>SIPENA</div><nav id=menu></nav><button class=primary onclick="createNew()">＋ Evaluasi baru</button><div class=local><b>Mode lokal</b><small>Data di browser ini<br>SIPENA · Beta 3.0</small></div></header><div id=warn role=status></div><main id=app></main><footer> SIPENA · Evaluasi Program PAUD · Beta 3</footer>
+<script>
+const questions = [
+  [
+    "Program memiliki tujuan yang tertulis jelas dan bisa diukur capaiannya.",
+    "Tujuan program sejalan dengan visi dan misi lembaga PAUD.",
+    "Tujuan program disusun dengan mempertimbangkan usia, minat, dan kebutuhan anak.",
+    "Program dilengkapi rancangan tertulis (RPPM/RPPH/modul) sebelum dijalankan.",
+    "Rancangan program mengutamakan kegiatan bermain, dan pengalaman langsung.",
+    "Tahapan program tersusun runtut dari pembukaan, inti, sampai penutup.",
+    "Program menetapkan indikator capaian perkembangan anak yang sesuai dengan tujuan dan fokus kegiatan pembelajaran.",
+    "Program menentukan teknik penilaian yang jelas (observasi, catatan anekdot, hasil karya, foto/video).",
+    "Program mencantumkan alat, bahan, dan sumber belajar yang dibutuhkan."
+  ],
+  [
+    "Program dimulai dengan pembiasaan pembuka (salam, doa, atau nyanyian) sesuai rancangan.",
+    "Pengantar kegiatan dalam program disampaikan dengan bahasa yang sederhana dan jelas.",
+    "Pembukaan kegiatan menggunakan metode yang menarik dan sesuai dengan usia serta minat anak.",
+    "Langkah-langkah kegiatan program terlaksana sesuai dengan rancangan.",
+    "Program menyediakan pengalaman langsung bagi anak.",
+    "Program memberikan kesempatan kepada anak untuk berpartisipasi aktiv.",
+    "Guru menyampaikan materi menggunakan bahasa sederhana, konkret dan sesuai tahap perkembangan anak.",
+    "Guru menggunakan pertanyaan terbuka untuk merangsang anak berpikir dan berbicara.",
+    "Guru mampu memberikan contoh yang relevan dengan kehidupan peserta didik.",
+    "Guru mampu mengembangkan kreativitas dalam penggunaan media pembelajaran.",
+    "Guru mampu mengelola waktu kegiatan secara efektif.",
+    "Guru mengatur lingkungan dan fasilitas pembelajaran dengan baik.",
+    "Guru mampu mengatasi gangguan atau kendala selama pembelajaran serta memberikan bimbingan sesuai kebutuhan dan kemampuan peserta didik..",
+    "Guru memberikan motivasi dan dorongan selama pembelajaran.",
+    "Guru menghargai pendapat, pertanyaan, dan hasil kerja peserta didik.",
+    "Program menyediakan sesi refleksi atau tanya jawab tentang materi.",
+    "Program menutup kegiatan dengan umpan balik dan penguatan positif.",
+    "Program membiasakan kegiatan merapikan buku dan perlengkapan, lalu ditutup dengan doa."
+  ],
+  [
+    "Tempat pelaksanaan program aman dan bebas dari benda berbahaya.",
+    "Tempat pelaksanaan bersih dan sehat, dengan udara dan cahaya yang cukup.",
+    "Luas ruang memungkinkan anak duduk melingkar dan bergerak dengan leluasa.",
+    "Sudut cerita dirancang nyaman dan mendukung anak untuk menyimak.",
+    "Guru pelaksana memahami tujuan dan tahapan program.",
+    "Guru pelaksana memiliki keterampilan dan kompetensi pedagogik anak usia dini.",
+    "Jumlah guru mencukupi untuk menjalankan program.",
+    "Guru menyiapkan perlengkapan pembelajaran sebelum program dimulai.",
+    "Guru memanfaatkan sumber belajar yang relevan dan bervariasi.",
+    "Guru menggunakan metode pembelajaran secara tepat dan efektif. sesuai dengan tujuan kegiatan.",
+    "Lama setiap pertemuan program sesuai dengan kemampuan anak memusatkan perhatian.",
+    "Program terjadwal dan dilaksanakan secara berkala.",
+    "Pembagian waktu antartahap program proporsional.",
+    "Waktu program cukup untuk menyelesaikan seluruh rangkaian kegiatan tanpa terburu-buru.",
+    "Media pembelajaran tersedia dalam jumlah memadai.",
+    "Media program terbuat dari bahan yang aman bagi anak.",
+    "Media program menarik dan sesuai tahap perkembangan anak.",
+    "Media program mudah dijangkau dan digunakan dalam kegiatan."
+  ],
+  [
+    "Program berhasil menumbuhkan kebiasaan berdoa dan bersyukur melalui pembelajaran yang dilaksanakan.",
+    "Program berhasil menanamkan nilai kejujuran, sopan santun, dan saling menghormati.",
+    "Program berhasil melatih keterampilan gerak anak sesuai dengan materi pembelajaran.",
+    "Program berhasil membiasakan perilaku hidup bersih, sehat, dan aman.",
+    "Program berhasil meningkatkan pemahaman anak terhadap materi pembelajaran.",
+    "Program berhasil memantik rasa ingin tahu dan kemampuan memecahkan masalah sederhana.",
+    "Program berhasil memperkaya kosakata dan kemampuan anak bercerita.",
+    "Program berhasil meningkatkan kemampuan anak menyimak dan menanggapi.",
+    "Program berhasil menumbuhkan percaya diri, empati, dan kemampuan mengelola perasaan.",
+    "Program berhasil menumbuhkan kerja sama, kemauan berbagi, dan kepatuhan pada aturan.",
+    "Program berhasil memfasilitasi anak mengekspresikan perasaannya lewat gambar, nyanyian, gerak, atau peran.",
+    "Program berhasil mendorong keberanian anak mencoba hal baru dan menghargai karya."
+  ]
+];
+
+const dims=['Perencanaan','Pelaksanaan','Dukungan','Hasil pembelajaran'],sources=['Telaah RPPM, RPPH atau modul dan wawancara guru atau kepala lembaga.','Observasi langsung saat kegiatan berlangsung.','Observasi sarana, wawancara guru atau kepala lembaga, serta jadwal program.','Catatan anekdot, hasil karya, observasi dan wawancara guru. Gunakan bukti agregat tanpa identitas anak.'],labels=['Nama program','Lembaga','Evaluator','Tanggal evaluasi','Gambaran program','Tujuan','Sasaran','Waktu pelaksanaan','Pelaksana','Alur kegiatan'],scale=['Tidak sesuai','Kurang sesuai','Sesuai','Sangat sesuai'],colors=['#29765e','#e9aa40','#de805b','#7b9bcc']
+const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),fmt=n=>n.toFixed(2).replace('.',','),cat=n=>['Kurang','Cukup','Baik','Sangat Baik'][[1.75,2.5,3.25].filter(x=>+n.toFixed(2)>x).length],avg=a=>a.reduce((s,x)=>s+x,0)/a.length,count=r=>r.a.flat().filter(Boolean).length
+function fresh(){return {f:['Pojok Dongeng Ceria','','',new Date().toLocaleDateString('sv-SE')],a:questions.map(q=>q.map(()=>0)),notes:[],plan:''}}
+let records=[],r,step=0,demo=fresh()
+demo.f=['Pojok Dongeng Ceria','TK Contoh','Tim Guru','2026-12-21','Sesi mendongeng bersama','Menumbuhkan minat membaca','Kelompok B','Senin pagi','Guru kelas','Pembukaan, cerita dan refleksi']
+demo.done=true;demo.demo=true;demo.a=questions.map((q,i)=>q.map((_,j)=>[j<5?4:3,j%6?3:4,j%2?2:3,j%3?3:4][i]))
+try{records=JSON.parse(localStorage.getItem('sipenaB1')||'[]')}catch{}
+function save(){try{localStorage.setItem('sipenaB1',JSON.stringify(records))}catch{warn.textContent='Penyimpanan tidak tersedia. Cetak laporan sebelum menutup halaman.'}}
+
+const icons={
+ home:'M3 10L12 3 21 10V21H15V14H9V21H3Z',
+ history:'M3 11a9 9 0 1 1 2 7M3 4v7h6M12 7v5l4 3',
+ doc:'M6 3h8l5 5v13H5V3zM14 3v6h5M9 13h6M9 17h4',
+ test:'M9 3h6M10 3v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3M8 14h8',
+ guide:'M12 6Q8 3 2 5V19Q8 17 12 20Q16 17 22 19V5Q16 3 12 6V20',
+ arrow:'M5 12h14M13 6l6 6-6 6',plus:'M5 12h14M12 5v14',date:'M4 5h16v16H4ZM8 3v4M16 3v4M4 10h16',
+ disk:'M3 4h15l3 3v13H3ZM8 4v6h8V4M8 20v-6h8v6',
+ chart:'M4 19v-6M11 19V4M18 19V9',check:'M4 12l5 5L20 6',down:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',
+ pen:'M5 15L17 3l4 4L9 19l-6 2zM15 5l4 4',upload:'M12 15V3m-5 5 5-5 5 5M4 16v5h16v-5'
+}
+function ic(key){return `<svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${icons[key]}"/></svg>`}
+function page(html,n=-1){
+ const navs=['Beranda','Riwayat','Panduan','Uji instrumen']
+ menu.innerHTML=[0,1,3,2].map(i=>`<button ${i===n?'class="active" aria-current="page"':''} onclick="home(${i})">${ic(['home','history','guide','test'][i])}${navs[i]}</button>`).join('')
+ app.innerHTML=html
+ scrollTo(0,0)
+}
+function quick(icon,title,desc,action){return `<button class=quick onclick="${action}"><span class=badge>${ic(icon)}</span><span>${title}<small>${desc}</small></span>${ic('arrow')}</button>`}
+function scores(x){
+ const m=avg(x.a.flat())
+ return `<section class=score><div class=row><h2>Profil mutu program</h2><span class="tag ${x.demo?'gold':''}">${x.demo?'Data contoh':'Hasil evaluasi'}</span></div>
+ <div class=result><div class=gauge style="--angle:${90*m}deg"><div><strong>${fmt(m)}</strong><small>dari 4,00</small></div></div><div><b>${cat(m)}</b><p>${esc(x.f[0])}</p><small>${x.a.flat().reduce((a,b)=>a+b,0)} dari 228 poin</small></div></div>
+ ${x.a.map((a,i)=>`<div class=measure><span>${dims[i]}</span><div class=bar><div style="width:${25*avg(a)}%;background:${colors[i]}"></div></div><b>${fmt(avg(a))}</b></div>`).join('')}
+ <button class=textlink onclick="report(${x.demo?'demo':'records['+records.indexOf(x)+']'})">${x.demo?'Lihat contoh laporan':'Buka laporan'} ${ic('arrow')}</button></section>`
+}
+function loglist(){
+ return records.map((v,i)=>`<article class="row log" data-state="${v.done?'done':'draft'}"><div><small>${esc(v.f[3]||'Tanpa tanggal')} ${v.f[1]?' · '+esc(v.f[1]):''}</small><h3>${esc(v.f[0])||'Tanpa nama'}</h3><span class=tag>${v.done?'Selesai · '+fmt(avg(v.a.flat()))+' · '+cat(avg(v.a.flat())):'Draf · '+count(v)+' / 57 butir'}</span></div><div class=line><button onclick="openRec(${i})">${v.done?'Buka laporan':'Lanjutkan'}</button><button class=delete onclick="removeRec(${i})">Hapus</button></div></article>`).join('')||`<section><h2>Belum ada evaluasi tersimpan</h2><p>Mulai penilaian pertama atau lihat bentuk laporan dengan data contoh.</p><button onclick="report(demo)">Lihat contoh laporan</button></section>`
+}
+function historyPage(){
+ page(`<div class="row title"><h1>Riwayat evaluasi</h1><button class=primary onclick="createNew()">${ic('plus')} Evaluasi baru</button></div>
+ <div class="row filters"><span>${records.length} evaluasi tersimpan</span><select aria-label="Filter riwayat" onchange="filterHistory(this.value)"><option value="">Semua status</option><option value="draft">Draf</option><option value="done">Selesai</option></select></div>${loglist()}<p hidden id=notFound>Tidak ada evaluasi dengan status ini.</p>
+ <section><h2>Cadangan data</h2><p>Data tersimpan di browser ini. Simpan salinan sebelum mengganti perangkat atau lokasi file. Cadangan mencakup riwayat dan dua lembar uji. Jaga kerahasiaan file ini.</p><div class=line><button onclick="backup()">${ic('down')} Unduh cadangan</button><button onclick="restoreFile.click()">${ic('upload')} Pulihkan data</button><input hidden style="display:none" id=restoreFile type=file accept=".json" onchange="restore(this)"></div></section>`,1)
+}
+function filterHistory(filter){
+ let total=0
+ document.querySelectorAll('.log').forEach(el=>{const yes=!filter||el.dataset.state===filter;el.style.display=yes?'flex':'none';if(yes)total++})
+ notFound.hidden=total>0||!records.length
+}
+function backup(){
+ const url=URL.createObjectURL(new Blob([JSON.stringify({version:3,records,v:getLab('v'),k:getLab('k')})],{type:'application/json'}))
+ const a=document.createElement('a');a.href=url;a.download='SIPENA-'+new Date().toLocaleDateString('sv-SE')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
+}
+async function restore(el){
+ const file=el.files[0];if(!file)return
+ try{
+ const data=JSON.parse(await file.text())
+ const strings=x=>Array.isArray(x)&&x.every(s=>s==null||typeof s==='string')
+ const arr=(a,n)=>Array.isArray(a)&&a.length===n&&a.every(x=>x===0||validScore(x))
+ if(data.version!==3||!Array.isArray(data.records)||!data.records.every(x=>strings(x.f)&&typeof x.f[0]==='string'&&strings(x.notes)&&typeof x.plan==='string'&&!x.demo&&Array.isArray(x.a)&&x.a.length===4&&x.a.every((a,i)=>arr(a,questions[i].length))&&(!x.done||count(x)===57)))throw Error()
+ for(const t of ['v','k']){
+ const l=data[t]
+ if(!Number.isInteger(l.n)||(t==='k'?l.n!==2:l.n<3||l.n>25)||typeof l.title!=='string'||!Array.isArray(l.rows)||l.rows.length!==57||!l.rows.every(a=>arr(a,l.n)))throw Error()
+ }
+ if(!confirm(`Ganti riwayat dan kedua lembar uji di browser ini dengan cadangan berisi ${data.records.length} evaluasi?`))return
+ const keys=['sipenaB1',labKey('v'),labKey('k')],old=keys.map(k=>localStorage.getItem(k))
+ try{[data.records,data.v,data.k].forEach((x,i)=>localStorage.setItem(keys[i],JSON.stringify(x)))}catch(e){old.forEach((x,i)=>x===null?localStorage.removeItem(keys[i]):localStorage.setItem(keys[i],x));throw e}
+ records=data.records;historyPage();alert('Cadangan berhasil dipulihkan.')
+ }catch{alert('Gagal memulihkan data. Periksa format cadangan SIPENA 3 dan ruang penyimpanan browser.')}
+ el.value=''
+}
+function dashboard(){
+ const x=records.find(v=>v.done)||demo,d=records.findIndex(v=>!v.done),draft=records[d]
+ const today=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})
+ page(`<div class="row title"><h1>Beranda</h1><span>${ic('date')}${today}</span></div>
+ <section class=cover><svg class=story viewBox="0 0 560 340" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<path id=tw d="M0 -15 Q2 -1 12 0 Q2 1 0 15 Q-2 1 -12 0 Q-2 -1 0 -15"/>
+<g id=sprig stroke="#194d42" stroke-width="3" fill="#246553"><path d="M0 0Q0-43 12-114" fill="none"/><path d="M8-82Q-23-143 18-156Q42-144 8-82M2-49Q-44-63-40-100Q-10-107 2-49M5-64Q24-122 50-104Q54-83 5-64M0-21Q-35-15-49-59Q-20-70 0-21M1-29Q19-81 47-58Q44-35 1-29"/></g>
+<g id=flower><path d="M0 0C-47-14-17-41-5-10C-16-53 20-52 9-12C34-41 52-6 14-3C48 7 27 36 7 9C18 40-17 47-8 10C-29 39-51 7 0 0" fill="#fff9e4"/><circle r="9" fill="#e68437"/></g></defs>
+<circle cx="306" cy="164" r="141" fill="#ffca5c"/><path fill="#fff9df" d="M40 102q2-21 29-20 17-48 51-10 30-6 34 30zM391 74q7-21 32-19 26-62 61-11 34-2 38 30z"/>
+<path fill="#9fba76" d="M18 340Q143 134 309 226Q471 76 589 134V354H18Z"/>
+<path fill="#52876a" d="M69 340Q254 202 385 254Q475 163 572 194V358H69Z"/>
+<path fill="#204f43" d="M42 344Q181 274 282 311Q496 217 592 267V360H42Z"/>
+<use href="#sprig" transform="translate(469 324) rotate(17) scale(1.32)"/><use href="#sprig" transform="translate(118 332) rotate(-26) scale(.83)"/>
+<g fill="#bb5726"><use href="#tw" x="174" y="70"/><use href="#tw" x="93" y="160"/><use href="#tw" x="464" y="112"/></g>
+<g fill="#fffbe9"><use href="#tw" x="251" y="48"/><use href="#tw" x="397" y="107"/><use href="#tw" x="170" y="190"/></g>
+<g transform="translate(129 147) rotate(-10)"><path fill="#25675e" d="M35 15Q5 14 -8 -6L5 -4Q-8-44 32-13C48-60 93-16 67 4Q55 19 35 15"/><path fill="#82b79e" d="M48 0Q10 -55 -10 -35Q-2 0 48 0"/><circle cx="59" cy="-17" r="3" fill="#142e25"/><path fill="#a74123" d="M72-20L89-15 72-10Z"/></g>
+<g stroke-linejoin="round"><path fill="#dc5428" d="M379 295C474 343 503 266 448 199Q435 185 447 146C363 190 450 247 379 259Z"/><path fill="#ffefcd" d="M447 146Q437 184 449 202L434 199 430 214 417 209 412 221Q387 175 447 146"/>
+<path fill="#d75026" d="M239 260Q243 183 297 176Q361 174 377 264Z"/>
+<g transform="rotate(6 302 144)">
+<path fill="#e65e2f" d="M204 170Q220 158 235 121Q208 63 227 37Q260 47 283 90Q309 84 330 91Q352 44 385 37Q400 76 375 126Q393 161 410 170Q359 210 308 213Q263 209 204 170"/>
+<path fill="#813923" d="M237 63Q234 86 245 110L265 95ZM373 62Q373 90 365 110L346 97Z"/>
+<path fill="#ffefcd" d="M204 170Q264 130 307 183Q349 128 410 170Q363 214 306 216Q247 210 204 170"/>
+<g stroke="#382b20" stroke-width="4" stroke-linecap="round" fill="none"><path d="M252 138q10 12 21-1M340 137q11 12 21-1M306 183q1 10-10 9M306 183q0 10 10 9"/></g>
+<path fill="#382b20" d="M295 176Q307 170 318 176Q311 195 295 176"/>
+<g fill="#f59f76"><ellipse cx="249" cy="165" rx="12" ry="6"/><ellipse cx="365" cy="163" rx="12" ry="6"/></g>
+<path stroke="#ffc97f" stroke-width="4" stroke-linecap="round" d="M294 107l4 8M306 102v10M318 106l-3 9"/></g>
+<path fill="#103e39" stroke="#103e39" stroke-width="8" d="M143 220Q219 209 298 251Q377 209 452 220L432 317Q367 305 298 337Q232 304 167 317Z"/>
+<path fill="#fff7dd" stroke="#f5c68a" stroke-width="3" d="M152 208Q228 190 298 241Q363 192 443 208L423 308Q362 299 298 331Q227 296 173 309Z"/>
+<path fill="#fffdf2" d="M163 194Q233 186 298 241Q363 187 433 194L415 295Q362 289 298 329Q238 288 182 295Z"/>
+<g fill="none" stroke="#d9b68c" stroke-width="3" stroke-linecap="round"><path d="M298 245v82M211 232q33 1 64 23M208 249q32 1 62 20M328 267q28-17 64-20M327 252q31-19 68-23"/></g>
+<path fill="#b54023" d="M253 300l-6 40 13-8 9 13 5-37z"/>
+<g fill="#a93d21"><ellipse cx="190" cy="208" rx="22" ry="16" transform="rotate(20 190 208)"/><ellipse cx="408" cy="207" rx="22" ry="16" transform="rotate(-22 408 207)"/></g>
+</g><use href="#flower" transform="translate(88 293) scale(.67)"/><use href="#flower" transform="translate(493 272) scale(.8)"/><use href="#flower" transform="translate(535 319) scale(.45)"/>
+</svg><div class=intro>
+ <div class=over>${ic('guide')} Evaluasi program PAUD</div>
+ <h2>Pojok Dongeng<br><em>Ceria</em></h2>
+ <p>Amati kegiatan mendongeng dan nilai mutu program melalui 57 butir dalam 4 dimensi.</p>
+ <button class=primary onclick="createNew()">Mulai evaluasi ${ic('arrow')}</button>
+ </div></section>
+ ${draft?`<section class="row draft"><div><small>Draf · ${count(draft)} dari 57 butir</small><h3>${esc(draft.f[0])||'Tanpa nama'}</h3></div><button class=primary onclick="openRec(${d})">Lanjutkan ${ic('arrow')}</button></section>`:''}
+ <div class=dashgrid>${scores(x)}<section class=links><h2>Akses cepat</h2>
+ ${quick('history','Riwayat evaluasi',records.length?records.length+' evaluasi tersimpan':'Buka draf dan laporan','home(1)')}
+ ${quick('test','Uji instrumen','Validitas isi dan kesepakatan','home(3)')}
+ ${quick('guide','Panduan penilaian','Skala skor dan interpretasi','home(2)')}
+ </section></div>`,0)
+}
+function goMissing(){
+ for(let i=0;i<4;i++){let j=r.a[i].indexOf(0);if(j===-1)continue
+ edit(i+1)
+ const el=document.getElementById('q-'+i+'-'+j)
+ el.focus({preventScroll:true});el.scrollIntoView({block:'center'});return
+ }
+ edit(r.f[0].trim()?5:0)
+}
+function bars(x){return x.a.map((a,i)=>`<div class=row><span>${dims[i]}</span><b>${fmt(avg(a))}</b></div><div class=bar><div style="background:${colors[i]};width:${avg(a)*25}%"></div></div>`).join('')}
+function home(n=0){if(n===3)return hub();
+if(n===2)return page(`<section><h1>Panduan evaluasi</h1><p>Nilai mutu program. Gunakan perkembangan anak sebagai bukti capaian kelompok. Hindari mencatat identitas anak.</p>${dims.map((d,i)=>'<h3>'+d+' · '+questions[i].length+' butir</h3><p>'+sources[i]+'</p>').join('')}<hr>${guide()}<h2>Interpretasi rata-rata</h2>1,00–1,75 Kurang · 1,76–2,50 Cukup · 2,51–3,25 Baik · 3,26–4,00 Sangat Baik<p>Jumlahkan skor 57 butir lalu bagi 57. Beta membulatkan rata-rata menjadi dua desimal sebelum menentukan kategori. Jawaban kosong tetap menjadi draf.</p></section>`,2)
+if(n===1)return historyPage();return dashboard()}
+function guide(){return '<h3>Pedoman skor</h3>'+scale.map((s,i)=>'<p><b>'+(i+1)+' · '+s+'</b> — '+['Tidak ada atau tidak terlaksana.','Terlaksana sebagian kecil atau kurang konsisten.','Terlaksana dan umumnya konsisten.','Sangat baik, konsisten dan dapat menjadi contoh.'][i]+'</p>').join('')}
+function createNew(){r=fresh();records.unshift(r);save();edit(0)}
+function removeRec(i){if(confirm('Hapus evaluasi ini secara permanen?')){records.splice(i,1);save();home(1)}}
+function openRec(i){r=records[i];if(r.done)return report(r);let j=r.a.findIndex(a=>a.includes(0));edit(!r.f[0].trim()?0:j<0?5:j+1)}
+function edit(k){step=k;let i=k-1
+let h=`<section class=wizard><div class=row><h2>${esc(r.f[0])}</h2><b id=total aria-live=polite>${count(r)} / 57 butir</b></div><progress id=prog aria-label="Butir terisi" max=57 value="${count(r)}"></progress><div class=line>${['Identitas',...dims,'Tinjau'].map((s,j)=>`<button class="${j===k?'primary':''}" onclick="edit(${j})">${s}</button>`).join('')}</div></section>`
+if(!k)h+=`<section><h2>Identitas program</h2><p>Perubahan disimpan otomatis di browser ini. Hindari menulis identitas anak.</p><div class=fields>${labels.map((s,j)=>`<label>${s}<input type="${j===3?'date':'text'}" value="${esc(r.f[j])}" oninput="r.f[${j}]=this.value;save()"></label>`).join('')}</div></section>`
+else if(k<5)h+=`<section><h2>${dims[i]}</h2><p>${sources[i]}</p><details><summary>Petunjuk skor 1–4</summary>${guide()}</details></section>`+questions[i].map((q,j)=>`<article class=question id="q-${i}-${j}" tabindex="-1"><h3 id="head${j}"><small class=sub>${items[questions.slice(0,i).flat().length+j].id} · ${dims[i]}</small>${esc(q)}</h3><div class=rating role=group aria-labelledby="head${j}">${scale.map((s,t)=>`<button aria-pressed="${r.a[i][j]===t+1}" class="${r.a[i][j]===t+1?'selected':''}" onclick="rate(this,${j},${t+1})">${t+1}<span>${s}</span></button>`).join('')}</div></article>`).join('')+`<label>Catatan dan bukti pengamatan<textarea oninput="r.notes[${i}]=this.value;save()">${esc(r.notes[i])}</textarea></label>`
+else h+='<section><h2>Periksa kelengkapan</h2>'+(count(r)<57?'<p>'+ (57-count(r))+' butir belum dijawab.</p><button class=primary onclick="goMissing()">Cari butir kosong</button>':'<p>Seluruh 57 butir sudah dijawab.</p>')+(!r.f[0].trim()?'<button onclick="edit(0)">Isi nama program</button>':'')+dims.map((d,j)=>`<hr><div class=row>${d}<button onclick="edit(${j+1})">${r.a[j].filter(Boolean).length} / ${r.a[j].length} · Periksa</button></div>`).join('')+'</section>'
+page(h+`<div class="row bottomnav"><button onclick="${k?'edit('+(k-1)+')':'home()'}">← Kembali</button><button onclick="home(1)">Simpan & keluar</button>${k<5?'<button class=primary onclick="edit('+(k+1)+')">Selanjutnya →</button>':'<button class=primary '+(count(r)<57||!r.f[0].trim()?'disabled':'')+' onclick="r.done=true;save();report(r)">Selesaikan evaluasi</button>'}</div>`)}
+function rate(el,j,v){r.a[step-1][j]=v;for(let b of el.parentNode.children){b.classList.toggle('selected',b===el);b.setAttribute('aria-pressed',b===el)}prog.value=count(r);total.textContent=count(r)+' / 57 butir';save()}
+function report(x){r=x;let a=x.a.flat(),m=avg(a),weak=[]
+questions.forEach((qs,i)=>qs.forEach((q,j)=>{if(x.a[i][j]<3)weak.push([x.a[i][j],i,j,q])}))
+weak.sort((a,b)=>a[0]-b[0])
+page(`<div class="row no"><button onclick="home()">← Beranda</button><div>${x.demo?'':'<button onclick="r.done=false;save();edit(0)">Edit evaluasi</button>'} <button class=primary onclick="window.print()">Cetak / Simpan PDF</button></div></div><br><section><small>SIPENA · LAPORAN EVALUASI PAUD ${x.demo?'· DATA CONTOH':''}</small><h1>${esc(x.f[0])}</h1><p>${x.f.slice(1,4).filter(Boolean).map(esc).join(' · ')}</p><div class=grid><div><div class=num>${fmt(m)} / 4</div><h2>${cat(m)}</h2><p>${a.reduce((t,v)=>t+v,0)} dari 228 poin · 57 butir</p>${bars(x)}</div><div>${labels.map((l,i)=>i>=4&&x.f[i]?'<b>'+l+'</b><p>'+esc(x.f[i])+'</p>':'').join('')}</div></div></section>
+<section><h2>Prioritas perbaikan</h2>${weak.length?'<p>'+weak.length+' butir mendapat skor 1 atau 2. Prioritas di bawah ini diurutkan dari skor terendah.</p>'+weak.slice(0,3).map(([v,i,j,q])=>'<div class=item><b>'+dims[i]+' · Butir '+(j+1)+' · Skor '+v+'</b><p>'+esc(q)+'</p></div>').join(''):'Semua butir mencapai skor 3 atau 4. Dokumentasikan praktik yang sudah konsisten.'}
+<label>Rencana tindak lanjut</label>${x.demo?'<p>Guru kelas meninjau indikator berskor rendah bersama kepala sekolah sebelum sesi dongeng berikutnya.</p>':`<textarea class=no placeholder="Tindakan, penanggung jawab, dan target waktu" oninput="r.plan=this.value;planText.textContent=this.value;save()">${esc(x.plan)}</textarea><div id=planText style="white-space:pre-wrap">${esc(x.plan)}</div>`}</section>
+${questions.map((qs,i)=>`<section><h2>${dims[i]} · ${cat(avg(x.a[i]))}</h2><p>${esc(x.notes[i])}</p>${qs.map((q,j)=>`<div class=item><hr><b>${j+1}. ${esc(q)}</b><br>${x.a[i][j]} · ${scale[x.a[i][j]-1]}</div>`).join('')}</section>`).join('')}<div class=item>Evaluator<br><br><br>${esc(x.f[2])||'________________'}</div>`)}
+
+const items=questions.flatMap((q,d)=>q.map((name,i)=>({name,d,id:['P','L','D','H'][d]+String(i+1).padStart(2,'0')})))
+const dec=(x,k=3)=>x.toFixed(k).replace('.',','), prob=x=>x<0.0001?x.toExponential(3).replace('.',','):dec(x,5)
+function aiken(rows,n){
+ let dist=[1]
+ for(let k=0;k<n;k++){
+  let next=Array(dist.length+3).fill(0)
+  dist.forEach((p,i)=>{for(let j=0;j<4;j++)next[i+j]+=p/4})
+  dist=next
+ }
+ for(let j=dist.length-2;j>=0;j--)dist[j]+=dist[j+1]
+ const results=rows.map(a=>{
+  if(a.length!==n||!a.every(validScore))return null
+  let s=a.reduce((t,x)=>t+x-1,0)
+  return {s,v:s/(3*n),p:dist[s]}
+ })
+ const full=results.filter(Boolean).sort((a,b)=>a.p-b.p)
+ if(full.length===57){
+  let last=0
+  full.forEach((o,i)=>{last=Math.max(last,Math.min(1,(57-i)*o.p));o.holm=last})
+ }
+ return {results,full,critical:dist.findIndex(p=>p<=.05)/(3*n)}
+}
+function validScore(x){return Number.isInteger(x)&&x>=1&&x<=4}
+function kappa(rows){
+ const mat=Array.from({length:4},()=>[0,0,0,0]),left=[0,0,0,0],right=[0,0,0,0]
+ let n=0,same=0,obs=0,exp=0
+ for(let [a,b] of rows){
+  if(!validScore(a)||!validScore(b))continue
+  mat[a-1][b-1]++;left[a-1]++;right[b-1]++;n++
+  if(a===b)same++
+  obs+=Math.abs(a-b)
+ }
+ left.forEach((x,i)=>right.forEach((y,j)=>exp+=x*y*Math.abs(i-j)))
+ return {mat,n,same,obs,exp,k:exp?1-n*obs/exp:null}
+}
+let mode,trial,lab,dim=-1
+const labKey=t=>'sipena.lab.2.'+t
+function blankLab(n){return {n,title:'',rows:items.map(()=>Array(n).fill(0))}}
+function getLab(t){
+ try{const x=JSON.parse(localStorage.getItem(labKey(t)))
+ if(x&&Number.isInteger(x.n)&&(t==='v'?x.n>=3&&x.n<=25:x.n===2)&&x.rows.length===57&&x.rows.every(a=>a.length===x.n&&a.every(v=>v===0||validScore(v))))return x
+ }catch{}
+ return blankLab(t==='v'?5:2)
+}
+function persistLab(){if(!trial)try{localStorage.setItem(labKey(mode),JSON.stringify(lab))}catch{warn.textContent='Browser tidak dapat menyimpan data uji. Unduh CSV sebelum keluar.'}}
+const complete=x=>x.rows.filter(a=>a.every(validScore)).length
+function hub(){
+ const panel=getLab('v'),duo=getLab('k')
+ page(`<section class=labhead><div class=sub>SIPENA &nbsp; / &nbsp; Metode penelitian</div><h1>Uji instrumen</h1><p>Periksa relevansi 57 butir atau bandingkan skor dua evaluator. Hasil uji disimpan terpisah dari nilai mutu program.</p></section>
+ <div class=pair>${['v','k'].map((t,i)=>`<section><div class=row><span class="sig ${i?'gold':''}">${i?'κ':'V'}</span><small>${complete(i?duo:panel)} / 57 butir lengkap</small></div>
+ <h2>${i?'Kesepakatan evaluator':'Validitas isi'}</h2><h3>${i?'Kappa Cohen berbobot linear':'Aiken’s V'}</h3>
+ <p>${i?'Seberapa dekat skor dari dua evaluator yang mengamati sesi dan bukti yang sama secara independen?':'Seberapa relevan setiap butir untuk dimensi yang diukur? Gunakan penilaian independen dari 3–25 ahli.'}</p>
+ <div class=line><button class=primary onclick="openLab('${t}')">${(i?duo:panel).rows.flat().some(Boolean)?'Lanjutkan':'Masukkan data'}</button><button onclick="openLab('${t}',true)">Lihat simulasi</button></div></section>`).join('')}</div>
+ <section><h2>Siapkan data Anda</h2><p>Setiap metode menyimpan satu lembar kerja di browser ini. Unduh CSV sebelum berganti studi atau perangkat. Simulasi dapat diedit untuk belajar dan tidak tersimpan.</p><p>Untuk mengisi bersama tim, buka metode yang sesuai, unduh lembar CSV, lalu bagikan salinan kosong ke setiap penilai. Gabungkan skor dalam urutan kode yang sama sebelum mengimpor. Gunakan kode anonim. Untuk menyimpan hasil lengkap beserta nama studi, pilih Cetak / Simpan PDF.</p><b>Urutan butir</b><p>P01–P09 Perencanaan · L01–L18 Pelaksanaan · D01–D18 Dukungan · H01–H12 Hasil pembelajaran.</p></section>${refs('v')}${refs('k')}`,3)
+}
+function refs(t){return `<section class=ref><h3>${t==='v'?'Rujukan validitas isi dan pengujian berganda':'Rujukan kesepakatan antarpenilai'}</h3>${t==='v'?`<p>Aiken, L. R. (1985). <a href="https://doi.org/10.1177/0013164485451012" target="_blank" rel="noopener">Three Coefficients for Analyzing the Reliability and Validity of Ratings</a>. Educational and Psychological Measurement, 45(1), 131–142. Tabel 1, k = 4.</p>
+ <p>Holm, S. (1979). <a href="https://www.jstor.org/stable/4615733" target="_blank" rel="noopener">A Simple Sequentially Rejective Multiple Test Procedure</a>. Scandinavian Journal of Statistics, 6(2), 65–70.</p>`:`<p>Cohen, J. (1968). <a href="https://doi.org/10.1037/h0026256" target="_blank" rel="noopener">Weighted kappa: Nominal scale agreement with provision for scaled disagreement or partial credit</a>. Psychological Bulletin, 70(4), 213–220.</p><p>de Raadt, A., Warrens, M. J., Bosker, R. J., & Kiers, H. A. L. (2021). <a href="https://doi.org/10.1007/s00357-021-09386-5" target="_blank" rel="noopener">A Comparison of Reliability Coefficients for Ordinal Rating Scales</a>. Journal of Classification, 38, 519–543. Persamaan (3).</p>`}</section>`}
+function openLab(t,sample=false){
+ mode=t;trial=sample;dim=-1
+ lab=sample?blankLab(t==='v'?5:2):getLab(t)
+ if(sample){
+ lab.title='Pojok Dongeng Ceria · Simulasi'
+ if(t==='v')lab.rows=items.map((_,i)=>[[4,4,4,3,3],[3,3,2,2,3],[4,4,4,4,4],[4,4,4,4,3],[2,3,4,3,3]][i%5])
+ else lab.rows=[[5,2,0,0],[1,10,2,0],[0,2,15,3],[0,0,2,15]].flatMap((row,i)=>row.flatMap((x,j)=>Array.from({length:x},()=>[i+1,j+1])))
+ }
+ renderLab()
+}
+function methodText(v){
+ return v?`<div class=formula>V = S / (3n) &nbsp; · &nbsp; S = Σ(r − 1)</div>
+ <p>r adalah skor relevansi 1–4 dan n jumlah ahli. V mendekati 1 jika ahli memberi skor tinggi. Nilai p eksak satu sisi adalah peluang mendapat S setidaknya sebesar hasil observasi jika setiap ahli memilih 1–4 secara independen dengan peluang sama.</p>
+ <p>Untuk ${lab.n} ahli, V minimum pada α = 0,05 per butir adalah ${dec(aiken([],lab.n).critical,4)}. Contoh dengan 5 ahli dan skor 4, 4, 4, 3, 3 menghasilkan S = 13, V = 13/15 dan p = 21/1024.</p>
+ <p>Setelah 57 butir lengkap, SIPENA mengurutkan nilai p dari kecil ke besar dan menghitung p Holm pada urutan i sebagai maksimum (58 − j) × pⱼ untuk j ≤ i, dibatasi 1. Koreksi ini mengendalikan risiko kesalahan positif pada 57 uji. Perbandingan dengan 0,05 memakai angka sebelum pembulatan.</p>
+ <p>Hasil yang belum signifikan tidak otomatis berarti butir harus dihapus. Pertimbangkan komentar ahli dan cakupan dimensi. Panel kecil membatasi kekuatan uji.</p>`:
+ `<div class=formula>κ = 1 − N × D / E</div><p>D = Σ |i − j| nᵢⱼ. E = Σ |i − j| nᵢ· n·ⱼ. N adalah jumlah pasangan, nᵢⱼ adalah frekuensi skor A = i dan B = j, serta nᵢ· dan n·ⱼ adalah total baris dan kolom. Bobot kesepakatan wᵢⱼ = 1 − |i − j| / 3 menganggap setiap selisih satu tingkat setara.</p>
+ <p>κ = 1 berarti sepakat sempurna saat E &gt; 0. Nilai 0 setara dengan kesepakatan yang diharapkan dari distribusi skor kedua evaluator. Nilai negatif menunjukkan kesepakatan di bawah harapan. Saat E = 0, κ tidak terdefinisi.</p><p>Hasil ini merangkum kesepakatan lintas indikator dalam satu sesi. Untuk menggeneralisasi reliabilitas diperlukan rancangan dengan beberapa sesi atau program.</p>`
+}
+
+function renderLab(){
+ dim=-1
+ const v=mode==='v'
+ page(`<div class="row no"><button onclick="hub()">← Uji instrumen</button><div class=line>${trial?`<button onclick="openLab('${mode}')">Buka data saya</button>`:`<button onclick="openLab('${mode}',true)">Lihat simulasi</button>`}<button onclick="downloadData(true)">Unduh hasil CSV</button><button class=primary onclick="window.print()">Cetak / Simpan PDF</button></div></div><br>
+ <section class="${trial?'demo':''}"><div class=sub>${trial?'Data simulasi · Perubahan tidak disimpan':'SIPENA · Uji instrumen PAUD'}</div><h1>${v?'Validitas isi':'Kesepakatan evaluator'}</h1>
+ <h3>${v?'Aiken’s V · '+lab.n+' ahli':'Kappa Cohen berbobot linear · 2 evaluator'}</h3><p>${v?'Minta setiap ahli menilai relevansi butir terhadap dimensinya secara independen. Gunakan skala relevansi khusus di bawah. Skor pelaksanaan program tidak digunakan.':'Masukkan dua penilaian independen untuk sesi, bukti dan butir yang sama. Gunakan urutan A dan B yang tetap.'}</p>
+ <label class=no>Nama studi atau kode sesi<input id=studyName placeholder="Misalnya, Pojok Dongeng Ceria · Sesi 1" value="${esc(lab.title)}" oninput="lab.title=this.value;persistLab();studyLabel.textContent=this.value"></label><b id=studyLabel>${esc(lab.title)}</b>
+ <div class="line no">${v?`<label>Jumlah ahli <select onchange="resizePanel(+this.value)">${Array.from({length:23},(_,i)=>`<option ${lab.n===i+3?'selected':''}>${i+3}</option>`).join('')}</select></label>`:''}<button onclick="downloadData(false)">Unduh lembar CSV</button><button onclick="document.getElementById('fileScores').click()">Impor CSV</button><input type=file id=fileScores accept=".csv,.tsv,.txt" hidden style="display:none" onchange="loadScores(this)"><button onclick="resetLab()">Kosongkan</button></div>
+ <details class=no><summary>Impor dari spreadsheet atau tempel skor</summary><p>Gunakan lembar CSV SIPENA atau tempel 57 baris × ${lab.n} kolom angka tanpa judul. Pisahkan kolom dengan tab, koma, atau titik koma. Biarkan nilai yang belum tersedia kosong. Periksa urutan P01 sampai H12. Impor mengganti semua skor pada lembar ini.</p><textarea id=pasted placeholder="Tempel seluruh kolom skor dari Excel"></textarea><button onclick="importScores(pasted.value)">Gunakan skor</button></details>
+ ${v?'':pairControls()}<div id=labMsg role=alert class=flag></div></section>
+ <section id=summaryLab></section>
+ <section><h2>Rumus dan cara membaca hasil</h2>${methodText(v)}</section>
+ <section class="row shelf no"><b id=progLab></b><select aria-label="Tampilkan dimensi" onchange="filterLab(+this.value)"><option value=-1>Semua dimensi</option>${dims.map((d,i)=>`<option value=${i}>${d}</option>`).join('')}</select><button onclick="goEmpty()">Cari kosong</button><button onclick="summaryLab.scrollIntoView({block:'center'})">Hasil ↑</button></section>
+ <section><h2>Skor per butir</h2><p>${v?'A1–A'+lab.n+' adalah kode ahli. 1 Tidak relevan · 2 Kurang relevan · 3 Relevan · 4 Sangat relevan.':'1 Tidak sesuai · 2 Kurang sesuai · 3 Sesuai · 4 Sangat sesuai.'}</p><small>${trial?'Data simulasi':'Data lembar kerja'} · Laporan cetak mencakup seluruh dimensi.</small>
+ ${items.map(({name,d,id},i)=>`<div class=labrow data-d="${d}"><div><small>${id} · ${dims[d]}</small><p>${esc(name)}</p></div><div><div class=digits>${lab.rows[i].map((x,j)=>`<label>${v?'A'+(j+1):j?'B':'A'}<input aria-label="${id} ${v?'Ahli '+(j+1):j?'B':'A'}" inputmode=numeric maxlength=1 pattern="[1-4]" value="${x||''}" onfocus="this.select()" oninput="setCell(this,${i},${j})"></label>`).join('')}</div><output id="val${i}"></output></div></div>`).join('')}</section>${refs(mode)}`,3)
+ updateLab()
+}
+function pairControls(){
+ if(trial||!records.some(x=>x.done))return ''
+ let opts=records.map((x,i)=>x.done?`<option value="${i}">#${i+1} ${esc([x.f[0],x.f[2],x.f[3]].filter(Boolean).join(' · '))}</option>`:'').join('')
+ return `<details class=no><summary>Ambil dua evaluasi dari riwayat</summary><p>Pastikan orangnya berbeda dan sesi yang diamati sama. Skor akan disalin tanpa mengubah evaluasi awal.</p>${['A','B'].map(s=>`<label>Evaluator ${s} <select id="pick${s}"><option value="">Pilih evaluasi</option>${opts}</select></label>`).join('')}<button onclick="copyPair()">Salin kedua skor</button></details>`
+}
+function copyPair(){
+ let x=records[pickA.value],y=records[pickB.value]
+ if(!x||!y||x===y)return alert('Pilih dua evaluasi yang berbeda.')
+ if(!confirm('Konfirmasi bahwa dua evaluator berbeda menilai sesi dan bukti yang sama. Ganti seluruh data pasangan?'))return
+ let b=y.a.flat()
+ lab.rows=x.a.flat().map((z,i)=>[z,b[i]]);lab.title=[x.f[0],x.f[3]].join(' · ');persistLab();renderLab()
+}
+function resizePanel(n){
+ if(n<lab.n&&lab.rows.some(a=>a.slice(n).some(Boolean))&&!confirm('Hapus skor pada kolom ahli terakhir?'))return renderLab()
+ lab.rows=lab.rows.map(a=>Array.from({length:n},(_,j)=>a[j]||0));lab.n=n;persistLab();renderLab()
+}
+function resetLab(){if(confirm('Kosongkan seluruh skor dan nama studi pada lembar ini?')){lab=blankLab(lab.n);persistLab();renderLab()}}
+function filterLab(d){dim=d;document.querySelectorAll('.labrow').forEach(el=>el.classList.toggle('omit',d>=0&&+el.dataset.d!==d))}
+function goEmpty(){
+ const el=[...document.querySelectorAll('.labrow:not(.omit) input')].find(e=>!e.value)
+ if(!el)return alert('Semua skor pada tampilan ini sudah diisi.')
+ el.focus();el.scrollIntoView({block:'center'})
+}
+function setCell(el,i,j){
+ const before=el.getBoundingClientRect().top
+ if(el.value&&!validScore(+el.value)){el.value='';el.setCustomValidity('Pilih angka 1, 2, 3 atau 4.');el.reportValidity();el.setCustomValidity('')}
+ lab.rows[i][j]=+el.value;persistLab();updateLab();scrollBy(0,el.getBoundingClientRect().top-before)
+}
+function metric(value,name){return `<div class=metric><b>${value}</b><small>${name}</small></div>`}
+function updateLab(){
+ const n=complete(lab),v=mode==='v',out=[]
+ progLab.textContent=n+' / 57 lengkap'
+ let h=`<div class=row><h2>${n===57?'Hasil uji':'Hasil sementara'}</h2><span class="tag ${n===57?'':'gold'}">${trial?'Simulasi · ':''}${n} / 57 butir</span></div>`
+ if(v){
+ const {results,full,critical}=aiken(lab.rows,lab.n)
+ const raw=full.filter(o=>o.p<=.05).length,adj=full.filter(o=>o.holm<=.05).length
+ h+=`<div class=metrics>${metric(dec(critical,4),'V minimum per butir · α 0,05')}${metric(n?raw+' / '+n:'—','p ≤ 0,05 sebelum koreksi')}${metric(n===57?adj+' / 57':'—','p Holm ≤ 0,05')}</div>`
+ h+=n===57?`<p>${adj} butir memiliki dukungan statistik untuk relevansi setelah koreksi Holm. Tinjau skor dan alasan ahli pada ${57-adj} butir lainnya. Hasil ini tidak membuktikan validitas instrumen secara keseluruhan.</p>`:`<p>Lengkapi semua ahli pada setiap baris untuk melihat V dan p. Koreksi Holm dihitung setelah seluruh 57 baris lengkap.</p>`
+ if(lab.n<6)h+='<p class=flag>Dengan 3–5 ahli, bahkan skor maksimum pada skala 1–4 belum dapat melewati ambang pertama Holm untuk 57 uji. Baca V dan komentar ahli sebagai bukti deskriptif.</p>'
+ results.forEach(o=>out.push(o?`S = ${o.s} · V = ${dec(o.v,4)} · p = ${prob(o.p)}${n===57?' · p Holm = '+prob(o.holm)+(o.holm<=.05?' · ≤ 0,05':' · > 0,05'):''}`:'Belum lengkap'))
+ if(n)h+='<h3>Butir dengan V terendah</h3>'+[...full].sort((x,y)=>x.s-y.s).slice(0,3).map(o=>{const i=results.indexOf(o);return `<p><b>${items[i].id} · V ${dec(o.v,4)}</b> ${esc(items[i].name)}</p>`}).join('')
+ }else{
+ const {mat,same,k,obs,exp}=kappa(lab.rows)
+ lab.rows.forEach(([a,b])=>out.push(a&&b?a===b?'Skor sama':'Selisih '+Math.abs(a-b):'Belum lengkap'))
+ if(n!==57)h+=`<p>Lengkapi ${57-n} pasangan lagi untuk menghitung kappa. Skor kosong tidak dianggap nol.</p>`
+ else h+=`<div class=metrics>${metric(k===null?'Tidak terdefinisi':dec(k,4),'Kappa linear')}${metric(fmt(100*same/n)+'%','Skor identik · '+same+' dari 57')}${metric(n-same,'Butir berbeda')}</div>
+ <p>${k===null?'Kedua evaluator hanya memakai satu kategori yang sama. Penyebut bernilai nol sehingga kappa tidak dapat dihitung.':`κ = 1 − (57 × ${obs}) / ${exp}. ${k===1?'Semua skor identik.':k>0?'Kesepakatan melebihi harapan berdasarkan distribusi skor evaluator.':k===0?'Kesepakatan sama dengan harapan berdasarkan distribusi skor evaluator.':'Kesepakatan di bawah harapan berdasarkan distribusi skor evaluator.'}`}</p>
+ <h3>Matriks skor · A pada baris, B pada kolom</h3><table><thead><tr><th>A / B</th>${[1,2,3,4].map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${mat.map((row,i)=>`<tr><th>${i+1}</th>${row.map((x,j)=>`<td class="${i===j?'diag':''}">${x}</td>`).join('')}</tr>`).join('')}</tbody></table>
+ <p>Perbedaan minimal dua tingkat: ${items.filter((_,i)=>Math.abs(lab.rows[i][0]-lab.rows[i][1])>=2).map(x=>x.id).join(', ')||'tidak ada'}.</p>`
+ }
+ summaryLab.innerHTML=h
+ out.forEach((s,i)=>document.getElementById('val'+i).innerHTML='<span class=onlyprint>'+lab.rows[i].map(x=>x||'–').join(' / ')+' · </span>'+s)
+}
+
+function sheetHeader(){return ['Kode','Pernyataan',...Array.from({length:lab.n},(_,i)=>mode==='v'?'Ahli '+(i+1):'Evaluator '+(i?'B':'A'))]}
+function downloadData(reportFlag){
+ let header=sheetHeader(),v=mode==='v'
+ let rows=items.map((o,i)=>[o.id,o.name.replace(/[;,\t"]/g,' '),...lab.rows[i].map(x=>x||'')])
+ if(reportFlag){
+ let stats=v?aiken(lab.rows,lab.n).results:kappa(lab.rows)
+ header.push(...(v?['S','V','p','p Holm']:['Selisih','Kappa seluruh sesi','Proporsi sama seluruh sesi']),'Sumber')
+ rows.forEach((line,i)=>{
+ const o=stats[i],a=lab.rows[i]
+ if(v)line.push(...(o?[o.s,o.v,o.p,o.holm??'']:['','','','']))
+ else line.push(a.every(validScore)?Math.abs(a[0]-a[1]):'',stats.n===57&&i===0?(stats.k??'Tidak terdefinisi'):'',stats.n===57&&i===0?stats.same/57:'')
+ line.push(trial?'Simulasi':'Lembar kerja')
+ })
+ }
+ const url=URL.createObjectURL(new Blob(['\ufeff'+[header,...rows].map(a=>a.join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}))
+ let link=document.createElement('a');link.download='SIPENA-'+(trial?'simulasi-':'')+(v?'Aiken':'Kappa')+(reportFlag?'-hasil':'-skor')+'.csv';link.href=url;link.click();setTimeout(()=>URL.revokeObjectURL(url),1500)
+}
+async function loadScores(el){
+ try{importScores(await el.files[0].text())}catch{alert('File tidak bisa dibaca. Coba simpan kembali sebagai CSV UTF-8.')}finally{el.value=''}
+}
+function importScores(s){
+ try{
+ let lines=s.replace(/^\uFEFF/,'').replace(/\r/g,'').split('\n')
+ if(lines.at(-1)==='')lines.pop()
+ let sep=lines[0]?.includes('\t')?'\t':lines[0]?.includes(';')?';':','
+ let data=lines.map(l=>l.split(sep).map(x=>x.trim().replace(/^"(.*)"$/,'$1')))
+ const titled=data[0]?.[0]==='Kode'
+ if(titled){
+ const head=data.shift()
+ if(head.length!==lab.n+2||sheetHeader().some((x,j)=>head[j]!==x))throw Error('Gunakan lembar skor dari metode dan jumlah penilai yang sama. File hasil hanya untuk pelaporan.')
+ }
+ if(data.length!==57)throw Error('Dibutuhkan 57 baris skor. Terbaca '+data.length+' baris.')
+ const rows=data.map((a,i)=>{
+ if(titled){if(a[0]!==items[i].id)throw Error('Urutan kode berbeda pada '+items[i].id);a=a.slice(2)}
+ if(a.length!==lab.n||a.some(x=>!/^[1-4]?$/.test(x)))throw Error('Periksa '+items[i].id+'. Gunakan '+lab.n+' kolom dengan angka 1–4 atau kosong.')
+ return a.map(Number)
+ })
+ if(!rows.flat().some(Boolean))throw Error('Tidak ada skor untuk diimpor.')
+ if(!confirm('Impor 57 baris sesuai urutan butir dan ganti skor pada lembar ini?'))return
+ lab.rows=rows;persistLab();renderLab()
+ }catch(e){labMsg.textContent=e.message;alert(e.message)}
+}
+
+home()
+</script></html>
