@@ -199,10 +199,8 @@ export function EvaluationReportClient({
             <p className="mt-1 text-sm font-medium text-muted">
               {evaluation.satuanPaud || "Satuan PAUD belum diisi"} ·{" "}
               {formattedDate}
+              {isFinal && revisions > 0 && ` · Revisi ke-${revisions}`}
             </p>
-            {isFinal && revisions > 0 && (
-              <p className="mt-1 text-sm text-muted">Revisi ke-{revisions}</p>
-            )}
           </div>
           <span
             className={`inline-flex items-center rounded-xl border px-3.5 py-1.5 text-xs font-bold ${isFinal ? summary.category.badgeClass : "border-soft bg-soft text-muted"}`}
