@@ -15,7 +15,7 @@ export default function PanduanPage() {
           Panduan Evaluasi Pembelajaran PAUD
         </h1>
         <p className="mt-1 text-sm text-muted">
-          Acuan pengisian instrumen {TOTAL_INDICATORS} indikator tervalidasi,
+          Acuan pengisian instrumen {TOTAL_INDICATORS} indikator,
           rubrik skor 1–4, dan interpretasi Kategori Mutu A–D.
         </p>
       </div>
@@ -126,7 +126,7 @@ export default function PanduanPage() {
         <p className="mt-2 text-xs text-muted">
           Skor Maksimal Ideal = {TOTAL_INDICATORS} indikator × 4 ={" "}
           <strong>{MAX_TOTAL_SCORE}</strong>. Penentuan kategori menggunakan
-          interval kontinu tanpa celah pembulatan: Kategori A (≥ 86%), Kategori B
+          nilai persentase tanpa pembulatan: Kategori A (≥ 86%), Kategori B
           (71% sampai &lt; 86%), Kategori C (56% sampai &lt; 71%), dan Kategori D
           (&lt; 56%).
         </p>
@@ -150,8 +150,12 @@ export default function PanduanPage() {
       {/* Validasi Instrumen */}
       <section className="rounded-3xl bg-white p-6">
         <h2 className="text-xl font-bold text-ink">
-          Keterangan Validasi Ahli &amp; Praktisi
+          Telaah Ahli dan Praktisi
         </h2>
+        <p className="mt-2 text-sm text-muted">
+          Kedua validator menilai kelayakan isi secara kualitatif. Ini bukan hasil
+          uji Aiken&apos;s V, yang di aplikasi ini memerlukan sedikitnya 3 ahli.
+        </p>
         <div className="mt-4 grid gap-4 md:grid-cols-2">
           {VALIDATION_INFO.map((val) => (
             <div

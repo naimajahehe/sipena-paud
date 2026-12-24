@@ -4,14 +4,16 @@ import { desc, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getDb } from "@/db";
-import { evaluations, user as userTable } from "@/db/schema";
+import { evaluationEvents, evaluations } from "@/db/schema";
+import { completionProblem } from "@/lib/completion";
+import { APP_TIME_ZONE, todayIso } from "@/lib/dates";
 import {
   ALL_INDICATORS,
   createEmptyEvidenceNotes,
   createEmptyScores,
 } from "@/lib/instrument";
 import { getCurrentUser } from "@/lib/session";
-import { computeEvaluationSummary } from "@/lib/stats";
+import { computeEvaluationSummary, describeResult } from "@/lib/stats";
 
 export const dynamic = "force-dynamic";
 
@@ -34,7 +36,7 @@ const createEvaluationSchema = z
   })
   .optional();
 
-export async function GET(request: Request) {
+export async function GET() {
   const startedAt = performance.now();
   try {
     const currentUser = await getCurrentUser();
@@ -42,33 +44,7 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: "Silakan masuk terlebih dahulu." }, { status: 401 });
     }
 
-    const { searchParams } = new URL(request.url);
-    const scope = searchParams.get("scope");
     const db = getDb();
-
-    if (scope === "all" && currentUser.role === "admin") {
-      const rows = await db
-        .select({
-          evaluation: evaluations,
-          ownerName: userTable.name,
-          ownerEmail: userTable.email,
-          ownerInstitution: userTable.institution,
-        })
-        .from(evaluations)
-        .leftJoin(userTable, eq(evaluations.userId, userTable.id))
-        .orderBy(desc(evaluations.updatedAt));
-
-      metric("tilik.evaluations.list", 1, { outcome: "success", scope: "admin" });
-      return NextResponse.json({
-        items: rows.map((r) => ({
-          ...r.evaluation,
-          ownerName: r.ownerName ?? "",
-          ownerEmail: r.ownerEmail ?? "",
-          ownerInstitution: r.ownerInstitution ?? "",
-        })),
-      });
-    }
-
     const rows = await db
       .select()
       .from(evaluations)
@@ -131,14 +107,16 @@ export async function POST(request: Request) {
     }
 
     const summary = computeEvaluationSummary(scores, evidenceNotes);
-    const todayIso = new Date().toISOString().slice(0, 10);
     const satuanPaud = (input.satuanPaud ?? currentUser.institution ?? "").trim();
     const namaProgram = (input.namaProgram ?? "").trim();
+    const namaEvaluator = (input.namaEvaluator ?? currentUser.name ?? "").trim();
+    const tanggalEvaluasi = input.tanggalEvaluasi || todayIso(APP_TIME_ZONE);
     const canComplete =
       input.status === "completed" &&
-      summary.isComplete &&
-      satuanPaud.length > 0 &&
-      namaProgram.length > 0;
+      completionProblem(
+        { satuanPaud, namaProgram, namaEvaluator, tanggalEvaluasi },
+        summary.answeredCount
+      ) === null;
 
     const id = crypto.randomUUID();
     const now = new Date();
@@ -155,8 +133,8 @@ export async function POST(request: Request) {
         namaPendidik: (input.namaPendidik ?? "").trim(),
         kelompokUsia: (input.kelompokUsia ?? "").trim(),
         periodePelaksanaan: (input.periodePelaksanaan ?? "").trim(),
-        tanggalEvaluasi: input.tanggalEvaluasi || todayIso,
-        namaEvaluator: (input.namaEvaluator ?? currentUser.name ?? "").trim(),
+        tanggalEvaluasi,
+        namaEvaluator,
         namaKepalaSekolah: (input.namaKepalaSekolah ?? "").trim(),
         scores,
         evidenceNotes,
@@ -171,6 +149,18 @@ export async function POST(request: Request) {
         updatedAt: now,
       })
       .returning();
+
+    // Evaluasi yang langsung selesai hanya berasal dari impor cadangan.
+    if (canComplete) {
+      await db.insert(evaluationEvents).values({
+        id: crypto.randomUUID(),
+        evaluationId: id,
+        actorId: currentUser.id,
+        actorName: currentUser.name,
+        action: "completed",
+        detail: `Diimpor dari cadangan. ${describeResult(summary)}`,
+      });
+    }
 
     metric("tilik.evaluations.created", 1, {
       outcome: "success",

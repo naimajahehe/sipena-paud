@@ -149,6 +149,10 @@ export default async function LandingPage() {
               </li>
             ))}
           </ul>
+          <p className="mt-4 text-sm leading-relaxed text-muted">
+            Penilaian kedua validator bersifat kualitatif, bukan hasil uji
+            Aiken&apos;s V.
+          </p>
         </div>
         <div>
           <h2 className="text-3xl leading-tight">Hasil dibaca dalam empat kategori</h2>

@@ -3,6 +3,7 @@
 import { ArrowRight, Loader2, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { todayIso } from "@/lib/dates";
 
 interface Props {
   label?: string;
@@ -25,7 +26,7 @@ export function NewEvaluationButton({
       const res = await fetch("/api/evaluations", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({}),
+        body: JSON.stringify({ tanggalEvaluasi: todayIso() }),
       });
       const data = await res.json();
       if (!res.ok || !data?.item?.id) {

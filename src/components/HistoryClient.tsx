@@ -12,6 +12,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import { NewEvaluationButton } from "@/components/NewEvaluationButton";
 import type { EvaluationRecord } from "@/db/schema";
+import { todayIso } from "@/lib/dates";
 import { discardAutosave, evaluationQueueKey } from "@/lib/autosave";
 import { TOTAL_INDICATORS } from "@/lib/instrument";
 import {
@@ -88,7 +89,7 @@ export function HistoryClient({ initialItems }: Props) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `Tilik-Cadangan-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `Tilik-Cadangan-${todayIso()}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1500);
   }
@@ -142,7 +143,11 @@ export function HistoryClient({ initialItems }: Props) {
         });
         if (res.ok) imported++;
       }
-      alert(`Berhasil mengimpor ${imported} evaluasi.`);
+      alert(
+        imported === list.length
+          ? `${imported} evaluasi berhasil diimpor.`
+          : `${imported} dari ${list.length} evaluasi berhasil diimpor. Sisanya ditolak karena datanya tidak valid.`
+      );
       router.refresh();
       const latest = await fetch("/api/evaluations").then((r) => r.json());
       if (Array.isArray(latest?.items)) {
@@ -279,14 +284,6 @@ export function HistoryClient({ initialItems }: Props) {
                   >
                     {item.status === "completed" ? "Buka laporan" : "Lanjutkan"}
                   </Link>
-                  {item.status === "completed" && (
-                    <Link
-                      href={`/evaluasi/${item.id}`}
-                      className="rounded-full bg-soft px-5 py-3 text-sm font-semibold hover:bg-soft-hover"
-                    >
-                      Edit
-                    </Link>
-                  )}
                   <button
                     type="button"
                     disabled={busyId === item.id}

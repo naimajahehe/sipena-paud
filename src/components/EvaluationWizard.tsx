@@ -20,6 +20,7 @@ import {
   sendJson,
   useAutosave,
 } from "@/lib/autosave";
+import { missingIdentity } from "@/lib/completion";
 import {
   DIMENSIONS,
   type DimensionDefinition,
@@ -52,7 +53,7 @@ function toForm(data: EvaluationRecord): EvaluationForm {
       namaPendidik: data.namaPendidik || "",
       kelompokUsia: data.kelompokUsia || "",
       periodePelaksanaan: data.periodePelaksanaan || "",
-      tanggalEvaluasi: data.tanggalEvaluasi || new Date().toISOString().slice(0, 10),
+      tanggalEvaluasi: data.tanggalEvaluasi,
       namaEvaluator: data.namaEvaluator || "",
       namaKepalaSekolah: data.namaKepalaSekolah || "",
     },
@@ -266,10 +267,8 @@ export function EvaluationWizard({ initialData }: Props) {
     }
   }
 
-  const canComplete =
-    summary.isComplete &&
-    identity.satuanPaud.trim().length > 0 &&
-    identity.namaProgram.trim().length > 0;
+  const identityGaps = missingIdentity(identity);
+  const canComplete = summary.isComplete && identityGaps.length === 0;
 
   const steps = [
     { label: "Identitas", short: "Data", done: 1, total: 1 },
@@ -281,8 +280,7 @@ export function EvaluationWizard({ initialData }: Props) {
     })),
     { label: "Tinjau", short: "Tinjau", done: 0, total: 1 },
   ];
-  steps[0].done =
-    identity.satuanPaud.trim() && identity.namaProgram.trim() ? 1 : 0;
+  steps[0].done = identityGaps.length === 0 ? 1 : 0;
 
   const errorMessage = finishError || autosave.error;
   const missing = firstMissing(form);
@@ -366,8 +364,7 @@ export function EvaluationWizard({ initialData }: Props) {
             <div>
               <h2 className="text-4xl leading-tight">Identitas evaluasi</h2>
               <p className="mt-3 leading-relaxed text-muted">
-                Nama satuan PAUD dan program wajib diisi sebelum laporan
-                diselesaikan. Jangan menuliskan identitas pribadi anak.
+                Kolom bertanda * wajib diisi sebelum laporan diselesaikan. Jangan menuliskan identitas pribadi anak.
               </p>
             </div>
             <div className="grid gap-5 rounded-3xl bg-white p-5 sm:grid-cols-2 sm:p-8">
@@ -622,7 +619,7 @@ export function EvaluationWizard({ initialData }: Props) {
                       onClick={() => goTo({ step: 0, item: 0 })}
                       className="rounded-full bg-soft px-5 py-3 text-sm font-semibold hover:bg-soft-hover"
                     >
-                      Lengkapi nama satuan PAUD dan program
+                      Lengkapi {identityGaps.join(", ")}
                     </button>
                   )}
                 </div>

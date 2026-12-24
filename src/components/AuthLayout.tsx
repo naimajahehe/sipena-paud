@@ -6,7 +6,7 @@ import {
 
 export function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[1.1fr_1fr]">
+    <div className="grid min-h-dvh grid-rows-[auto_1fr] lg:grid-cols-[1.1fr_1fr] lg:grid-rows-1">
       <div className="relative isolate flex flex-col overflow-hidden bg-soft px-5 pt-5 lg:px-10 lg:pt-8">
         <Link href="/" className="flex items-center gap-2.5 self-start">
           <LogoMark className="h-10 w-10" />

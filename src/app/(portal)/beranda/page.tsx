@@ -5,6 +5,8 @@ import { NewEvaluationButton } from "@/components/NewEvaluationButton";
 import { BlocksIllustration } from "@/components/BrandArt";
 import { getDb } from "@/db";
 import { evaluations } from "@/db/schema";
+import { countAdmins } from "@/lib/admin";
+import { APP_TIME_ZONE } from "@/lib/dates";
 import { TOTAL_INDICATORS } from "@/lib/instrument";
 import { requireUser } from "@/lib/session";
 import { computeEvaluationSummary, formatDecimalId } from "@/lib/stats";
@@ -21,6 +23,8 @@ export default async function BerandaPage() {
     .where(eq(evaluations.userId, user.id))
     .orderBy(desc(evaluations.updatedAt));
 
+  const adminMissing = (await countAdmins(db)) === 0;
+
   const latestCompleted = userEvaluations.find((e) => e.status === "completed");
   const latestDraft = userEvaluations.find((e) => e.status !== "completed");
 
@@ -33,6 +37,7 @@ export default async function BerandaPage() {
     day: "numeric",
     month: "long",
     year: "numeric",
+    timeZone: APP_TIME_ZONE,
   });
 
   return (
@@ -49,6 +54,16 @@ export default async function BerandaPage() {
         </div>
         <BlocksIllustration className="mx-auto w-full max-w-[330px] sm:max-w-[440px]" />
       </section>
+
+      {adminMissing && (
+        <p className="rounded-3xl bg-sun-soft px-6 py-5 text-sun-ink">
+          Aplikasi ini belum punya Admin.{" "}
+          <Link href="/aktivasi-admin" className="font-semibold underline underline-offset-4">
+            Aktifkan akun ini sebagai Admin
+          </Link>{" "}
+          bila Anda pengelolanya.
+        </p>
+      )}
 
       {latestDraft && (
         <Link

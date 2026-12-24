@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getDb } from "@/db";
 import { evaluations, user as userTable } from "@/db/schema";
+import { countAdmins, lockAdminRoles } from "@/lib/admin";
 import { getCurrentUser } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
@@ -60,29 +61,35 @@ export async function PATCH(request: Request) {
     const { userId, role } = parsed.data;
     const db = getDb();
 
-    if (userId === currentUser.id && role !== "admin") {
-      const admins = await db
-        .select({ id: userTable.id })
+    const result = await db.transaction(async (tx) => {
+      await lockAdminRoles(tx);
+      const [target] = await tx
+        .select({ role: userTable.role })
         .from(userTable)
-        .where(eq(userTable.role, "admin"));
-      if (admins.length <= 1) {
-        return NextResponse.json(
-          { error: "Tidak dapat menurunkan peran Admin terakhir." },
-          { status: 400 }
-        );
+        .where(eq(userTable.id, userId));
+      if (target?.role === "admin" && role !== "admin" && (await countAdmins(tx)) <= 1) {
+        return "last-admin" as const;
       }
-    }
+      const [row] = await tx
+        .update(userTable)
+        .set({ role, updatedAt: new Date() })
+        .where(eq(userTable.id, userId))
+        .returning({
+          id: userTable.id,
+          name: userTable.name,
+          email: userTable.email,
+          role: userTable.role,
+        });
+      return row;
+    });
 
-    const [updated] = await db
-      .update(userTable)
-      .set({ role, updatedAt: new Date() })
-      .where(eq(userTable.id, userId))
-      .returning({
-        id: userTable.id,
-        name: userTable.name,
-        email: userTable.email,
-        role: userTable.role,
-      });
+    if (result === "last-admin") {
+      return NextResponse.json(
+        { error: "Tidak dapat menurunkan peran Admin terakhir." },
+        { status: 400 }
+      );
+    }
+    const updated = result;
 
     if (!updated) {
       return NextResponse.json({ error: "Pengguna tidak ditemukan." }, { status: 404 });

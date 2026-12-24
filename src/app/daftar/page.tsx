@@ -6,12 +6,11 @@ import {
   Loader2,
   Lock,
   Mail,
-  ShieldCheck,
   User,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { AuthLayout } from "@/components/AuthLayout";
 import { authClient } from "@/lib/auth-client";
 
@@ -24,18 +23,6 @@ export default function DaftarPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [isFirstAccount, setIsFirstAccount] = useState(false);
-
-  useEffect(() => {
-    fetch("/api/bootstrap-status")
-      .then((res) => res.json())
-      .then((data) => {
-        if (data && data.hasUsers === false) {
-          setIsFirstAccount(true);
-        }
-      })
-      .catch(() => {});
-  }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -86,18 +73,6 @@ export default function DaftarPage() {
             Buat akun evaluator untuk mulai mengisi instrumen 38 indikator PAUD
             dan menyimpan hasil secara daring.
           </p>
-
-          {isFirstAccount && (
-            <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-sun-soft bg-sun-soft p-3.5 text-xs text-sun-ink">
-              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-sun-ink" />
-              <div>
-                <strong>Pengaturan Awal:</strong> Belum ada akun terdaftar. Akun
-                pertama yang Anda daftarkan akan otomatis menjadi{" "}
-                <strong>Admin Tilik</strong> (dapat melihat rekap seluruh
-                lembaga dan mengelola peran akun lain).
-              </div>
-            </div>
-          )}
 
           {error && (
             <div

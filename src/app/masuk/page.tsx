@@ -6,11 +6,12 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { AuthLayout } from "@/components/AuthLayout";
 import { authClient } from "@/lib/auth-client";
+import { safeNextPath } from "@/lib/safe-path";
 
 function SignInForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const nextUrl = searchParams.get("next") || "/beranda";
+  const nextUrl = safeNextPath(searchParams.get("next"));
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -34,7 +35,7 @@ function SignInForm() {
         setLoading(false);
         return;
       }
-      router.push(nextUrl.startsWith("/") ? nextUrl : "/beranda");
+      router.push(nextUrl);
       router.refresh();
     } catch {
       setError("Terjadi gangguan koneksi. Coba beberapa saat lagi.");
@@ -125,7 +126,15 @@ function SignInForm() {
             </button>
           </form>
 
-          <p className="mt-6 text-center text-sm text-muted">
+          <p className="mt-6 text-center text-sm">
+            <Link
+              href="/atur-ulang-sandi"
+              className="font-semibold text-brand underline underline-offset-4"
+            >
+              Lupa kata sandi?
+            </Link>
+          </p>
+          <p className="mt-3 text-center text-sm text-muted">
             Belum memiliki akun?{" "}
             <Link
               href="/daftar"

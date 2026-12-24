@@ -30,7 +30,7 @@ export const QUALITY_CATEGORIES: Record<CategoryCode, QualityCategory> = {
     code: "B",
     title: "Kategori B (Baik / Berkembang)",
     shortLabel: "Baik / Berkembang",
-    rangeLabel: "71% – 85%",
+    rangeLabel: "71% – < 86%",
     badgeClass: "bg-soft-hover text-ink border-soft-hover",
     description:
       "Program pembelajaran berjalan baik dan konsisten pada sebagian besar indikator, dengan beberapa ruang penguatan.",
@@ -39,7 +39,7 @@ export const QUALITY_CATEGORIES: Record<CategoryCode, QualityCategory> = {
     code: "C",
     title: "Kategori C (Cukup / Rintisan)",
     shortLabel: "Cukup / Rintisan",
-    rangeLabel: "56% – 70%",
+    rangeLabel: "56% – < 71%",
     badgeClass: "bg-soft text-ink border-soft",
     description:
       "Program pembelajaran sudah berjalan namun masih memerlukan perbaikan terarah pada beberapa dimensi.",
@@ -173,6 +173,13 @@ export function computeEvaluationSummary(
     dimensions,
     weakIndicators,
   };
+}
+
+/** Contoh: "115 dari 152 poin (75,66%), Kategori B". */
+export function describeResult(summary: EvaluationSummary): string {
+  return `${summary.totalScore} dari ${summary.maxScore} poin (${formatDecimalId(
+    summary.percentage
+  )}%), Kategori ${summary.category.code}`;
 }
 
 /** "2026-12-24" menjadi "24 Des 2026"; teks lain dikembalikan apa adanya. */

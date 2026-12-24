@@ -9,8 +9,10 @@ import {
   Save,
 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import type { EvaluationRecord } from "@/db/schema";
+import type { EvaluationEventRecord, EvaluationRecord } from "@/db/schema";
+import { EvaluationHistory, ReopenEvaluation } from "./EvaluationHistory";
 import { DIMENSIONS, SCORE_SCALE } from "@/lib/instrument";
 import {
   computeEvaluationSummary,
@@ -20,20 +22,24 @@ import {
 
 interface Props {
   evaluation: EvaluationRecord;
+  events: EvaluationEventRecord[];
   canEdit: boolean;
   backHref?: string;
 }
 
 export function EvaluationReportClient({
   evaluation,
+  events,
   canEdit,
   backHref = "/riwayat",
 }: Props) {
+  const router = useRouter();
   const [recommendation, setRecommendation] = useState(
     evaluation.recommendation || ""
   );
   const [savingPlan, setSavingPlan] = useState(false);
   const [savedNotice, setSavedNotice] = useState("");
+  const [reopening, setReopening] = useState(false);
 
   const summary = useMemo(
     () =>
@@ -42,6 +48,7 @@ export function EvaluationReportClient({
   );
 
   const isFinal = evaluation.status === "completed" && summary.isComplete;
+  const revisions = events.filter((event) => event.action === "reopened").length;
   const missingCount = summary.totalIndicators - summary.answeredCount;
 
   async function handleSaveRecommendation() {
@@ -55,6 +62,7 @@ export function EvaluationReportClient({
       });
       if (res.ok) {
         setSavedNotice("Rekomendasi berhasil disimpan.");
+        router.refresh();
       } else {
         setSavedNotice("Gagal menyimpan rekomendasi. Coba lagi.");
       }
@@ -111,7 +119,7 @@ export function EvaluationReportClient({
         </Link>
 
         <div className="flex flex-wrap items-center gap-2">
-          {canEdit && (
+          {canEdit && evaluation.status !== "completed" && (
             <Link
               href={`/evaluasi/${evaluation.id}`}
               className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-ink hover:bg-mist"
@@ -119,6 +127,16 @@ export function EvaluationReportClient({
               <Edit3 className="h-4 w-4" />
               <span>Edit Evaluasi</span>
             </Link>
+          )}
+          {canEdit && evaluation.status === "completed" && (
+            <button
+              type="button"
+              onClick={() => setReopening(true)}
+              className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-ink hover:bg-mist"
+            >
+              <Edit3 className="h-4 w-4" />
+              <span>Ubah evaluasi</span>
+            </button>
           )}
           <button
             type="button"
@@ -162,6 +180,10 @@ export function EvaluationReportClient({
         </section>
       )}
 
+      {reopening && (
+        <ReopenEvaluation id={evaluation.id} onCancel={() => setReopening(false)} />
+      )}
+
       {/* Report Header & Identity */}
       <section className="print-card print-break-avoid rounded-3xl bg-white p-6 sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-line pb-5">
@@ -178,6 +200,9 @@ export function EvaluationReportClient({
               {evaluation.satuanPaud || "Satuan PAUD belum diisi"} ·{" "}
               {formattedDate}
             </p>
+            {isFinal && revisions > 0 && (
+              <p className="mt-1 text-sm text-muted">Revisi ke-{revisions}</p>
+            )}
           </div>
           <span
             className={`inline-flex items-center rounded-xl border px-3.5 py-1.5 text-xs font-bold ${isFinal ? summary.category.badgeClass : "border-soft bg-soft text-muted"}`}
@@ -597,6 +622,8 @@ export function EvaluationReportClient({
         </div>
       </section>
       )}
+
+      <EvaluationHistory events={events} />
     </div>
   );
 }

@@ -15,7 +15,7 @@ const youngSerif = Young_Serif({
 export const metadata: Metadata = {
   title: "Tilik · Sistem Evaluasi Pembelajaran PAUD",
   description:
-    "Platform evaluasi mutu pembelajaran PAUD berbasis 38 indikator tervalidasi (Perencanaan, Pelaksanaan, Dukungan, dan Hasil Pembelajaran) serta modul Uji Instrumen Aiken's V & Cohen's Kappa.",
+    "Platform evaluasi mutu pembelajaran PAUD berbasis 38 indikator (Perencanaan, Pelaksanaan, Dukungan, dan Hasil Pembelajaran) serta modul Uji Instrumen Aiken's V & Cohen's Kappa.",
 };
 
 export default function RootLayout({

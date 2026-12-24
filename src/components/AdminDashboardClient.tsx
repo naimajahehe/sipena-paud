@@ -9,23 +9,22 @@ import {
   Trash2,
   Users,
 } from "lucide-react";
+import Form from "next/form";
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import type { EvaluationRecord } from "@/db/schema";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import type {
+  AdminEvaluationRow,
+  AdminFilters,
+  AdminStats,
+} from "@/lib/admin-evaluations";
 import { discardAutosave, evaluationQueueKey } from "@/lib/autosave";
 import { DIMENSIONS, TOTAL_INDICATORS } from "@/lib/instrument";
 import {
-  computeEvaluationSummary,
   formatDateId,
   formatDecimalId,
   QUALITY_CATEGORIES,
 } from "@/lib/stats";
-
-export interface AdminEvaluationItem extends EvaluationRecord {
-  ownerName: string;
-  ownerEmail: string;
-  ownerInstitution: string;
-}
 
 export interface AdminUserItem {
   id: string;
@@ -33,90 +32,43 @@ export interface AdminUserItem {
   email: string;
   role: string;
   institution: string;
-  createdAt: string;
   evaluationCount: number;
 }
 
 interface Props {
   currentUserId: string;
-  initialEvaluations: AdminEvaluationItem[];
-  initialUsers: AdminUserItem[];
+  stats: AdminStats;
+  /** null berarti tab Manajemen Akun yang terbuka. */
+  evaluations: {
+    rows: AdminEvaluationRow[];
+    total: number;
+    page: number;
+    pageCount: number;
+    filters: AdminFilters;
+  } | null;
+  users: AdminUserItem[];
+}
+
+function adminHref(filters: AdminFilters, page: number) {
+  const params = new URLSearchParams();
+  if (filters.q) params.set("q", filters.q);
+  if (filters.status !== "all") params.set("status", filters.status);
+  if (filters.category !== "all") params.set("kategori", filters.category);
+  if (page > 1) params.set("hal", String(page));
+  const query = params.toString();
+  return query ? `/admin?${query}` : "/admin";
 }
 
 export function AdminDashboardClient({
   currentUserId,
-  initialEvaluations,
-  initialUsers,
+  stats,
+  evaluations,
+  users,
 }: Props) {
-  const [tab, setTab] = useState<"rekap" | "users">("rekap");
-  const [evals, setEvals] = useState<AdminEvaluationItem[]>(initialEvaluations);
-  const [users, setUsers] = useState<AdminUserItem[]>(initialUsers);
-
-  const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [catFilter, setCatFilter] = useState("all");
+  const router = useRouter();
   const [busyId, setBusyId] = useState<string | null>(null);
-
-  const stats = useMemo(() => {
-    const completed = evals.filter((e) => e.status === "completed");
-    const uniqueInstitutions = new Set(
-      evals
-        .map((e) => e.satuanPaud.trim().toLowerCase())
-        .filter(Boolean)
-    ).size;
-    const avgPct =
-      completed.length > 0
-        ? completed.reduce((sum, e) => sum + e.percentage, 0) / completed.length
-        : 0;
-
-    const categoryCounts = { A: 0, B: 0, C: 0, D: 0 };
-    const dimPctTotals = [0, 0, 0, 0];
-
-    for (const ev of completed) {
-      const s = computeEvaluationSummary(ev.scores);
-      categoryCounts[s.category.code]++;
-      s.dimensions.forEach((d, idx) => {
-        dimPctTotals[idx] += d.percentage;
-      });
-    }
-
-    const dimAverages = DIMENSIONS.map((dim, idx) => ({
-      ...dim,
-      avgPct: completed.length > 0 ? dimPctTotals[idx] / completed.length : 0,
-    }));
-
-    return {
-      total: evals.length,
-      completedCount: completed.length,
-      draftCount: evals.length - completed.length,
-      uniqueInstitutions,
-      avgPct,
-      categoryCounts,
-      dimAverages,
-    };
-  }, [evals]);
-
-  const filteredEvals = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return evals.filter((e) => {
-      if (statusFilter !== "all" && e.status !== statusFilter) return false;
-      if (catFilter !== "all" && (e.status !== "completed" || e.categoryCode !== catFilter)) {
-        return false;
-      }
-      if (!q) return true;
-      return [
-        e.satuanPaud,
-        e.namaProgram,
-        e.temaTopik,
-        e.namaEvaluator,
-        e.ownerName,
-        e.ownerEmail,
-      ]
-        .join(" ")
-        .toLowerCase()
-        .includes(q);
-    });
-  }, [evals, search, statusFilter, catFilter]);
+  const [resetLink, setResetLink] = useState<{ userId: string; url: string } | null>(null);
+  const [copied, setCopied] = useState(false);
 
   async function handleDeleteEvaluation(id: string) {
     if (!confirm("Hapus evaluasi ini secara permanen dari sistem?")) return;
@@ -125,7 +77,7 @@ export function AdminDashboardClient({
       const res = await fetch(`/api/evaluations/${id}`, { method: "DELETE" });
       if (res.ok) {
         discardAutosave(evaluationQueueKey(id));
-        setEvals((prev) => prev.filter((e) => e.id !== id));
+        router.refresh();
       } else {
         const data = await res.json();
         alert(data?.error || "Gagal menghapus evaluasi.");
@@ -158,11 +110,29 @@ export function AdminDashboardClient({
         alert(data?.error || "Gagal mengubah peran.");
         return;
       }
-      setUsers((prev) =>
-        prev.map((item) =>
-          item.id === u.id ? { ...item, role: nextRole } : item
-        )
-      );
+      router.refresh();
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function handleResetLink(u: AdminUserItem) {
+    setBusyId(u.id);
+    try {
+      const res = await fetch("/api/admin/reset-link", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId: u.id }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.path) {
+        alert(data?.error || "Gagal membuat tautan. Coba lagi.");
+        return;
+      }
+      setCopied(false);
+      setResetLink({ userId: u.id, url: `${window.location.origin}${data.path}` });
+    } catch {
+      alert("Koneksi terputus. Coba lagi.");
     } finally {
       setBusyId(null);
     }
@@ -198,10 +168,10 @@ export function AdminDashboardClient({
             <FileCheck2 className="h-4 w-4 text-brand" />
           </div>
           <div className="font-number mt-2 text-4xl text-ink">
-            {stats.completedCount}
+            {stats.completed}
           </div>
           <div className="mt-1 text-xs text-muted">
-            dari {stats.total} total ({stats.draftCount} draf)
+            dari {stats.total} total ({stats.total - stats.completed} draf)
           </div>
         </div>
 
@@ -211,7 +181,7 @@ export function AdminDashboardClient({
             <Building2 className="h-4 w-4 text-muted" />
           </div>
           <div className="font-number mt-2 text-4xl text-ink">
-            {stats.uniqueInstitutions}
+            {stats.institutions}
           </div>
           <div className="mt-1 text-xs text-muted">
             Lembaga PAUD unik
@@ -224,7 +194,7 @@ export function AdminDashboardClient({
             <Shield className="h-4 w-4 text-muted" />
           </div>
           <div className="font-number mt-2 text-4xl text-brand">
-            {formatDecimalId(stats.avgPct, 1)}%
+            {formatDecimalId(stats.average, 1)}%
           </div>
           <div className="mt-1 text-xs text-muted">
             Dari seluruh evaluasi selesai
@@ -237,11 +207,11 @@ export function AdminDashboardClient({
             <Users className="h-4 w-4 text-muted" />
           </div>
           <div className="font-number mt-2 text-4xl text-ink">
-            {users.length}
+            {stats.accounts.total}
           </div>
           <div className="mt-1 text-xs text-muted">
-            {users.filter((u) => u.role === "admin").length} Admin ·{" "}
-            {users.filter((u) => u.role !== "admin").length} Evaluator
+            {stats.accounts.admins} Admin ·{" "}
+            {stats.accounts.total - stats.accounts.admins} Evaluator
           </div>
         </div>
       </div>
@@ -261,7 +231,7 @@ export function AdminDashboardClient({
                   className={`rounded-xl bg-mist p-3 text-center`}
                 >
                   <div className="text-2xl font-extrabold tabular-nums">
-                    {stats.categoryCounts[code]}
+                    {stats.categories[code]}
                   </div>
                   <div className="text-xs font-bold">Kategori {code}</div>
                   <div className="text-xs opacity-80">{cat.rangeLabel}</div>
@@ -276,7 +246,7 @@ export function AdminDashboardClient({
             Rata-rata Capaian per Dimensi
           </h2>
           <div className="mt-4 space-y-3">
-            {stats.dimAverages.map((dim) => (
+            {DIMENSIONS.map((dim) => (
               <div
                 key={dim.id}
                 className="grid grid-cols-[120px_1fr_54px] items-center gap-3 text-xs sm:text-sm"
@@ -287,11 +257,11 @@ export function AdminDashboardClient({
                 <div className="h-2.5 overflow-hidden rounded-full bg-soft">
                   <div
                     className="h-full rounded-full bg-brand"
-                    style={{ width: `${dim.avgPct}%` }}
+                    style={{ width: `${stats.dimensions[dim.index]}%` }}
                   />
                 </div>
                 <b className="text-right tabular-nums text-ink">
-                  {formatDecimalId(dim.avgPct, 1)}%
+                  {formatDecimalId(stats.dimensions[dim.index], 1)}%
                 </b>
               </div>
             ))}
@@ -300,47 +270,53 @@ export function AdminDashboardClient({
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-2">
-        <button
-          type="button"
-          onClick={() => setTab("rekap")}
-          className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${
-            tab === "rekap"
-              ? "bg-brand text-white"
-              : "bg-soft text-ink hover:bg-soft-hover"
-          }`}
-        >
-          Rekap Evaluasi ({evals.length})
-        </button>
-        <button
-          type="button"
-          onClick={() => setTab("users")}
-          className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${
-            tab === "users"
-              ? "bg-brand text-white"
-              : "bg-soft text-ink hover:bg-soft-hover"
-          }`}
-        >
-          Manajemen Akun ({users.length})
-        </button>
-      </div>
+      <nav aria-label="Bagian Admin" className="flex gap-2">
+        {[
+          { href: "/admin", label: `Rekap Evaluasi (${stats.total})`, active: !!evaluations },
+          {
+            href: "/admin?tab=akun",
+            label: `Manajemen Akun (${stats.accounts.total})`,
+            active: !evaluations,
+          },
+        ].map((tab) => (
+          <Link
+            key={tab.href}
+            href={tab.href}
+            scroll={false}
+            aria-current={tab.active ? "page" : undefined}
+            className={`rounded-full px-4 py-2 text-sm font-semibold ${
+              tab.active ? "bg-brand text-white" : "bg-soft hover:bg-soft-hover"
+            }`}
+          >
+            {tab.label}
+          </Link>
+        ))}
+      </nav>
 
-      {tab === "rekap" ? (
+      {evaluations ? (
         <section className="rounded-3xl bg-white p-5">
-          <div className="mb-4 flex flex-wrap items-center gap-3">
+          <Form
+            key={adminHref(evaluations.filters, 1)}
+            action="/admin"
+            scroll={false}
+            className="mb-4 flex flex-wrap items-center gap-3"
+          >
             <div className="relative min-w-[220px] flex-1">
               <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-muted" />
               <input
                 type="search"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                name="q"
+                aria-label="Cari evaluasi"
+                defaultValue={evaluations.filters.q}
                 placeholder="Cari satuan PAUD, program, atau nama evaluator..."
                 className="w-full rounded-xl border border-control bg-mist py-2 pr-3.5 pl-10 text-sm outline-none focus:border-focus"
               />
             </div>
             <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
+              name="status"
+              aria-label="Filter status"
+              defaultValue={evaluations.filters.status}
+              onChange={(e) => e.currentTarget.form?.requestSubmit()}
               className="rounded-xl border border-control bg-white px-3 py-2 text-sm"
             >
               <option value="all">Semua status</option>
@@ -348,19 +324,28 @@ export function AdminDashboardClient({
               <option value="draft">Draf</option>
             </select>
             <select
-              value={catFilter}
-              onChange={(e) => setCatFilter(e.target.value)}
+              name="kategori"
+              aria-label="Filter kategori"
+              defaultValue={evaluations.filters.category}
+              onChange={(e) => e.currentTarget.form?.requestSubmit()}
               className="rounded-xl border border-control bg-white px-3 py-2 text-sm"
             >
               <option value="all">Semua kategori</option>
-              <option value="A">Kategori A</option>
-              <option value="B">Kategori B</option>
-              <option value="C">Kategori C</option>
-              <option value="D">Kategori D</option>
+              {(["A", "B", "C", "D"] as const).map((code) => (
+                <option key={code} value={code}>
+                  Kategori {code}
+                </option>
+              ))}
             </select>
-          </div>
+            <button
+              type="submit"
+              className="rounded-full bg-soft px-4 py-2 text-sm font-semibold hover:bg-soft-hover"
+            >
+              Cari
+            </button>
+          </Form>
 
-          {filteredEvals.length === 0 ? (
+          {evaluations.rows.length === 0 ? (
             <p className="py-8 text-center text-sm text-muted">
               Belum ada data evaluasi yang cocok.
             </p>
@@ -378,7 +363,7 @@ export function AdminDashboardClient({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line">
-                  {filteredEvals.map((ev) => {
+                  {evaluations.rows.map((ev) => {
                     const cat = ev.categoryCode
                       ? QUALITY_CATEGORIES[
                           ev.categoryCode as keyof typeof QUALITY_CATEGORIES
@@ -450,9 +435,63 @@ export function AdminDashboardClient({
               </table>
             </div>
           )}
+
+          {evaluations.pageCount > 1 && (
+            <nav
+              aria-label="Halaman rekap"
+              className="mt-4 flex items-center justify-between gap-3 text-sm"
+            >
+              <PageLink
+                label="Sebelumnya"
+                href={adminHref(evaluations.filters, evaluations.page - 1)}
+                disabled={evaluations.page <= 1}
+              />
+              <span className="tabular-nums text-muted">
+                Halaman {evaluations.page} dari {evaluations.pageCount} (
+                {evaluations.total} evaluasi)
+              </span>
+              <PageLink
+                label="Berikutnya"
+                href={adminHref(evaluations.filters, evaluations.page + 1)}
+                disabled={evaluations.page >= evaluations.pageCount}
+              />
+            </nav>
+          )}
         </section>
       ) : (
         <section className="rounded-3xl bg-white p-5">
+          {resetLink && (
+            <div role="status" className="mb-4 rounded-2xl bg-soft p-4 text-sm">
+              <p className="font-semibold">
+                Tautan sandi baru untuk{" "}
+                {users.find((u) => u.id === resetLink.userId)?.name}
+              </p>
+              <p className="mt-1 text-muted">
+                Kirim hanya ke pemilik akun. Berlaku 24 jam dan sekali pakai.
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <input
+                  readOnly
+                  aria-label="Tautan atur ulang sandi"
+                  value={resetLink.url}
+                  onFocus={(e) => e.currentTarget.select()}
+                  className="min-w-0 flex-1 rounded-xl border border-control bg-white px-3 py-2"
+                />
+                <button
+                  type="button"
+                  onClick={() =>
+                    navigator.clipboard.writeText(resetLink.url).then(
+                      () => setCopied(true),
+                      () => alert("Salin tautan secara manual dari kolom di samping.")
+                    )
+                  }
+                  className="rounded-full bg-brand px-4 py-2 font-semibold text-white hover:bg-brand-deep"
+                >
+                  {copied ? "Tersalin" : "Salin"}
+                </button>
+              </div>
+            </div>
+          )}
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-sm">
               <thead>
@@ -495,7 +534,15 @@ export function AdminDashboardClient({
                         {u.role === "admin" ? "Admin" : "Evaluator"}
                       </span>
                     </td>
-                    <td className="px-3 py-3 text-right">
+                    <td className="space-y-1.5 px-3 py-3 text-right">
+                      <button
+                        type="button"
+                        disabled={busyId === u.id}
+                        onClick={() => handleResetLink(u)}
+                        className="mr-1.5 rounded-full bg-soft px-3 py-1.5 text-xs font-semibold hover:bg-soft-hover disabled:opacity-50"
+                      >
+                        Atur ulang sandi
+                      </button>
                       <button
                         type="button"
                         disabled={busyId === u.id}
@@ -515,5 +562,26 @@ export function AdminDashboardClient({
         </section>
       )}
     </div>
+  );
+}
+
+function PageLink({
+  label,
+  href,
+  disabled,
+}: {
+  label: string;
+  href: string;
+  disabled: boolean;
+}) {
+  if (disabled) return <span className="px-4 py-2 text-muted opacity-50">{label}</span>;
+  return (
+    <Link
+      href={href}
+      scroll={false}
+      className="rounded-full bg-soft px-4 py-2 font-semibold hover:bg-soft-hover"
+    >
+      {label}
+    </Link>
   );
 }
