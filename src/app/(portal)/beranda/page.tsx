@@ -64,9 +64,9 @@ export default async function BerandaPage() {
   });
 
   return (
-    <div className="space-y-10">
-      {/* Langit melebar sampai tepi layar; clip-path menahannya di tinggi bagian ini. */}
-      <section className="-mt-6 bg-sky shadow-[0_0_0_100vmax_var(--color-sky)] [clip-path:inset(0_-100vmax)] lg:-mt-8">
+    <div className="isolate space-y-10">
+      {/* Langit melebar sampai tepi layar; padang rumputnya berlanjut ke belakang bagian berikutnya. */}
+      <section className="relative -z-10 -mt-6 [border-image:linear-gradient(var(--color-sky),var(--color-sky))_fill_0//0_100vmax] [clip-path:inset(0_-100vmax_-30rem)] lg:-mt-8">
         <div className="grid items-end sm:grid-cols-[1fr_minmax(0,27rem)]">
           <div className="relative z-10 pb-2 pt-8 sm:pb-20 sm:pt-12">
             <p className="text-sm font-bold">{todayLabel}</p>

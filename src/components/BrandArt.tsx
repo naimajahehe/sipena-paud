@@ -1,3 +1,5 @@
+import { useId } from "react";
+
 /** Lambang: anak dari dua balok, lingkaran di atas lengkung. */
 export function LogoMark({ className = "h-9 w-9" }: { className?: string }) {
   return (
@@ -13,8 +15,9 @@ export function LogoMark({ className = "h-9 w-9" }: { className?: string }) {
 }
 
 const SKIN = "#f3c9a0";
-const GRASS = "#8fd2a4";
-const GRASS_DEEP = "#5fb880";
+const HILL = "#bfe6cb";
+const STEM = "#3f9d63";
+const SHADE = "#4fa873";
 
 function Face({ smile = 6 }: { smile?: number }) {
   return (
@@ -46,19 +49,89 @@ function Tree({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
   );
 }
 
-function Flower({ x, color }: { x: number; color: string }) {
+type Spot = [x: number, y: number, color?: string];
+
+/** Makin dekat ke depan (y besar), makin besar ukurannya. */
+const nearness = (y: number) => 0.45 + (y - 330) / 160;
+
+function Flower({ spot: [x, y, color] }: { spot: Spot }) {
   return (
-    <g transform={`translate(${x} 398)`}>
-      <path d="M0 0v-22" stroke={GRASS_DEEP} strokeWidth="4" strokeLinecap="round" />
-      <circle cy="-28" r="9" fill={color} />
-      <circle cy="-28" r="3.5" fill="#fff" />
+    <g transform={`translate(${x} ${y}) scale(${nearness(y)})`}>
+      <path
+        d="M0 0v-30M0-2q-3-11-13-12M0-2q3-9 12-11"
+        fill="none"
+        stroke={STEM}
+        strokeWidth="4"
+        strokeLinecap="round"
+      />
+      {[0, 72, 144, 216, 288].map((angle) => (
+        <circle
+          key={angle}
+          cy="-41"
+          r="6.5"
+          fill={`var(--color-${color})`}
+          transform={`rotate(${angle} 0 -34)`}
+        />
+      ))}
+      <circle cy="-34" r="4.5" fill="#fff" />
     </g>
   );
 }
 
+function Tuft({ spot: [x, y] }: { spot: Spot }) {
+  return (
+    <path
+      transform={`translate(${x} ${y}) scale(${nearness(y)})`}
+      d="M0 0q-1-10-9-15M0 0v-20M0 0q1-10 9-15"
+      fill="none"
+      stroke={SHADE}
+      strokeWidth="4"
+      strokeLinecap="round"
+    />
+  );
+}
+
+/** Garis cakrawala yang bergelombang pelan, lalu turun jauh ke bawah gambar. */
+function meadow() {
+  const spans = [420, 340, 500, 380];
+  const levels = [318, 302, 322, 308];
+  let x = -3000;
+  let d = `M${x} ${levels[0]}`;
+  for (let i = 1; x < 3600; i++) {
+    const span = spans[i % 4];
+    const rise = levels[i % 4] - levels[(i - 1) % 4];
+    d += `c${span / 2} 0 ${span / 2} ${rise} ${span} ${rise}`;
+    x += span;
+  }
+  return `${d}V760H-3000Z`;
+}
+
+const MEADOW = meadow();
+const HILLS: [number, number, number][] = [
+  [-1500, 420, 74], [-900, 380, 92], [-330, 350, 70], [150, 280, 84], [520, 300, 66],
+  [1000, 420, 88], [1650, 400, 70],
+];
+// Di belakang orang, lalu di depan orang.
+const FAR_FLOWERS: Spot[] = [
+  [-1010, 366, "sun"], [-820, 352, "care"], [-560, 372, "result"], [-325, 362, "plan"],
+  [-215, 374, "care"], [30, 356, "sun"], [205, 352, "result"], [612, 360, "care"],
+  [760, 372, "sun"], [930, 352, "plan"], [1180, 368, "result"], [1420, 354, "care"],
+];
+const NEAR_FLOWERS: Spot[] = [
+  [-930, 424, "plan"], [-690, 432, "sun"], [-480, 420, "care"], [-300, 434, "sun"],
+  [-90, 426, "result"], [48, 430, "plan"], [346, 436, "sun"], [622, 428, "result"],
+  [850, 432, "care"], [1060, 422, "sun"], [1300, 434, "plan"],
+];
+const TUFTS: Spot[] = [
+  [-1080, 412], [-760, 392], [-620, 414], [-420, 386], [-160, 408], [-30, 384], [170, 424],
+  [404, 420], [520, 430], [690, 396], [800, 418], [980, 392], [1120, 416], [1370, 400],
+];
+
 /**
- * Guru mengamati dua anak menyusun balok di halaman sekolah. `wide` menambah
- * bukit dan pohon di luar tepi gambar untuk bagian selebar layar.
+ * Guru mengamati dua anak menyusun balok di padang rumput. Padangnya satu bidang
+ * yang mulai dari cakrawala di belakang mereka, melewati tepi bawah gambar, dan
+ * memudar jadi putih di belakang bagian halaman berikutnya. `wide` menambah awan
+ * di luar tepi gambar.
  */
 export function PlaygroundIllustration({
   className = "",
@@ -67,6 +140,7 @@ export function PlaygroundIllustration({
   className?: string;
   wide?: boolean;
 }) {
+  const ground = useId();
   return (
     <svg
       className={`overflow-visible ${className}`}
@@ -74,6 +148,14 @@ export function PlaygroundIllustration({
       aria-hidden="true"
       xmlns="http://www.w3.org/2000/svg"
     >
+      <defs>
+        <linearGradient id={ground} gradientUnits="userSpaceOnUse" x1="0" y1="310" x2="0" y2="740">
+          <stop offset="0" stopColor="#74c48f" />
+          <stop offset="0.3" stopColor="#97d6aa" />
+          <stop offset="0.62" stopColor="#d9f0e0" />
+          <stop offset="1" stopColor="#fff" />
+        </linearGradient>
+      </defs>
       <circle cx="92" cy="84" r="36" fill="var(--color-sun)" />
       <Cloud x={160} y={40} />
       <Cloud x={404} y={18} scale={0.8} />
@@ -81,23 +163,27 @@ export function PlaygroundIllustration({
         <>
           <Cloud x={-150} y={36} scale={0.9} />
           <Cloud x={760} y={70} />
-          <ellipse cx="-330" cy="428" rx="330" ry="84" fill={GRASS} />
-          <ellipse cx="-900" cy="432" rx="360" ry="98" fill={GRASS} />
-          <ellipse cx="1000" cy="430" rx="420" ry="104" fill={GRASS} />
-          <Tree x={-52} y={390} scale={0.92} />
-          <Tree x={-112} y={392} scale={0.62} />
-          <Tree x={752} y={390} scale={1.1} />
-          <Tree x={826} y={392} scale={0.75} />
-          <Flower x={-180} color="var(--color-plan)" />
-          <Flower x={-420} color="var(--color-care)" />
-          <Flower x={-450} color="var(--color-sun)" />
-          <Flower x={-700} color="var(--color-result)" />
         </>
       )}
-      <ellipse cx="150" cy="420" rx="260" ry="92" fill={GRASS} />
-      <ellipse cx="500" cy="424" rx="270" ry="78" fill={GRASS} />
-      {/* Rumput melewati tepi gambar supaya menyambung selebar bagian halaman. */}
-      <path d="M-3000 386h6640v36H-3000Z" fill={GRASS_DEEP} />
+      {HILLS.map(([x, rx, ry]) => (
+        <ellipse key={x} cx={x} cy="340" rx={rx} ry={ry} fill={HILL} />
+      ))}
+      <path d={MEADOW} fill={`url(#${ground})`} />
+      <Tree x={-52} y={352} scale={0.92} />
+      <Tree x={-112} y={340} scale={0.62} />
+      <Tree x={752} y={350} scale={1.1} />
+      <Tree x={826} y={338} scale={0.75} />
+      {FAR_FLOWERS.map((spot) => (
+        <Flower key={spot[0]} spot={spot} />
+      ))}
+
+      {/* Bayangan tempat semua orang dan benda berpijak */}
+      <g fill={SHADE} opacity="0.45">
+        <ellipse cx="124" cy="392" rx="62" ry="9" />
+        <ellipse cx="292" cy="392" rx="94" ry="10" />
+        <ellipse cx="420" cy="392" rx="60" ry="9" />
+        <ellipse cx="536" cy="392" rx="80" ry="10" />
+      </g>
 
       <g transform="translate(20 22)">
         {/* Bangunan balok */}
@@ -162,9 +248,17 @@ export function PlaygroundIllustration({
         <circle cx="517" cy="300" r="14" fill={SKIN} />
       </g>
 
-      <Flower x={34} color="var(--color-care)" />
-      <Flower x={62} color="var(--color-sun)" />
-      <Flower x={618} color="var(--color-plan)" />
+      {/* Balok yang belum tersusun */}
+      <ellipse cx="222" cy="424" rx="34" ry="6" fill={SHADE} opacity="0.45" />
+      <rect x="194" y="396" width="28" height="28" rx="4" fill="var(--color-result)" />
+      <path d="M226 424l15-26 15 26Z" fill="var(--color-q1)" />
+
+      {TUFTS.map((spot) => (
+        <Tuft key={spot[0]} spot={spot} />
+      ))}
+      {NEAR_FLOWERS.map((spot) => (
+        <Flower key={spot[0]} spot={spot} />
+      ))}
     </svg>
   );
 }
