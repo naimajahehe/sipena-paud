@@ -16,6 +16,7 @@ import { discardAutosave, evaluationQueueKey } from "@/lib/autosave";
 import { TOTAL_INDICATORS } from "@/lib/instrument";
 import {
   computeEvaluationSummary,
+  formatDateId,
   formatDecimalId,
   QUALITY_CATEGORIES,
 } from "@/lib/stats";
@@ -159,33 +160,32 @@ export function HistoryClient({ initialItems }: Props) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-[#1e3b32]">
+          <h1 className="text-4xl leading-tight">
             Riwayat evaluasi saya
           </h1>
-          <p className="text-sm text-[#586b62]">
-            {items.length} evaluasi tersimpan di akun cloud Anda
+          <p className="text-sm text-muted">
+            {items.length} evaluasi di akun Anda
           </p>
         </div>
-        <NewEvaluationButton />
       </div>
 
       {/* Filters */}
-      <section className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#e2e4d9] bg-white p-4">
-        <div className="relative min-w-[220px] flex-1">
-          <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#6b7f75]" />
+      <section className="flex flex-wrap items-center gap-3 rounded-3xl bg-white p-4">
+        <div className="relative w-full sm:w-auto sm:flex-1">
+          <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-muted" />
           <input
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Cari nama satuan PAUD, program, topik, atau guru..."
-            className="w-full rounded-xl border border-[#ccdace] bg-[#fafbf9] py-2 pr-3.5 pl-10 text-sm outline-none focus:border-[#15503d]"
+            className="w-full rounded-xl border border-control bg-mist py-2 pr-3.5 pl-10 text-sm outline-none focus:border-focus"
           />
         </div>
         <select
           aria-label="Filter status"
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="rounded-xl border border-[#ccdace] bg-white px-3 py-2 text-sm text-[#1e3b32]"
+          className="min-w-0 flex-1 rounded-xl border border-control bg-white px-3 py-2 text-sm sm:flex-none"
         >
           <option value="all">Semua status</option>
           <option value="draft">Draf</option>
@@ -195,7 +195,7 @@ export function HistoryClient({ initialItems }: Props) {
           aria-label="Filter kategori mutu"
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value)}
-          className="rounded-xl border border-[#ccdace] bg-white px-3 py-2 text-sm text-[#1e3b32]"
+          className="min-w-0 flex-1 rounded-xl border border-control bg-white px-3 py-2 text-sm sm:flex-none"
         >
           <option value="all">Semua kategori</option>
           <option value="A">Kategori A (86–100%)</option>
@@ -207,14 +207,14 @@ export function HistoryClient({ initialItems }: Props) {
 
       {/* Evaluation List */}
       {filtered.length === 0 ? (
-        <section className="rounded-2xl border border-[#e2e4d9] bg-white p-8 text-center">
-          <FileText className="mx-auto h-10 w-10 text-[#8ba094]" />
-          <h2 className="mt-3 text-lg font-bold text-[#1e3b32]">
+        <section className="rounded-3xl bg-white p-8 text-center">
+          <FileText className="mx-auto h-10 w-10 text-muted" />
+          <h2 className="mt-3 text-lg font-bold text-ink">
             {items.length === 0
               ? "Belum ada evaluasi tersimpan"
               : "Tidak ada evaluasi yang cocok dengan filter"}
           </h2>
-          <p className="mt-1 text-sm text-[#586b62]">
+          <p className="mt-1 text-sm text-muted">
             {items.length === 0
               ? "Mulai evaluasi pembelajaran PAUD pertama Anda sekarang."
               : "Ubah kata kunci pencarian atau pilih filter lain."}
@@ -236,69 +236,66 @@ export function HistoryClient({ initialItems }: Props) {
             return (
               <article
                 key={item.id}
-                className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#e2e4d9] bg-white p-5 transition hover:border-[#c2d4c8]"
+                className="flex flex-col gap-4 rounded-3xl bg-white p-4 sm:flex-row sm:items-center sm:p-5"
               >
-                <div className="min-w-0 flex-1">
-                  <div className="text-xs text-[#586b62]">
-                    {item.tanggalEvaluasi || "Tanpa tanggal"}
-                    {item.satuanPaud ? ` · ${item.satuanPaud}` : ""}
-                    {item.kelompokUsia ? ` · ${item.kelompokUsia}` : ""}
+                <div className="flex min-w-0 flex-1 items-center gap-4">
+                  <div
+                    className={`grid h-20 w-20 shrink-0 place-content-center rounded-2xl text-center ${
+                      item.status === "completed" ? cat.badgeClass : "bg-sun-soft text-sun-ink"
+                    }`}
+                  >
+                    <span className={`text-3xl leading-none ${item.status === "completed" ? "font-display" : "font-number"}`}>
+                      {item.status === "completed" ? cat.code : item.answeredCount}
+                    </span>
+                    <span className="mt-1 text-xs font-semibold tabular-nums">
+                      {item.status === "completed"
+                        ? `${formatDecimalId(item.percentage, 1)}%`
+                        : `dari ${TOTAL_INDICATORS}`}
+                    </span>
                   </div>
-                  <h3 className="mt-1 truncate text-lg font-bold text-[#1e3b32]">
-                    {item.namaProgram || "Tanpa Nama Program"}
-                  </h3>
-                  <div className="mt-2 flex flex-wrap items-center gap-2">
-                    {item.status === "completed" ? (
-                      <>
-                        <span
-                          className={`rounded-lg border px-2.5 py-0.5 text-xs font-bold ${cat.badgeClass}`}
-                        >
-                          Selesai · {formatDecimalId(item.percentage, 1)}% ·
-                          Kategori {cat.code}
-                        </span>
-                        <span className="text-xs text-[#586b62]">
-                          {item.totalScore} / {summary.maxScore} poin
-                        </span>
-                      </>
-                    ) : (
-                      <span className="rounded-lg bg-[#fae8bc] px-2.5 py-0.5 text-xs font-bold text-[#784812]">
-                        Draf · {item.answeredCount} / {TOTAL_INDICATORS}{" "}
-                        indikator
-                      </span>
-                    )}
+                  <div className="min-w-0">
+                    <h3 className="text-lg font-bold leading-snug">
+                      {item.namaProgram || "Tanpa nama program"}
+                    </h3>
+                    <p className="text-sm text-muted">
+                      {[item.satuanPaud, item.kelompokUsia].filter(Boolean).join(", ") ||
+                        "Satuan PAUD belum diisi"}
+                    </p>
+                    <p className="text-sm text-muted">
+                      {item.status === "completed" ? "Selesai" : "Draf"}
+                      {item.tanggalEvaluasi ? `, ${formatDateId(item.tanggalEvaluasi)}` : ""}
+                    </p>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2">
-                  {item.status === "completed" ? (
-                    <Link
-                      href={`/evaluasi/${item.id}/laporan`}
-                      className="rounded-xl bg-[#15503d] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0e3d2f] sm:text-sm"
-                    >
-                      Buka Laporan
-                    </Link>
-                  ) : (
+                  <Link
+                    href={
+                      item.status === "completed"
+                        ? `/evaluasi/${item.id}/laporan`
+                        : `/evaluasi/${item.id}`
+                    }
+                    className="flex-1 rounded-full bg-ink px-5 py-3 text-center text-sm font-semibold text-white hover:bg-leaf sm:flex-none"
+                  >
+                    {item.status === "completed" ? "Buka laporan" : "Lanjutkan"}
+                  </Link>
+                  {item.status === "completed" && (
                     <Link
                       href={`/evaluasi/${item.id}`}
-                      className="rounded-xl bg-[#15503d] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0e3d2f] sm:text-sm"
+                      className="rounded-full bg-soft px-5 py-3 text-sm font-semibold hover:bg-soft-hover"
                     >
-                      Lanjutkan
+                      Edit
                     </Link>
                   )}
-                  <Link
-                    href={`/evaluasi/${item.id}`}
-                    className="rounded-xl bg-[#edf1e9] px-3.5 py-2 text-xs font-semibold text-[#1e3b32] hover:bg-[#dce8dc] sm:text-sm"
-                  >
-                    Edit
-                  </Link>
                   <button
                     type="button"
                     disabled={busyId === item.id}
                     onClick={() => handleDelete(item.id)}
-                    className="inline-flex items-center gap-1 rounded-xl bg-[#fff3ec] px-3 py-2 text-xs font-semibold text-[#973f22] hover:bg-[#fde2d3] disabled:opacity-50"
+                    aria-label={`Hapus ${item.namaProgram || "evaluasi tanpa nama"}`}
+                    title="Hapus"
+                    className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-danger hover:bg-danger-soft disabled:opacity-50"
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
-                    <span className="hidden sm:inline">Hapus</span>
+                    <Trash2 aria-hidden="true" className="h-5 w-5" />
                   </button>
                 </div>
               </article>
@@ -308,21 +305,20 @@ export function HistoryClient({ initialItems }: Props) {
       )}
 
       {/* Backup / Import JSON */}
-      <section className="rounded-2xl border border-[#e2e4d9] bg-white p-6">
-        <h2 className="text-lg font-bold text-[#1e3b32]">
+      <section className="rounded-3xl bg-white p-6">
+        <h2 className="text-lg font-bold text-ink">
           Cadangan &amp; Impor Data JSON
         </h2>
-        <p className="mt-1 text-sm text-[#586b62]">
-          Seluruh evaluasi Anda sudah tersimpan aman di database cloud Neon
-          Postgres. Anda juga dapat mengunduh arsip salinan JSON atau mengimpor
-          cadangan dari perangkat lain.
+        <p className="mt-1 text-sm text-muted">
+          Unduh salinan semua evaluasi Anda, atau impor cadangan dari perangkat
+          lain.
         </p>
         <div className="mt-4 flex flex-wrap gap-2.5">
           <button
             type="button"
             onClick={handleBackupAll}
             disabled={items.length === 0}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#edf1e9] px-4 py-2.5 text-sm font-semibold text-[#1e3b32] hover:bg-[#dce8dc] disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-full bg-soft px-4 py-2.5 text-sm font-semibold text-ink hover:bg-soft-hover disabled:opacity-50"
           >
             <Download className="h-4 w-4" />
             <span>Unduh Cadangan JSON</span>
@@ -331,7 +327,7 @@ export function HistoryClient({ initialItems }: Props) {
             type="button"
             disabled={importing}
             onClick={() => fileRef.current?.click()}
-            className="inline-flex items-center gap-2 rounded-xl border border-[#ccdace] bg-white px-4 py-2.5 text-sm font-semibold text-[#1e3b32] hover:bg-[#f4f7f2] disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl border border-control bg-white px-4 py-2.5 text-sm font-semibold text-ink hover:bg-mist disabled:opacity-50"
           >
             <Upload className="h-4 w-4" />
             <span>{importing ? "Mengimpor..." : "Impor File JSON"}</span>

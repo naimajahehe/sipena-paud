@@ -1,8 +1,8 @@
 export function SipenaLogoMark({ className = "h-9 w-9" }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 36 36" aria-hidden="true">
-      <rect width="36" height="36" rx="11" fill="#15503d" />
-      <circle cx="18" cy="10" r="4" fill="#ffcb65" />
+      <rect width="36" height="36" rx="11" fill="#c8451a" />
+      <circle cx="18" cy="10" r="4" fill="#ffcf5c" />
       <path
         fill="#ffffff"
         d="M6 13Q16 14 17 21V29Q14 25 6 24M30 13Q20 14 19 21V29Q22 25 30 24"
@@ -15,7 +15,7 @@ export function SipenaHeroIllustration({ className = "" }: { className?: string 
   return (
     <svg
       className={className}
-      viewBox="0 0 560 340"
+      viewBox="-10 0 600 340"
       aria-hidden="true"
       xmlns="http://www.w3.org/2000/svg"
     >
@@ -36,14 +36,14 @@ export function SipenaHeroIllustration({ className = "" }: { className?: string 
           <circle r="9" fill="#e68437" />
         </g>
       </defs>
-      <circle cx="306" cy="164" r="141" fill="#ffca5c" />
+      <circle cx="306" cy="164" r="141" fill="#ffc343" />
       <path
         fill="#fff9df"
         d="M40 102q2-21 29-20 17-48 51-10 30-6 34 30zM391 74q7-21 32-19 26-62 61-11 34-2 38 30z"
       />
-      <path fill="#9fba76" d="M18 340Q143 134 309 226Q471 76 589 134V354H18Z" />
-      <path fill="#52876a" d="M69 340Q254 202 385 254Q475 163 572 194V358H69Z" />
-      <path fill="#204f43" d="M42 344Q181 274 282 311Q496 217 592 267V360H42Z" />
+      <path fill="#9fba76" d="M50 322C100 250 170 200 309 226C430 130 505 190 525 312Z" />
+      <path fill="#52876a" d="M70 320C140 255 270 220 385 254C460 200 515 235 530 316Z" />
+      <path fill="#204f43" d="M0 340C90 300 190 290 282 311C400 262 500 268 560 340Z" />
       <use href="#sipena-sprig" transform="translate(469 324) rotate(17) scale(1.32)" />
       <use href="#sipena-sprig" transform="translate(118 332) rotate(-26) scale(.83)" />
       <g fill="#bb5726">
@@ -130,7 +130,23 @@ export function SipenaHeroIllustration({ className = "" }: { className?: string 
       </g>
       <use href="#sipena-flower" transform="translate(88 293) scale(.67)" />
       <use href="#sipena-flower" transform="translate(493 272) scale(.8)" />
-      <use href="#sipena-flower" transform="translate(535 319) scale(.45)" />
+      <use href="#sipena-flower" transform="translate(522 318) scale(.42)" />
+    </svg>
+  );
+}
+
+/** Bukit selebar layar yang menyambung dengan kaki ilustrasi rubah. */
+export function SipenaHills({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 1200 160"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <path fill="#9fba76" d="M0 70Q180 0 420 62T860 48T1200 30V160H0Z" />
+      <path fill="#52876a" d="M0 112Q240 48 520 104T960 88T1200 78V160H0Z" />
+      <path fill="#204f43" d="M0 142Q300 100 620 136T1200 118V160H0Z" />
     </svg>
   );
 }

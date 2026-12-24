@@ -6,7 +6,7 @@ import type { SaveStatus as Status } from "@/lib/autosave";
 const VIEW = {
   saved: { icon: Check, label: "Tersimpan", className: "text-emerald-800" },
   pending: { icon: PenLine, label: "Belum tersimpan", className: "text-amber-900" },
-  saving: { icon: Loader2, label: "Menyimpan…", className: "text-[#3c564a]" },
+  saving: { icon: Loader2, label: "Menyimpan…", className: "text-muted" },
   error: { icon: AlertCircle, label: "Gagal tersimpan", className: "text-rose-800" },
 } as const;
 

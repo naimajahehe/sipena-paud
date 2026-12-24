@@ -1,241 +1,179 @@
-import {
-  ArrowRight,
-  CheckCircle2,
-  ClipboardCheck,
-  Database,
-  FileSpreadsheet,
-  FlaskConical,
-  ShieldCheck,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { SipenaHeroIllustration, SipenaLogoMark } from "@/components/SipenaLogo";
-import { DIMENSIONS, VALIDATION_INFO } from "@/lib/instrument";
+import {
+  SipenaHeroIllustration,
+  SipenaHills,
+  SipenaLogoMark,
+} from "@/components/SipenaLogo";
+import {
+  DIMENSIONS,
+  MAX_TOTAL_SCORE,
+  TOTAL_INDICATORS,
+  VALIDATION_INFO,
+} from "@/lib/instrument";
 import { getCurrentUser } from "@/lib/session";
+import { QUALITY_CATEGORIES } from "@/lib/stats";
 
 export const dynamic = "force-dynamic";
+
+const STEPS = [
+  {
+    title: "Amati dan beri skor",
+    text: "Satu indikator per layar dengan skala 1–4 dan ruang untuk mencatat bukti. Draf tersimpan otomatis dan bisa dilanjutkan dari perangkat lain.",
+  },
+  {
+    title: "Baca hasilnya",
+    text: "Persentase per dimensi, kategori mutu A–D, dan indikator yang paling perlu diperbaiki dihitung untuk Anda.",
+  },
+  {
+    title: "Cetak laporannya",
+    text: "Laporan siap dicetak atau disimpan sebagai PDF, lengkap dengan kolom pengesahan kepala sekolah, guru, dan evaluator.",
+  },
+];
 
 export default async function LandingPage() {
   const user = await getCurrentUser();
 
   return (
-    <div className="min-h-screen bg-[#faf9f5] text-[#1e3b32]">
-      <header className="sticky top-0 z-20 border-b border-[#e2e4d9] bg-[#fffefa]/90 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
+    <div>
+      <section className="relative isolate overflow-hidden bg-sky">
+        <header className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-5 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5">
-            <SipenaLogoMark className="h-9 w-9" />
-            <div>
-              <span className="text-xl font-extrabold tracking-tight text-[#1e3b32]">
-                SIPENA
-              </span>
-              <span className="ml-2 hidden rounded-md bg-[#e3f2e9] px-2 py-0.5 text-xs font-semibold text-[#15503d] sm:inline-block">
-                Evaluasi PAUD
-              </span>
-            </div>
+            <SipenaLogoMark className="h-10 w-10" />
+            <span className="font-display text-2xl">SIPENA</span>
           </Link>
+          {user ? (
+            <Link
+              href="/beranda"
+              className="rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-white hover:bg-leaf"
+            >
+              Buka portal
+            </Link>
+          ) : (
+            <Link
+              href="/masuk"
+              className="rounded-full bg-white px-5 py-2.5 text-sm font-semibold hover:bg-ground"
+            >
+              Masuk
+            </Link>
+          )}
+        </header>
 
-          <div className="flex items-center gap-2.5">
-            {user ? (
-              <Link
-                href="/beranda"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#15503d] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#0e3d2f]"
-              >
-                <span>Buka Portal ({user.name.split(" ")[0]})</span>
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            ) : (
-              <>
-                <Link
-                  href="/masuk"
-                  className="rounded-xl px-4 py-2 text-sm font-semibold text-[#1e3b32] transition hover:bg-[#e8efe9]"
-                >
-                  Masuk
-                </Link>
-                <Link
-                  href="/daftar"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#15503d] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#0e3d2f]"
-                >
-                  <span>Daftar Akun</span>
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              </>
-            )}
-          </div>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-12">
-        {/* Hero */}
-        <section className="sipena-grain relative overflow-hidden rounded-3xl bg-[#fae8bc] px-6 py-10 sm:px-10 lg:px-12 lg:py-14">
-          <div className="relative z-10 max-w-xl">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/75 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#5f5024]">
-              <ClipboardCheck className="h-3.5 w-3.5 text-[#15503d]" />
-              <span>Instrumen Tervalidasi Ahli &amp; Praktisi PAUD</span>
-            </div>
-            <h1 className="font-editorial mt-5 text-4xl font-bold leading-[1.05] tracking-tight text-[#1c412f] sm:text-5xl lg:text-[56px]">
-              Evaluasi Pembelajaran{" "}
-              <em className="text-[#a84021] not-italic">PAUD</em> Secara Objektif
+        <div className="mx-auto grid max-w-6xl items-end px-4 sm:px-6 lg:min-h-[560px] lg:grid-cols-[1fr_1.15fr]">
+          <div className="relative z-10 pb-6 pt-8 lg:self-center lg:pb-24 lg:pt-0">
+            <h1 className="text-[2.6rem] leading-[1.06] sm:text-6xl">
+              Evaluasi pembelajaran PAUD secara objektif
             </h1>
-            <p className="mt-4 max-w-lg text-base leading-relaxed text-[#46482e]">
-              Platform daring untuk mengevaluasi mutu perencanaan, pelaksanaan,
-              dukungan, dan hasil pembelajaran anak usia dini melalui{" "}
-              <strong>38 indikator tervalidasi</strong>, rekap otomatis Kategori
-              A–D, laporan siap cetak PDF, dan modul uji instrumen statistik.
+            <p className="mt-5 max-w-md text-lg leading-relaxed">
+              Nilai perencanaan, pelaksanaan, dukungan, dan hasil belajar anak
+              usia dini dengan {TOTAL_INDICATORS} indikator yang telah ditelaah
+              ahli dan praktisi PAUD.
             </p>
-            <div className="mt-7 flex flex-wrap items-center gap-3">
+            <div className="mt-8 flex flex-wrap gap-3">
               <Link
                 href={user ? "/beranda" : "/daftar"}
-                className="inline-flex items-center gap-2.5 rounded-xl bg-[#15503d] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#0e3d2f]"
+                className="inline-flex items-center gap-2 rounded-full bg-brand px-7 py-3.5 font-semibold text-white hover:bg-brand-deep"
               >
-                <span>{user ? "Masuk ke Beranda" : "Mulai Evaluasi Sekarang"}</span>
-                <ArrowRight className="h-4 w-4" />
+                {user ? "Masuk ke beranda" : "Mulai evaluasi"}
+                <ArrowRight aria-hidden="true" className="h-5 w-5" />
               </Link>
-              {!user && (
-                <Link
-                  href="/masuk"
-                  className="inline-flex items-center gap-2 rounded-xl bg-white/85 px-5 py-3 text-sm font-semibold text-[#1c412f] transition hover:bg-white"
-                >
-                  Sudah Punya Akun? Masuk
-                </Link>
-              )}
             </div>
           </div>
+          <SipenaHeroIllustration className="relative z-10 -mb-px w-full max-w-[680px] justify-self-center lg:justify-self-end" />
+        </div>
+        <SipenaHills className="absolute inset-x-0 bottom-0 -z-10 h-24 w-full sm:h-36" />
+      </section>
 
-          <SipenaHeroIllustration className="pointer-events-none mt-6 ml-auto w-full max-w-[460px] lg:absolute lg:right-0 lg:bottom-0 lg:mt-0 lg:w-[50%] lg:max-w-[540px]" />
-        </section>
-
-        {/* 4 Dimensions */}
-        <section className="mt-10">
-          <div className="mb-5">
-            <p className="text-xs font-bold uppercase tracking-widest text-[#356654]">
-              Struktur Instrumen · Skor Maksimal 152
-            </p>
-            <h2 className="mt-1 text-2xl font-bold tracking-tight text-[#1e3b32]">
-              4 Dimensi · 38 Indikator Pembelajaran Mendalam PAUD
-            </h2>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {DIMENSIONS.map((dim) => (
-              <article
-                key={dim.id}
-                className="flex flex-col rounded-2xl border border-[#e2e4d9] bg-white p-5"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-sm font-bold text-white"
-                    style={{ backgroundColor: dim.color }}
-                  >
-                    {dim.codePrefix}
-                  </span>
-                  <span className="rounded-lg bg-[#eff5f0] px-2.5 py-1 text-xs font-bold text-[#15503d]">
-                    {dim.indicators.length} indikator
-                  </span>
-                </div>
-                <h3 className="mt-4 text-base font-bold text-[#1e3b32]">
-                  {dim.name}
-                </h3>
-                <p className="mt-2 text-xs leading-relaxed text-[#586b62]">
-                  {dim.objective}
-                </p>
-              </article>
+      <section className="bg-[#204f43] text-white">
+        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:py-20">
+          <h2 className="max-w-2xl text-3xl leading-tight sm:text-4xl">
+            Tiga langkah dari kelas ke laporan
+          </h2>
+          <ol className="mt-10 grid gap-8 md:grid-cols-3 md:gap-10">
+            {STEPS.map((step, i) => (
+              <li key={step.title}>
+                <span className="font-number text-5xl text-sun">{i + 1}</span>
+                <h3 className="mt-3 text-xl font-bold">{step.title}</h3>
+                <p className="mt-2 leading-relaxed text-white/85">{step.text}</p>
+              </li>
             ))}
-          </div>
-        </section>
+          </ol>
+        </div>
+      </section>
 
-        {/* Key Features */}
-        <section className="mt-10 grid gap-4 md:grid-cols-3">
-          <div className="rounded-2xl border border-[#e2e4d9] bg-white p-6">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#e3f2e9] text-[#15503d]">
-              <Database className="h-5 w-5" />
-            </div>
-            <h3 className="mt-4 text-base font-bold">
-              Tersimpan Aman di Database Cloud
-            </h3>
-            <p className="mt-2 text-sm text-[#586b62]">
-              Setiap draf, skor, bukti pengamatan, dan laporan evaluasi tersimpan
-              otomatis di Neon Postgres sehingga dapat dilanjutkan kapan saja
-              dari perangkat mana pun.
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-[#e2e4d9] bg-white p-6">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#fce8d2] text-[#a84021]">
-              <ShieldCheck className="h-5 w-5" />
-            </div>
-            <h3 className="mt-4 text-base font-bold">
-              Hak Akses Evaluator &amp; Dasbor Admin
-            </h3>
-            <p className="mt-2 text-sm text-[#586b62]">
-              Setiap evaluator mengelola riwayat dan laporan miliknya sendiri
-              secara privat, sementara Admin dapat memantau rekap seluruh satuan
-              PAUD dan mengekspor data CSV.
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-[#e2e4d9] bg-white p-6">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#ebe6f7] text-[#5e4d8a]">
-              <FlaskConical className="h-5 w-5" />
-            </div>
-            <h3 className="mt-4 text-base font-bold">
-              Uji Instrumen &amp; Laporan Cetak Resmi
-            </h3>
-            <p className="mt-2 text-sm text-[#586b62]">
-              Dilengkapi format laporan rekapitulasi siap cetak PDF (Kategori A–D
-              &amp; kolom pengesahan) serta kalkulator statistik{" "}
-              <strong>Aiken&apos;s V (koreksi Holm)</strong> dan{" "}
-              <strong>Cohen&apos;s Kappa</strong>.
-            </p>
-          </div>
-        </section>
-
-        {/* Validation Proof */}
-        <section className="mt-10 rounded-2xl border border-[#e2e4d9] bg-white p-6 sm:p-8">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-widest text-[#356654]">
-                Dasar Validasi Instrumen
-              </p>
-              <h2 className="mt-1 text-xl font-bold text-[#1e3b32]">
-                Dinyatakan Layak oleh Ahli Akademik &amp; Praktisi PAUD
-              </h2>
-            </div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3.5 py-1.5 text-xs font-bold text-emerald-900">
-              <CheckCircle2 className="h-4 w-4" />
-              38 / 38 Indikator Layak
-            </span>
-          </div>
-          <div className="mt-5 grid gap-4 md:grid-cols-2">
-            {VALIDATION_INFO.map((val) => (
-              <div
-                key={val.name}
-                className="rounded-xl border border-[#e6ece4] bg-[#fafcf9] p-4"
-              >
-                <div className="text-xs font-bold uppercase tracking-wider text-[#15503d]">
-                  {val.role} · {val.date}
-                </div>
-                <div className="mt-1 text-base font-bold text-[#1e3b32]">
-                  {val.name}
-                </div>
-                <div className="text-xs text-[#586b62]">{val.institution}</div>
-                <p className="mt-2 text-xs leading-relaxed text-[#3b5248]">
-                  {val.result}
-                </p>
+      <section aria-labelledby="dimensi">
+        <div className="mx-auto max-w-6xl px-4 pb-8 pt-14 sm:px-6 lg:pt-20">
+          <h2 id="dimensi" className="text-3xl leading-tight sm:text-4xl">
+            Empat dimensi, {TOTAL_INDICATORS} indikator
+          </h2>
+          <p className="mt-3 max-w-2xl text-muted">
+            Skor maksimal {MAX_TOTAL_SCORE}. Setiap dimensi punya tujuan dan
+            sumber bukti sendiri.
+          </p>
+        </div>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4">
+          {DIMENSIONS.map((dim) => (
+            <article
+              key={dim.id}
+              className="flex flex-col px-6 py-10 lg:px-8"
+              style={{ backgroundColor: dim.color, color: dim.onColor }}
+            >
+              <div className="font-number text-7xl leading-none">
+                {dim.indicators.length}
               </div>
-            ))}
-          </div>
-          <div className="mt-5 flex flex-wrap items-center gap-3 text-xs text-[#586b62]">
-            <FileSpreadsheet className="h-4 w-4 text-[#15503d]" />
-            <span>
-              Kategori Mutu: <strong>A</strong> (86%–100% Mandiri) ·{" "}
-              <strong>B</strong> (71%–85% Berkembang) · <strong>C</strong>{" "}
-              (56%–70% Rintisan) · <strong>D</strong> (&lt;56% Perlu Pendampingan
-              Khusus).
-            </span>
-          </div>
-        </section>
-      </main>
+              <div className="mt-1 text-sm font-semibold">
+                indikator, {dim.indicators[0].code} sampai{" "}
+                {dim.indicators[dim.indicators.length - 1].code}
+              </div>
+              <h3 className="mt-8 text-xl font-bold lg:min-h-14">{dim.name}</h3>
+              <p className="mt-2 text-sm leading-relaxed">{dim.objective}</p>
+            </article>
+          ))}
+        </div>
+      </section>
 
-      <footer className="border-t border-[#e2e4d9] py-6 text-center text-xs text-[#66786e]">
-        SIPENA · Sistem Evaluasi Pembelajaran PAUD · Dapat diakses publik secara daring
+      <section className="mx-auto grid max-w-6xl gap-12 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:py-20">
+        <div>
+          <h2 className="text-3xl leading-tight">
+            Dinyatakan layak oleh dosen dan guru PAUD
+          </h2>
+          <ul className="mt-6 divide-y divide-line border-y border-line">
+            {VALIDATION_INFO.map((val) => (
+              <li key={val.name} className="py-5">
+                <div className="text-lg font-bold">{val.name}</div>
+                <div className="text-sm text-muted">
+                  {val.role}, {val.institution}
+                </div>
+                <p className="mt-2 text-sm">{val.result}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h2 className="text-3xl leading-tight">Hasil dibaca dalam empat kategori</h2>
+          <ul className="mt-6 space-y-2">
+            {Object.values(QUALITY_CATEGORIES).map((cat) => (
+              <li
+                key={cat.code}
+                className={`flex items-center gap-4 rounded-2xl px-5 py-3.5 ${cat.badgeClass}`}
+              >
+                <span className="font-display w-9 text-4xl leading-none">{cat.code}</span>
+                <span className="font-semibold">{cat.shortLabel}</span>
+                <span className="ml-auto shrink-0 text-sm tabular-nums">
+                  {cat.rangeLabel}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-6 text-sm leading-relaxed text-muted">
+            Untuk penelitian, tersedia lembar uji instrumen Aiken&apos;s V dengan
+            koreksi Holm dan Cohen&apos;s Kappa berbobot linear.
+          </p>
+        </div>
+      </section>
+
+      <footer className="bg-ink py-8 text-center text-sm text-white/85">
+        SIPENA, Sistem Evaluasi Pembelajaran PAUD
       </footer>
     </div>
   );

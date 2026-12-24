@@ -177,6 +177,19 @@ export function computeEvaluationSummary(
   };
 }
 
+/** "2026-12-24" menjadi "24 Des 2026"; teks lain dikembalikan apa adanya. */
+export function formatDateId(value: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+  const date = new Date(`${value}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toLocaleDateString("id-ID", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
 export function formatDecimalId(value: number, digits = 2): string {
   return value.toFixed(digits).replace(".", ",");
 }

@@ -42,10 +42,10 @@ export function NewEvaluationButton({
 
   const base =
     variant === "hero"
-      ? "inline-flex items-center justify-center gap-3 rounded-xl bg-[#15503d] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#0e3d2f] disabled:opacity-60"
+      ? "inline-flex items-center justify-center gap-3 rounded-full bg-brand px-6 py-3.5 font-semibold text-white transition hover:bg-brand-deep disabled:opacity-60"
       : variant === "compact"
-        ? "inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#15503d] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#0e3d2f] disabled:opacity-60"
-        : "inline-flex items-center justify-center gap-2 rounded-xl bg-[#15503d] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0e3d2f] disabled:opacity-60";
+        ? "inline-flex items-center justify-center gap-1.5 rounded-full bg-brand px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-deep disabled:opacity-60"
+        : "inline-flex items-center justify-center gap-2 rounded-full bg-brand px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-deep disabled:opacity-60";
 
   return (
     <button

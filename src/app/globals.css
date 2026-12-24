@@ -1,52 +1,82 @@
 @import "tailwindcss";
 
-:root {
-  --ink: #1e3b32;
-  --pine: #15503d;
-  --pine-dark: #0e3d2f;
-  --paper: #faf9f5;
-  --surface: #ffffff;
-  --line: #e2e4d9;
-  --muted: #586b62;
-  --gold: #fae8bc;
-  --accent: #a84021;
+@theme {
+  --font-sans: var(--font-jakarta), "Segoe UI", system-ui, sans-serif;
+  --font-display: var(--font-young-serif), Georgia, "Times New Roman", serif;
+
+  /* Teks kecil tetap terbaca di layar ponsel. */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.5;
+
+  --color-ink: #12332e;
+  --color-muted: #4a6068;
+  --color-ground: #f6fafc;
+  --color-mist: #eff6f9;
+  --color-soft: #e3eff5;
+  --color-soft-hover: #cfe3ec;
+  --color-line: #d8e4ea;
+  --color-control: #a9c0ca;
+
+  --color-sky: #bfe3f2;
+  --color-sun: #ffb938;
+  --color-sun-soft: #ffedbd;
+  --color-sun-ink: #653f00;
+  --color-leaf: #176049;
+
+  --color-brand: #c8451a;
+  --color-brand-deep: #a43510;
+  --color-focus: #1f6f94;
+
+  --color-danger: #a3163a;
+  --color-danger-soft: #fdeaee;
+  --color-danger-line: #f8d0d9;
 }
 
-* {
-  box-sizing: border-box;
+@layer base {
+  body {
+    background-color: var(--color-ground);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    font-synthesis: none;
+    text-wrap: balance;
+  }
+
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  /* Mencegah iOS memperbesar layar saat kolom isian disentuh. */
+  @media (max-width: 640px) {
+    input,
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
 }
 
-html,
-body {
-  margin: 0;
-  padding: 0;
-  background-color: var(--paper);
-  color: var(--ink);
-  font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  -webkit-font-smoothing: antialiased;
-}
-
-.font-editorial {
-  font-family: Georgia, "Iowan Old Style", Cambria, "Times New Roman", serif;
-}
-
-.sipena-grain {
-  position: relative;
-  isolation: isolate;
-}
-
-.sipena-grain::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.08;
-  mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+/* Angka memakai huruf teks agar "1" tidak terbaca seperti "I". */
+.font-number {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
 }
 
 .gauge-ring {
-  background: conic-gradient(var(--gauge-color, #1b6d54) var(--angle, 0deg), #e6ede6 0);
+  background: conic-gradient(var(--gauge-color, var(--color-leaf)) var(--angle, 0deg), var(--color-soft) 0);
 }
 
 @media print {
@@ -69,10 +99,23 @@ body {
     display: block !important;
   }
 
+  :root {
+    --text-xs: 8.5pt;
+    --text-sm: 9pt;
+    --spacing: 0.2rem;
+  }
+
   .print-card {
     border: 1px solid #d5dfd7 !important;
     box-shadow: none !important;
     border-radius: 8px !important;
+  }
+
+  h2 {
+    break-after: avoid;
+  }
+
+  tr {
     break-inside: avoid;
   }
 
@@ -83,5 +126,13 @@ body {
   * {
     print-color-adjust: exact !important;
     -webkit-print-color-adjust: exact !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
   }
 }

@@ -12,7 +12,7 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { SipenaLogoMark } from "@/components/SipenaLogo";
+import { AuthLayout } from "@/components/AuthLayout";
 import { authClient } from "@/lib/auth-client";
 
 export default function DaftarPage() {
@@ -78,23 +78,11 @@ export default function DaftarPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col justify-center bg-[#faf9f5] px-4 py-10">
-      <div className="mx-auto w-full max-w-md">
-        <Link href="/" className="mb-6 flex items-center justify-center gap-2.5">
-          <SipenaLogoMark className="h-10 w-10" />
-          <div className="text-left">
-            <div className="text-2xl font-extrabold tracking-tight text-[#1e3b32]">
-              SIPENA
-            </div>
-            <div className="text-xs text-[#586b62]">Evaluasi Pembelajaran PAUD</div>
-          </div>
-        </Link>
-
-        <div className="rounded-3xl border border-[#e2e4d9] bg-white p-7 shadow-sm sm:p-8">
-          <h1 className="text-2xl font-bold tracking-tight text-[#1e3b32]">
+    <AuthLayout>
+          <h1 className="text-4xl">
             Daftar Akun Baru
           </h1>
-          <p className="mt-1.5 text-sm text-[#586b62]">
+          <p className="mt-1.5 text-sm text-muted">
             Buat akun evaluator untuk mulai mengisi instrumen 38 indikator PAUD
             dan menyimpan hasil secara daring.
           </p>
@@ -124,12 +112,12 @@ export default function DaftarPage() {
             <div>
               <label
                 htmlFor="name"
-                className="mb-1 block text-sm font-semibold text-[#1e3b32]"
+                className="mb-1 block text-sm font-semibold text-ink"
               >
                 Nama Lengkap Evaluator
               </label>
               <div className="relative">
-                <User className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#6b7f75]" />
+                <User className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-muted" />
                 <input
                   id="name"
                   type="text"
@@ -137,7 +125,7 @@ export default function DaftarPage() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Contoh: Wahida, S.Pd."
-                  className="w-full rounded-xl border border-[#ccdace] bg-[#fafbf9] py-2.5 pr-3.5 pl-10 text-sm outline-none transition focus:border-[#15503d] focus:ring-2 focus:ring-[#15503d]/20"
+                  className="w-full rounded-xl border border-control bg-white py-3 pr-3.5 pl-10 text-sm outline-none transition focus:border-focus focus:ring-2 focus:ring-focus/20"
                 />
               </div>
             </div>
@@ -145,20 +133,20 @@ export default function DaftarPage() {
             <div>
               <label
                 htmlFor="institution"
-                className="mb-1 block text-sm font-semibold text-[#1e3b32]"
+                className="mb-1 block text-sm font-semibold text-ink"
               >
                 Satuan PAUD / Instansi{" "}
-                <span className="font-normal text-[#6b7f75]">(opsional)</span>
+                <span className="font-normal text-muted">(opsional)</span>
               </label>
               <div className="relative">
-                <Building2 className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#6b7f75]" />
+                <Building2 className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-muted" />
                 <input
                   id="institution"
                   type="text"
                   value={institution}
                   onChange={(e) => setInstitution(e.target.value)}
                   placeholder="Contoh: TK Amal Fauzan / Unismuh Makassar"
-                  className="w-full rounded-xl border border-[#ccdace] bg-[#fafbf9] py-2.5 pr-3.5 pl-10 text-sm outline-none transition focus:border-[#15503d] focus:ring-2 focus:ring-[#15503d]/20"
+                  className="w-full rounded-xl border border-control bg-white py-3 pr-3.5 pl-10 text-sm outline-none transition focus:border-focus focus:ring-2 focus:ring-focus/20"
                 />
               </div>
             </div>
@@ -166,12 +154,12 @@ export default function DaftarPage() {
             <div>
               <label
                 htmlFor="email"
-                className="mb-1 block text-sm font-semibold text-[#1e3b32]"
+                className="mb-1 block text-sm font-semibold text-ink"
               >
                 Alamat Email
               </label>
               <div className="relative">
-                <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#6b7f75]" />
+                <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-muted" />
                 <input
                   id="email"
                   type="email"
@@ -180,7 +168,7 @@ export default function DaftarPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="nama@satuanpaud.id"
-                  className="w-full rounded-xl border border-[#ccdace] bg-[#fafbf9] py-2.5 pr-3.5 pl-10 text-sm outline-none transition focus:border-[#15503d] focus:ring-2 focus:ring-[#15503d]/20"
+                  className="w-full rounded-xl border border-control bg-white py-3 pr-3.5 pl-10 text-sm outline-none transition focus:border-focus focus:ring-2 focus:ring-focus/20"
                 />
               </div>
             </div>
@@ -189,12 +177,12 @@ export default function DaftarPage() {
               <div>
                 <label
                   htmlFor="password"
-                  className="mb-1 block text-sm font-semibold text-[#1e3b32]"
+                  className="mb-1 block text-sm font-semibold text-ink"
                 >
                   Kata Sandi
                 </label>
                 <div className="relative">
-                  <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#6b7f75]" />
+                  <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-muted" />
                   <input
                     id="password"
                     type="password"
@@ -204,14 +192,14 @@ export default function DaftarPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Min. 8 karakter"
-                    className="w-full rounded-xl border border-[#ccdace] bg-[#fafbf9] py-2.5 pr-3 pl-10 text-sm outline-none transition focus:border-[#15503d] focus:ring-2 focus:ring-[#15503d]/20"
+                    className="w-full rounded-xl border border-control bg-white py-3 pr-3 pl-10 text-sm outline-none transition focus:border-focus focus:ring-2 focus:ring-focus/20"
                   />
                 </div>
               </div>
               <div>
                 <label
                   htmlFor="confirmPassword"
-                  className="mb-1 block text-sm font-semibold text-[#1e3b32]"
+                  className="mb-1 block text-sm font-semibold text-ink"
                 >
                   Ulangi Sandi
                 </label>
@@ -224,7 +212,7 @@ export default function DaftarPage() {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Ulangi kata sandi"
-                  className="w-full rounded-xl border border-[#ccdace] bg-[#fafbf9] px-3.5 py-2.5 text-sm outline-none transition focus:border-[#15503d] focus:ring-2 focus:ring-[#15503d]/20"
+                  className="w-full rounded-xl border border-control bg-white px-3.5 py-3 text-sm outline-none transition focus:border-focus focus:ring-2 focus:ring-focus/20"
                 />
               </div>
             </div>
@@ -232,7 +220,7 @@ export default function DaftarPage() {
             <button
               type="submit"
               disabled={loading}
-              className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#15503d] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#0e3d2f] disabled:opacity-60"
+              className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand px-4 py-3 text-sm font-semibold text-white transition hover:bg-brand-deep disabled:opacity-60"
             >
               {loading ? (
                 <>
@@ -248,23 +236,15 @@ export default function DaftarPage() {
             </button>
           </form>
 
-          <p className="mt-6 text-center text-sm text-[#586b62]">
+          <p className="mt-6 text-center text-sm text-muted">
             Sudah punya akun?{" "}
             <Link
               href="/masuk"
-              className="font-semibold text-[#15503d] underline underline-offset-4 hover:text-[#0e3d2f]"
+              className="font-semibold text-leaf underline underline-offset-4 hover:text-leaf"
             >
               Masuk di sini
             </Link>
           </p>
-        </div>
-
-        <p className="mt-5 text-center text-xs text-[#6b7f75]">
-          <Link href="/" className="hover:underline">
-            ← Kembali ke halaman utama
-          </Link>
-        </p>
-      </div>
-    </div>
+    </AuthLayout>
   );
 }
