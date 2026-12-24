@@ -143,8 +143,8 @@ export function AppShell({ user, children }: AppShellProps) {
 
   return (
     <div className="min-h-screen lg:pl-60 print:pl-0">
-      {/* Bilah atas, menu samping, dan isi halaman menyatu: satu warna tanpa garis pemisah. */}
-      <header className="no-print sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line bg-white px-4 sm:px-6 lg:-ml-60 lg:border-0 lg:pl-5 lg:pr-8">
+      {/* Bilah atas sewarna dengan menu samping, tetapi terpisah oleh garis dan bayangan halus. */}
+      <header className="no-print sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line bg-white px-4 shadow-[0_2px_12px_rgb(20_37_30/0.07)] sm:px-6 lg:-ml-60 lg:pl-5 lg:pr-8">
         <Link href="/beranda" className="flex items-center gap-2.5">
           <LogoMark className="h-10 w-10 shrink-0" />
           <span className="text-2xl font-extrabold">Tilik</span>
@@ -167,7 +167,7 @@ export function AppShell({ user, children }: AppShellProps) {
         </div>
       </header>
 
-      <aside className="no-print fixed bottom-0 left-0 top-16 z-20 hidden w-60 overflow-y-auto bg-white px-3 py-4 lg:block">
+      <aside className="no-print fixed bottom-0 left-0 top-16 z-20 hidden w-60 overflow-y-auto bg-white px-3 py-5 lg:block">
         <nav className="space-y-1" aria-label="Navigasi utama">
           {mainItems.map(renderSideLink)}
           {adminItems.length > 0 && (
@@ -209,7 +209,7 @@ export function AppShell({ user, children }: AppShellProps) {
         </div>
       </div>
 
-      <main className="mx-auto max-w-6xl px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-14 lg:pt-4 print:max-w-none print:p-0">
+      <main className="mx-auto max-w-6xl px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-14 lg:pt-8 print:max-w-none print:p-0">
         {failedElsewhere.length > 0 && (
           <div
             role="alert"

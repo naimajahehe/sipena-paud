@@ -10,6 +10,7 @@ import {
   Users,
 } from "lucide-react";
 import { usePortal } from "@/components/PortalProvider";
+import { CATEGORY_FILL } from "./theme";
 import { DimensionBars, PageHeader, Stat } from "@/components/ui";
 import Form from "next/form";
 import Link from "next/link";
@@ -38,8 +39,6 @@ export interface AdminUserItem {
 }
 
 const CATEGORY_CODES = ["A", "B", "C", "D"] as const;
-const CATEGORY_FILL = { A: "bg-q4", B: "bg-q3", C: "bg-q2", D: "bg-q1" };
-
 interface Props {
   currentUserId: string;
   stats: AdminStats;

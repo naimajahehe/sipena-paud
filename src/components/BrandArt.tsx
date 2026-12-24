@@ -35,6 +35,17 @@ function Cloud({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
   );
 }
 
+function Tree({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${scale})`}>
+      <path d="M0 0v-46" stroke="#8a5a3c" strokeWidth="9" strokeLinecap="round" />
+      <circle cx="-17" cy="-58" r="24" fill="var(--color-q4)" />
+      <circle cx="18" cy="-62" r="22" fill="var(--color-q4)" />
+      <circle cx="0" cy="-84" r="27" fill="var(--color-q4)" />
+    </g>
+  );
+}
+
 function Flower({ x, color }: { x: number; color: string }) {
   return (
     <g transform={`translate(${x} 398)`}>
@@ -45,8 +56,17 @@ function Flower({ x, color }: { x: number; color: string }) {
   );
 }
 
-/** Guru mengamati dua anak menyusun balok di halaman sekolah. */
-export function PlaygroundIllustration({ className = "" }: { className?: string }) {
+/**
+ * Guru mengamati dua anak menyusun balok di halaman sekolah. `wide` menambah
+ * bukit dan pohon di luar tepi gambar untuk bagian selebar layar.
+ */
+export function PlaygroundIllustration({
+  className = "",
+  wide = false,
+}: {
+  className?: string;
+  wide?: boolean;
+}) {
   return (
     <svg
       className={`overflow-visible ${className}`}
@@ -57,6 +77,23 @@ export function PlaygroundIllustration({ className = "" }: { className?: string 
       <circle cx="92" cy="84" r="36" fill="var(--color-sun)" />
       <Cloud x={160} y={40} />
       <Cloud x={404} y={18} scale={0.8} />
+      {wide && (
+        <>
+          <Cloud x={-150} y={36} scale={0.9} />
+          <Cloud x={760} y={70} />
+          <ellipse cx="-330" cy="428" rx="330" ry="84" fill={GRASS} />
+          <ellipse cx="-900" cy="432" rx="360" ry="98" fill={GRASS} />
+          <ellipse cx="1000" cy="430" rx="420" ry="104" fill={GRASS} />
+          <Tree x={-52} y={390} scale={0.92} />
+          <Tree x={-112} y={392} scale={0.62} />
+          <Tree x={752} y={390} scale={1.1} />
+          <Tree x={826} y={392} scale={0.75} />
+          <Flower x={-180} color="var(--color-plan)" />
+          <Flower x={-420} color="var(--color-care)" />
+          <Flower x={-450} color="var(--color-sun)" />
+          <Flower x={-700} color="var(--color-result)" />
+        </>
+      )}
       <ellipse cx="150" cy="420" rx="260" ry="92" fill={GRASS} />
       <ellipse cx="500" cy="424" rx="270" ry="78" fill={GRASS} />
       {/* Rumput melewati tepi gambar supaya menyambung selebar bagian halaman. */}
