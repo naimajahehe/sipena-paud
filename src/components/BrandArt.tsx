@@ -46,9 +46,9 @@ function Tree({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
   );
 }
 
-function Flower({ x, color }: { x: number; color: string }) {
+function Flower({ x, y = 398, color }: { x: number; y?: number; color: string }) {
   return (
-    <g transform={`translate(${x} 398)`}>
+    <g transform={`translate(${x} ${y})`}>
       <path d="M0 0v-22" stroke={GRASS_DEEP} strokeWidth="4" strokeLinecap="round" />
       <circle cy="-28" r="9" fill={color} />
       <circle cy="-28" r="3.5" fill="#fff" />
@@ -166,5 +166,77 @@ export function PlaygroundIllustration({
       <Flower x={62} color="var(--color-sun)" />
       <Flower x={618} color="var(--color-plan)" />
     </svg>
+  );
+}
+
+/**
+ * Tepi bawah satu lapis rumput: puncak dan lembah bergantian dengan panjang
+ * yang tidak seragam. Sumbu x berpusat di tengah layar.
+ */
+function hills(start: number, spans: number[], levels: number[], top = 0) {
+  let x = start;
+  let d = `M${start} ${top}V${levels[0]}`;
+  for (let i = 1; x < 2400; i++) {
+    const span = spans[i % spans.length];
+    const y = levels[i % levels.length];
+    d += `c${span / 2} 0 ${span / 2} ${y - levels[(i - 1) % levels.length]} ${span} ${y - levels[(i - 1) % levels.length]}`;
+    x += span;
+  }
+  return `${d}V${top}Z`;
+}
+
+const HILLS_FRONT = hills(-2400, [230, 310, 190, 270], [16, 44, 12, 36, 20, 48], -6);
+const HILLS_MIDDLE = hills(-2520, [280, 200, 340, 240], [72, 44, 80, 52, 66, 40]);
+const HILLS_BACK = hills(-2460, [320, 240, 260, 380], [84, 112, 78, 106]);
+
+const TUFTS = [
+  [-860, 92], [-590, 70], [-330, 94], [-120, 72], [90, 96], [262, 74], [470, 92], [700, 72], [930, 90],
+];
+const FLOWERS: [number, number, string][] = [
+  [-780, 78, "care"], [-480, 90, "sun"], [-456, 96, "result"], [-215, 84, "plan"],
+  [190, 88, "care"], [214, 94, "sun"], [560, 82, "result"], [820, 88, "plan"],
+];
+
+function Tuft({ x, y }: { x: number; y: number }) {
+  return (
+    <path
+      transform={`translate(${x} ${y})`}
+      d="M0 0q-1-9-7-13M0 0v-17M0 0q1-9 7-13"
+      fill="none"
+      stroke={GRASS_DEEP}
+      strokeWidth="3"
+      strokeLinecap="round"
+    />
+  );
+}
+
+/**
+ * Rumput dari gambar yang turun berlapis ke bagian di bawahnya lalu memudar di
+ * belakang isinya. Lapisannya menimpa beberapa piksel gambar supaya sambungannya
+ * tidak terlihat; induknya perlu `isolate` agar warna pudar tetap di belakang.
+ */
+export function GrassEdge({ className = "" }: { className?: string }) {
+  return (
+    <div aria-hidden="true" className={`pointer-events-none relative h-16 sm:h-26 ${className}`}>
+      <div className="absolute inset-x-0 top-0 -z-10 h-56 [border-image:linear-gradient(to_bottom,#def2e4_30%,#fff)_fill_0//0_100vmax] sm:h-75" />
+      <svg
+        className="absolute inset-0 h-full w-full overflow-visible [clip-path:inset(-8px_-100vmax_-1rem)]"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <svg x="50%" className="overflow-visible">
+          <g className="scale-[0.62] sm:scale-100">
+            <path d={HILLS_BACK} fill="#bce5c9" />
+            <path d={HILLS_MIDDLE} fill={GRASS} />
+            <path d={HILLS_FRONT} fill={GRASS_DEEP} />
+            {TUFTS.map(([x, y]) => (
+              <Tuft key={x} x={x} y={y} />
+            ))}
+            {FLOWERS.map(([x, y, color]) => (
+              <Flower key={x} x={x} y={y} color={`var(--color-${color})`} />
+            ))}
+          </g>
+        </svg>
+      </svg>
+    </div>
   );
 }

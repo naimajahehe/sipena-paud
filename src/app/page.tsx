@@ -1,6 +1,6 @@
 import { ArrowRight, ClipboardCheck, FileText, PieChart } from "lucide-react";
 import Link from "next/link";
-import { LogoMark, PlaygroundIllustration } from "@/components/BrandArt";
+import { GrassEdge, LogoMark, PlaygroundIllustration } from "@/components/BrandArt";
 import { DimensionIcon } from "@/components/ui";
 import {
   DIMENSIONS,
@@ -38,7 +38,7 @@ export default async function LandingPage() {
   const user = await getCurrentUser();
 
   return (
-    <div className="bg-white">
+    <div className="isolate bg-white">
       <header className="sticky top-0 z-20 bg-white">
         <div className="mx-auto flex max-w-6xl items-center gap-8 px-4 py-3 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5">
@@ -84,8 +84,9 @@ export default async function LandingPage() {
           <PlaygroundIllustration className="w-full max-w-[640px] justify-self-center lg:pt-10" />
         </div>
       </section>
+      <GrassEdge />
 
-      <section id="cara-kerja" className="mx-auto max-w-6xl scroll-mt-16 px-4 py-14 sm:px-6 lg:py-20">
+      <section id="cara-kerja" className="mx-auto max-w-6xl scroll-mt-16 px-4 pb-14 pt-8 sm:px-6 lg:pb-20 lg:pt-10">
         <h2 className="text-3xl leading-tight sm:text-4xl">Tiga langkah dari kelas ke laporan</h2>
         <ol className="mt-9 grid gap-x-12 gap-y-9 md:grid-cols-3">
           {STEPS.map((step, i) => (

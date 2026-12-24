@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LogoMark, PlaygroundIllustration } from "@/components/BrandArt";
+import { GrassEdge, LogoMark, PlaygroundIllustration } from "@/components/BrandArt";
 
 export function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -22,12 +22,13 @@ export function AuthLayout({ children }: { children: React.ReactNode }) {
         </div>
         <PlaygroundIllustration className="mt-8 hidden w-full lg:block" />
       </div>
-      <main className="flex flex-col px-5 py-8 sm:px-10">
+      <main className="relative isolate flex flex-col overflow-x-clip px-5 pb-8 sm:px-10 lg:pt-8">
+        <GrassEdge className="lg:hidden" />
         <Link href="/" className="hidden items-center gap-2.5 self-start lg:flex">
           <LogoMark className="h-10 w-10" />
           <span className="text-2xl font-extrabold">Tilik</span>
         </Link>
-        <div className="mx-auto my-auto w-full max-w-md py-4">{children}</div>
+        <div className="mx-auto mb-auto w-full max-w-md py-4 lg:mt-auto">{children}</div>
       </main>
     </div>
   );
