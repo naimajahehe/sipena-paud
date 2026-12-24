@@ -2,6 +2,7 @@
 
 import {
   BookOpen,
+  ChevronDown,
   FlaskConical,
   History,
   Home,
@@ -114,7 +115,7 @@ export function AppShell({ user, children }: AppShellProps) {
         href={item.href}
         aria-current={active ? "page" : undefined}
         className={`flex min-h-11 items-center gap-3 rounded-xl px-3 font-bold transition ${
-          active ? "bg-white text-side" : "text-white/80 hover:bg-side-soft hover:text-white"
+          active ? "bg-soft text-brand" : "text-muted hover:bg-mist hover:text-ink"
         }`}
       >
         <item.icon aria-hidden="true" className="h-5 w-5" />
@@ -141,63 +142,50 @@ export function AppShell({ user, children }: AppShellProps) {
   };
 
   return (
-    <div className="min-h-screen lg:pl-64 print:pl-0">
-      <aside className="no-print fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-side p-4 text-white lg:flex">
-        <Link href="/beranda" className="flex items-center gap-3 rounded-xl px-2 py-1">
-          <LogoMark className="h-10 w-10 shrink-0" />
-          <span className="leading-tight">
-            <span className="block text-xl font-extrabold">Tilik</span>
-            <span className="block text-xs text-white/75">Evaluasi PAUD</span>
-          </span>
+    <div className="min-h-screen lg:pl-60 print:pl-0">
+      {/* Bilah atas dan menu samping satu warna tanpa garis, sehingga terlihat sebagai satu bingkai. */}
+      <header className="no-print sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line bg-white px-4 sm:px-6 lg:-ml-60 lg:border-0 lg:pl-5 lg:pr-8">
+        <Link href="/beranda" className="flex items-center gap-2.5">
+          <LogoMark className="h-10 w-10 shrink-0 rounded-[11px] ring-1 ring-line" />
+          <span className="text-2xl font-extrabold">Tilik</span>
         </Link>
-
-        <NewEvaluationButton className="btn mt-6 bg-sun text-sun-ink hover:brightness-95" />
-
-        <nav className="mt-6 space-y-1" aria-label="Navigasi utama">
-          {mainItems.map(renderSideLink)}
-          {adminItems.length > 0 && (
-            <div className="mt-4 border-t border-white/15 pt-4">{adminItems.map(renderSideLink)}</div>
-          )}
-        </nav>
-
-        <div className="mt-auto flex items-center gap-3 border-t border-white/15 pt-4">
-          <Avatar name={user.name} />
-          <div className="min-w-0 flex-1 leading-tight">
-            <div className="truncate font-bold">{user.name}</div>
-            <div className="text-xs text-white/75">{roleLabel}</div>
-          </div>
+        <div className="flex items-center gap-3">
+          <NewEvaluationButton className="btn btn-primary hidden lg:inline-flex" />
           <button
             type="button"
-            onClick={handleSignOut}
-            disabled={signingOut}
-            aria-label="Keluar akun"
-            title="Keluar akun"
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-white/80 hover:bg-side-soft hover:text-white disabled:opacity-60"
+            popoverTarget="menu-akun"
+            aria-label="Menu akun"
+            className="flex items-center gap-2.5 rounded-full text-left leading-tight lg:rounded-xl lg:px-2 lg:py-1 lg:hover:bg-mist"
           >
-            <LogOut aria-hidden="true" className="h-5 w-5" />
+            <Avatar name={user.name} />
+            <span className="hidden lg:block">
+              <span className="block max-w-44 truncate text-sm font-bold">{user.name}</span>
+              <span className="block text-xs text-muted">{roleLabel}</span>
+            </span>
+            <ChevronDown aria-hidden="true" className="hidden h-4 w-4 text-muted lg:block" />
           </button>
         </div>
-      </aside>
-
-      <header className="no-print sticky top-0 z-30 flex items-center justify-between bg-side px-4 py-2.5 text-white lg:hidden">
-        <Link href="/beranda" className="flex items-center gap-2.5">
-          <LogoMark className="h-9 w-9" />
-          <span className="text-xl font-extrabold">Tilik</span>
-        </Link>
-        <button
-          type="button"
-          popoverTarget="menu-akun"
-          aria-label="Menu akun"
-          className="rounded-full"
-        >
-          <Avatar name={user.name} />
-        </button>
       </header>
+
+      <aside className="no-print fixed bottom-0 left-0 top-16 z-20 hidden w-60 overflow-y-auto bg-white px-3 py-4 lg:block">
+        <nav className="space-y-1" aria-label="Navigasi utama">
+          {mainItems.map(renderSideLink)}
+          {adminItems.length > 0 && (
+            <div className="mt-4 border-t border-line pt-4">{adminItems.map(renderSideLink)}</div>
+          )}
+        </nav>
+      </aside>
+      {/* Sudut melengkung panel isi; tetap di tempat saat halaman digulir. */}
+      <div
+        aria-hidden="true"
+        className="no-print pointer-events-none fixed left-60 top-16 z-20 hidden h-6 w-6 bg-[radial-gradient(circle_at_100%_100%,transparent_1.5rem,white_1.5rem)] lg:block"
+      />
+
       <div
         ref={menuRef}
         id="menu-akun"
         popover="auto"
-        className="fixed inset-auto right-3 top-16 m-0 w-64 rounded-2xl border border-line bg-white p-2 text-ink shadow-xl"
+        className="fixed inset-auto right-3 top-[4.25rem] m-0 w-64 lg:right-8 rounded-2xl border border-line bg-white p-2 text-ink shadow-xl"
       >
         <div className="border-b border-line px-3 pb-3 pt-2 leading-tight">
           <div className="truncate font-bold">{user.name}</div>
@@ -209,7 +197,7 @@ export function AppShell({ user, children }: AppShellProps) {
               key={item.href}
               href={item.href}
               onClick={() => menuRef.current?.hidePopover()}
-              className="flex min-h-11 items-center gap-3 rounded-xl px-3 font-bold hover:bg-soft"
+              className="flex min-h-11 items-center gap-3 rounded-xl px-3 font-bold hover:bg-soft lg:hidden"
             >
               <item.icon aria-hidden="true" className="h-5 w-5" />
               {item.label}

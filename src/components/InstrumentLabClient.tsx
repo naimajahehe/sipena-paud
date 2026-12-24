@@ -1037,7 +1037,7 @@ export function InstrumentLabClient({
       </section>
 
       {/* Sticky Filter Shelf */}
-      <div className="no-print sticky top-18 lg:top-3 z-10 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-line bg-white px-4 py-2.5 shadow-sm">
+      <div className="no-print sticky top-18 z-10 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-line bg-white px-4 py-2.5 shadow-sm">
         <strong className="text-xs text-brand">
           {completedRows} / {TOTAL_INDICATORS} lengkap
         </strong>
