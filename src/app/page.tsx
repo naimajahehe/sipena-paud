@@ -1,6 +1,6 @@
 import { ArrowRight, ClipboardCheck, FileText, PieChart } from "lucide-react";
 import Link from "next/link";
-import { GrassEdge, LogoMark, PlaygroundIllustration } from "@/components/BrandArt";
+import { LogoMark, PlaygroundIllustration } from "@/components/BrandArt";
 import { DimensionIcon } from "@/components/ui";
 import {
   DIMENSIONS,
@@ -63,9 +63,10 @@ export default async function LandingPage() {
         </div>
       </header>
 
-      <section className="overflow-hidden bg-sky">
+      {/* Padang rumput di gambar berlanjut ke belakang bagian berikutnya. */}
+      <section className="relative -z-10 bg-sky [clip-path:inset(0_0_-30rem)]">
         <div className="mx-auto grid max-w-6xl items-end gap-4 px-4 sm:px-6 lg:grid-cols-[1fr_1.1fr]">
-          <div className="pb-4 pt-12 lg:self-center lg:py-16">
+          <div className="relative z-10 pb-4 pt-12 lg:self-start lg:pt-16">
             <h1 className="text-[2.5rem] leading-[1.08] sm:text-[3.4rem]">
               Evaluasi pembelajaran PAUD jadi lebih mudah
             </h1>
@@ -81,12 +82,11 @@ export default async function LandingPage() {
               <ArrowRight aria-hidden="true" className="h-5 w-5" />
             </Link>
           </div>
-          <PlaygroundIllustration className="w-full max-w-[640px] justify-self-center lg:pt-10" />
+          <PlaygroundIllustration className="w-full max-w-[640px] justify-self-center lg:-mb-14 lg:pt-28" />
         </div>
       </section>
-      <GrassEdge />
 
-      <section id="cara-kerja" className="mx-auto max-w-6xl scroll-mt-16 px-4 pb-14 pt-8 sm:px-6 lg:pb-20 lg:pt-10">
+      <section id="cara-kerja" className="mx-auto max-w-6xl scroll-mt-16 px-4 pb-14 pt-16 sm:px-6 lg:pb-20 lg:pt-28">
         <h2 className="text-3xl leading-tight sm:text-4xl">Tiga langkah dari kelas ke laporan</h2>
         <ol className="mt-9 grid gap-x-12 gap-y-9 md:grid-cols-3">
           {STEPS.map((step, i) => (

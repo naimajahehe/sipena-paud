@@ -2,7 +2,7 @@ import { ArrowRight, TrendingDown, TrendingUp } from "lucide-react";
 import { desc, eq } from "drizzle-orm";
 import Link from "next/link";
 import { NewEvaluationButton } from "@/components/NewEvaluationButton";
-import { GrassEdge, PlaygroundIllustration } from "@/components/BrandArt";
+import { PlaygroundIllustration } from "@/components/BrandArt";
 import { RecentChart } from "@/components/RecentChart";
 import { DIMENSION_THEME, SCORE_THEME } from "@/components/theme";
 import { DimensionRings, ResultBadge } from "@/components/ui";
@@ -65,59 +65,56 @@ export default async function BerandaPage() {
 
   return (
     <div className="isolate space-y-10">
-      <div>
-        {/* Langit melebar sampai tepi layar; clip-path menahannya di tinggi bagian ini. */}
-        <section className="-mt-6 bg-sky shadow-[0_0_0_100vmax_var(--color-sky)] [clip-path:inset(0_-100vmax)] lg:-mt-8">
-          <div className="grid items-end sm:grid-cols-[1fr_minmax(0,27rem)]">
-            <div className="relative z-10 pb-2 pt-8 sm:pb-20 sm:pt-12">
-              <p className="text-sm font-bold">{todayLabel}</p>
-              <h1 className="mt-1 text-3xl leading-tight sm:text-[2.75rem]">Halo, {user.name}</h1>
-              {latestDraft ? (
-                <div className="mt-4 max-w-sm">
-                  <div className="flex items-baseline justify-between gap-4">
-                    <p className="min-w-0 truncate font-bold">
-                      {latestDraft.namaProgram || "Evaluasi tanpa nama program"}
-                    </p>
-                    <p className="shrink-0 text-sm tabular-nums">
-                      {latestDraft.answeredCount} dari {TOTAL_INDICATORS} dinilai
-                    </p>
-                  </div>
-                  <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-white">
-                    <div
-                      className="h-full rounded-full bg-brand"
-                      style={{ width: `${(latestDraft.answeredCount / TOTAL_INDICATORS) * 100}%` }}
-                    />
-                  </div>
+      {/* Langit melebar sampai tepi layar; padang rumputnya berlanjut ke belakang bagian berikutnya. */}
+      <section className="relative -z-10 -mt-6 [border-image:linear-gradient(var(--color-sky),var(--color-sky))_fill_0//0_100vmax] [clip-path:inset(0_-100vmax_-30rem)] lg:-mt-8">
+        <div className="grid items-end sm:grid-cols-[1fr_minmax(0,27rem)]">
+          <div className="relative z-10 pb-2 pt-8 sm:pb-20 sm:pt-12">
+            <p className="text-sm font-bold">{todayLabel}</p>
+            <h1 className="mt-1 text-3xl leading-tight sm:text-[2.75rem]">Halo, {user.name}</h1>
+            {latestDraft ? (
+              <div className="mt-4 max-w-sm">
+                <div className="flex items-baseline justify-between gap-4">
+                  <p className="min-w-0 truncate font-bold">
+                    {latestDraft.namaProgram || "Evaluasi tanpa nama program"}
+                  </p>
+                  <p className="shrink-0 text-sm tabular-nums">
+                    {latestDraft.answeredCount} dari {TOTAL_INDICATORS} dinilai
+                  </p>
                 </div>
-              ) : (
-                <p className="mt-3 max-w-sm text-lg">
-                  {completed.length > 0
-                    ? "Semua evaluasi Anda sudah selesai."
-                    : "Mulai dengan menilai satu kegiatan pembelajaran."}
-                </p>
-              )}
-              <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-1">
-                {latestDraft && (
-                  <Link href={`/evaluasi/${latestDraft.id}`} className="btn btn-primary min-h-12 px-6 text-base">
-                    Lanjutkan mengisi
-                    <ArrowRight aria-hidden="true" className="h-5 w-5" />
-                  </Link>
-                )}
-                <NewEvaluationButton
-                  label="Mulai evaluasi baru"
-                  className={
-                    latestDraft
-                      ? "inline-flex min-h-11 items-center gap-2 font-bold hover:underline"
-                      : "btn btn-primary min-h-12 px-6 text-base"
-                  }
-                />
+                <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-white">
+                  <div
+                    className="h-full rounded-full bg-brand"
+                    style={{ width: `${(latestDraft.answeredCount / TOTAL_INDICATORS) * 100}%` }}
+                  />
+                </div>
               </div>
+            ) : (
+              <p className="mt-3 max-w-sm text-lg">
+                {completed.length > 0
+                  ? "Semua evaluasi Anda sudah selesai."
+                  : "Mulai dengan menilai satu kegiatan pembelajaran."}
+              </p>
+            )}
+            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-1">
+              {latestDraft && (
+                <Link href={`/evaluasi/${latestDraft.id}`} className="btn btn-primary min-h-12 px-6 text-base">
+                  Lanjutkan mengisi
+                  <ArrowRight aria-hidden="true" className="h-5 w-5" />
+                </Link>
+              )}
+              <NewEvaluationButton
+                label="Mulai evaluasi baru"
+                className={
+                  latestDraft
+                    ? "inline-flex min-h-11 items-center gap-2 font-bold hover:underline"
+                    : "btn btn-primary min-h-12 px-6 text-base"
+                }
+              />
             </div>
-            <PlaygroundIllustration wide className="w-56 justify-self-end sm:w-full sm:pt-6" />
           </div>
-        </section>
-        <GrassEdge />
-      </div>
+          <PlaygroundIllustration wide className="w-56 justify-self-end sm:w-full sm:pt-6" />
+        </div>
+      </section>
 
       {adminMissing && (
         <p className="rounded-2xl bg-sun-soft px-5 py-4 text-sun-ink">
