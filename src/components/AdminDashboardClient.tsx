@@ -10,7 +10,7 @@ import {
   Users,
 } from "lucide-react";
 import { usePortal } from "@/components/PortalProvider";
-import { DimensionBars, PageHeader, StatCard } from "@/components/ui";
+import { DimensionBars, PageHeader, Stat } from "@/components/ui";
 import Form from "next/form";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -158,7 +158,7 @@ export function AdminDashboardClient({
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-9">
       <PageHeader
         title="Rekap Admin"
         description="Hasil evaluasi dari semua evaluator dan pengelolaan akun."
@@ -169,42 +169,42 @@ export function AdminDashboardClient({
         </a>
       </PageHeader>
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-        <StatCard
+      <div className="grid grid-cols-2 gap-x-6 gap-y-7 lg:grid-cols-4">
+        <Stat
           icon={FileCheck2}
-          tone="bg-q4-soft text-q4-ink"
+          tone="text-q4"
           label="Evaluasi selesai"
           value={stats.completed}
           hint={`${stats.total - stats.completed} masih draf`}
         />
-        <StatCard
+        <Stat
           icon={Building2}
-          tone="bg-plan-soft text-plan-ink"
+          tone="text-plan"
           label="Satuan PAUD"
           value={stats.institutions}
           hint="Nama lembaga berbeda"
         />
-        <StatCard
+        <Stat
           icon={ChartNoAxesColumn}
-          tone="bg-result-soft text-result-ink"
+          tone="text-result"
           label="Rata-rata capaian"
           value={stats.completed > 0 ? `${formatDecimalId(stats.average, 1)}%` : "–"}
           hint="Dari evaluasi selesai"
         />
-        <StatCard
+        <Stat
           icon={Users}
-          tone="bg-act-soft text-act-ink"
+          tone="text-act"
           label="Akun"
           value={stats.accounts.total}
           hint={`${stats.accounts.admins} Admin, ${stats.accounts.total - stats.accounts.admins} Evaluator`}
         />
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-2">
-        <section className="card p-5 sm:p-6">
+      <div className="section grid gap-x-14 gap-y-9 lg:grid-cols-2">
+        <section>
           <h2 className="text-lg">Kategori mutu</h2>
           <p className="text-sm text-muted">{stats.completed} evaluasi selesai</p>
-          <div aria-hidden="true" className="mt-5 flex h-6 gap-0.5 overflow-hidden rounded bg-white">
+          <div aria-hidden="true" className="mt-5 flex h-4 gap-0.5 overflow-hidden rounded-full bg-white">
             {stats.completed === 0 && <div className="flex-1 bg-soft" />}
             {CATEGORY_CODES.filter((code) => stats.categories[code] > 0).map((code) => (
               <div
@@ -218,7 +218,7 @@ export function AdminDashboardClient({
           <ul className="mt-4 divide-y divide-line">
             {CATEGORY_CODES.map((code) => (
               <li key={code} className="flex items-center gap-3 py-2">
-                <span aria-hidden="true" className={`h-3 w-3 rounded-sm ${CATEGORY_FILL[code]}`} />
+                <span aria-hidden="true" className={`h-3 w-3 rounded-full ${CATEGORY_FILL[code]}`} />
                 <span className="font-bold">Kategori {code}</span>
                 <span className="text-sm text-muted">{QUALITY_CATEGORIES[code].rangeLabel}</span>
                 <span className="font-number ml-auto">{stats.categories[code]}</span>
@@ -227,14 +227,14 @@ export function AdminDashboardClient({
           </ul>
         </section>
 
-        <section className="card p-5 sm:p-6">
+        <section>
           <h2 className="text-lg">Rata-rata per dimensi</h2>
           <p className="mb-5 text-sm text-muted">Dari semua evaluasi selesai</p>
           <DimensionBars values={stats.dimensions} />
         </section>
       </div>
 
-      <nav aria-label="Bagian Admin" className="flex w-fit max-w-full rounded-xl bg-soft p-1">
+      <nav aria-label="Bagian Admin" className="flex gap-6 border-b border-line">
         {[
           { href: "/admin", label: `Semua evaluasi (${stats.total})`, active: !!evaluations },
           {
@@ -248,9 +248,7 @@ export function AdminDashboardClient({
             href={tab.href}
             scroll={false}
             aria-current={tab.active ? "page" : undefined}
-            className={`grid min-h-10 place-items-center rounded-lg px-4 text-center text-sm font-bold ${
-              tab.active ? "bg-white shadow-sm" : "text-muted hover:text-ink"
-            }`}
+            className="tab -mb-px"
           >
             {tab.label}
           </Link>
@@ -258,7 +256,7 @@ export function AdminDashboardClient({
       </nav>
 
       {evaluations ? (
-        <section className="card p-5">
+        <section className="-mt-3">
           <Form
             key={adminHref(evaluations.filters, 1)}
             action="/admin"
@@ -317,7 +315,7 @@ export function AdminDashboardClient({
             <div className="overflow-x-auto">
               <table className="w-full min-w-3xl border-collapse text-left text-sm">
                 <thead>
-                  <tr className="border-b border-line bg-mist text-xs text-muted">
+                  <tr className="border-b border-line text-xs text-muted">
                     <th className="px-3 py-2.5">Satuan PAUD &amp; Program</th>
                     <th className="px-3 py-2.5">Evaluator</th>
                     <th className="px-3 py-2.5">Tanggal</th>
@@ -362,13 +360,15 @@ export function AdminDashboardClient({
                         </td>
                         <td className="px-3 py-3 text-center">
                           {ev.status === "completed" && cat ? (
-                            <span
-                              className={`inline-block rounded-lg border px-2 py-0.5 text-xs font-bold ${cat.badgeClass}`}
-                            >
+                            <span className="inline-flex items-center gap-2 text-xs font-bold">
+                              <span
+                                aria-hidden="true"
+                                className={`h-2.5 w-2.5 rounded-full ${CATEGORY_FILL[cat.code]}`}
+                              />
                               Kategori {cat.code}
                             </span>
                           ) : (
-                            <span className="inline-block rounded-lg bg-soft px-2 py-0.5 text-xs font-bold text-muted">
+                            <span className="text-xs font-bold text-muted">
                               Draf {ev.answeredCount}/{TOTAL_INDICATORS}
                             </span>
                           )}
@@ -377,7 +377,7 @@ export function AdminDashboardClient({
                           <div className="inline-flex items-center gap-1.5">
                             <Link
                               href={`/evaluasi/${ev.id}/laporan?from=admin`}
-                              className="btn btn-sm btn-primary"
+                              className="px-2 py-2 text-sm font-bold text-brand hover:underline"
                             >
                               Laporan
                             </Link>
@@ -385,7 +385,7 @@ export function AdminDashboardClient({
                               type="button"
                               disabled={busyId === ev.id}
                               onClick={() => handleDeleteEvaluation(ev.id)}
-                              className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-danger-soft hover:text-danger disabled:opacity-50"
+                              className="grid h-9 w-9 place-items-center rounded-full text-muted hover:bg-danger-soft hover:text-danger disabled:opacity-50"
                               title="Hapus evaluasi"
                               aria-label={`Hapus ${ev.namaProgram || "evaluasi tanpa nama"}`}
                             >
@@ -424,7 +424,7 @@ export function AdminDashboardClient({
           )}
         </section>
       ) : (
-        <section className="card p-5">
+        <section className="-mt-3">
           {resetLink && (
             <div role="status" className="mb-4 rounded-2xl bg-soft p-4 text-sm">
               <p className="font-bold">
@@ -460,7 +460,7 @@ export function AdminDashboardClient({
           <div className="overflow-x-auto">
             <table className="w-full min-w-3xl border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-line bg-mist text-xs text-muted">
+                <tr className="border-b border-line text-xs text-muted">
                   <th className="px-3 py-2.5">Nama &amp; Email</th>
                   <th className="px-3 py-2.5">Satuan PAUD / Instansi</th>
                   <th className="px-3 py-2.5 text-center">Evaluasi</th>
@@ -490,10 +490,8 @@ export function AdminDashboardClient({
                     </td>
                     <td className="px-3 py-3 text-center">
                       <span
-                        className={`inline-block rounded-lg px-2.5 py-0.5 text-xs font-bold ${
-                          u.role === "admin"
-                            ? "bg-result-soft text-result-ink"
-                            : "bg-act-soft text-act-ink"
+                        className={`text-xs font-bold ${
+                          u.role === "admin" ? "text-result-ink" : "text-act-ink"
                         }`}
                       >
                         {u.role === "admin" ? "Admin" : "Evaluator"}

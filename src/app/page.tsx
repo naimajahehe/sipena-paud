@@ -39,10 +39,10 @@ export default async function LandingPage() {
 
   return (
     <div className="bg-white">
-      <header className="sticky top-0 z-20 border-b border-line bg-white">
+      <header className="sticky top-0 z-20 bg-white">
         <div className="mx-auto flex max-w-6xl items-center gap-8 px-4 py-3 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5">
-            <LogoMark className="h-9 w-9 rounded-[10px] ring-1 ring-line" />
+            <LogoMark className="h-9 w-9" />
             <span className="text-2xl font-extrabold">Tilik</span>
           </Link>
           <nav aria-label="Bagian halaman" className="hidden gap-6 text-sm font-bold text-muted md:flex">
@@ -87,10 +87,10 @@ export default async function LandingPage() {
 
       <section id="cara-kerja" className="mx-auto max-w-6xl scroll-mt-16 px-4 py-14 sm:px-6 lg:py-20">
         <h2 className="text-3xl leading-tight sm:text-4xl">Tiga langkah dari kelas ke laporan</h2>
-        <ol className="mt-8 grid gap-4 md:grid-cols-3 md:gap-5">
+        <ol className="mt-9 grid gap-x-12 gap-y-9 md:grid-cols-3">
           {STEPS.map((step, i) => (
-            <li key={step.title} className="card p-6">
-              <span className={`grid h-12 w-12 place-items-center rounded-xl ${step.tone}`}>
+            <li key={step.title}>
+              <span className={`grid h-14 w-14 place-items-center rounded-full ${step.tone}`}>
                 <step.icon aria-hidden="true" className="h-6 w-6" />
               </span>
               <h3 className="mt-4 text-xl">
@@ -102,15 +102,15 @@ export default async function LandingPage() {
         </ol>
       </section>
 
-      <section id="dimensi" className="scroll-mt-16 bg-ground">
-        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:py-20">
+      <section id="dimensi" className="scroll-mt-16">
+        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:py-16">
           <h2 className="text-3xl leading-tight sm:text-4xl">
             Empat dimensi, {TOTAL_INDICATORS} indikator
           </h2>
           <p className="mt-2 text-lg text-muted">Skor maksimal {MAX_TOTAL_SCORE} poin.</p>
-          <ul className="mt-8 grid gap-4 md:grid-cols-2 md:gap-5">
+          <ul className="mt-9 grid gap-x-14 gap-y-10 md:grid-cols-2">
             {DIMENSIONS.map((dim) => (
-              <li key={dim.id} className="card flex gap-4 p-6">
+              <li key={dim.id} className="flex gap-5">
                 <DimensionIcon index={dim.index} className="h-14 w-14" />
                 <div>
                   <h3 className="text-xl">{dim.name}</h3>
@@ -128,13 +128,13 @@ export default async function LandingPage() {
 
       <section
         id="telaah"
-        className="mx-auto grid max-w-6xl scroll-mt-16 gap-10 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:py-20"
+        className="mx-auto grid max-w-6xl scroll-mt-16 gap-x-14 gap-y-12 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:py-20"
       >
         <div>
           <h2 className="text-3xl leading-tight">Ditelaah dosen dan guru PAUD</h2>
-          <ul className="mt-6 space-y-4">
+          <ul className="mt-4 divide-y divide-line">
             {VALIDATION_INFO.map((val) => (
-              <li key={val.name} className="card p-5">
+              <li key={val.name} className="py-5">
                 <div className="text-lg font-extrabold">{val.name}</div>
                 <div className="text-sm text-muted">
                   {val.role}, {val.institution}
@@ -149,13 +149,17 @@ export default async function LandingPage() {
         </div>
         <div>
           <h2 className="text-3xl leading-tight">Hasil dalam empat kategori</h2>
-          <ul className="mt-6 space-y-3">
+          <ul className="mt-4 divide-y divide-line">
             {Object.values(QUALITY_CATEGORIES).map((cat) => (
               <li
                 key={cat.code}
-                className={`flex items-center gap-4 rounded-2xl px-5 py-4 ${cat.badgeClass}`}
+                className="flex items-center gap-4 py-3.5"
               >
-                <span className="w-8 text-3xl font-extrabold leading-none">{cat.code}</span>
+                <span
+                  className={`grid h-11 w-11 shrink-0 place-items-center rounded-full text-xl font-extrabold ${cat.badgeClass}`}
+                >
+                  {cat.code}
+                </span>
                 <span className="font-bold">{cat.shortLabel}</span>
                 <span className="ml-auto shrink-0 text-sm font-bold tabular-nums">
                   {cat.rangeLabel}

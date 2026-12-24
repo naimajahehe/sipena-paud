@@ -459,14 +459,14 @@ export function InstrumentLabClient({
           description={`Ukur kelayakan ${TOTAL_INDICATORS} indikator menurut para ahli, atau kesepakatan dua evaluator. Lembar kerja ini terpisah dari laporan mutu PAUD dan tersimpan otomatis.`}
         />
 
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="section grid gap-x-14 gap-y-10 md:grid-cols-2">
           {/* Aiken's V Card */}
-          <section className="flex flex-col card p-6">
+          <section className="flex flex-col">
             <div className="flex items-center justify-between gap-2">
-              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-act-soft font-extrabold text-3xl text-act-ink">
+              <span className="grid h-12 w-12 place-items-center rounded-full bg-act-soft font-extrabold text-3xl text-act-ink">
                 V
               </span>
-              <span className="rounded-lg bg-soft px-2.5 py-1 text-xs font-bold text-muted">
+              <span className="text-xs font-bold text-muted">
                 {aikenComplete} / {TOTAL_INDICATORS} indikator lengkap
               </span>
             </div>
@@ -501,12 +501,12 @@ export function InstrumentLabClient({
           </section>
 
           {/* Kappa Card */}
-          <section className="flex flex-col card p-6">
+          <section className="flex flex-col">
             <div className="flex items-center justify-between gap-2">
-              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-care-soft font-extrabold text-3xl text-care-ink">
+              <span className="grid h-12 w-12 place-items-center rounded-full bg-care-soft font-extrabold text-3xl text-care-ink">
                 κ
               </span>
-              <span className="rounded-lg bg-soft px-2.5 py-1 text-xs font-bold text-muted">
+              <span className="text-xs font-bold text-muted">
                 {kappaComplete} / {TOTAL_INDICATORS} indikator lengkap
               </span>
             </div>
@@ -543,7 +543,7 @@ export function InstrumentLabClient({
         </div>
 
         {/* Order & References */}
-        <section className="card p-6 text-sm text-muted">
+        <section className="section text-sm text-muted">
           <h2 className="text-lg font-bold text-ink">
             Urutan 38 Indikator &amp; Alur Kerja Tim
           </h2>
@@ -561,7 +561,7 @@ export function InstrumentLabClient({
           </p>
         </section>
 
-        <section className="card p-6 text-xs text-muted space-y-2">
+        <section className="section space-y-2 text-xs text-muted">
           <h3 className="text-sm font-bold text-ink">Rujukan Metodologi</h3>
           <p>
             Aiken, L. R. (1985).{" "}
@@ -672,21 +672,19 @@ export function InstrumentLabClient({
       {!isSimulation && activeSave.error && (
         <p
           role="alert"
-          className="no-print rounded-xl border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger"
+          className="no-print rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger"
         >
           {activeSave.error}
         </p>
       )}
 
       {/* Header & Controls */}
-      <section
-        className={`print-card rounded-2xl border p-6 ${
-          isSimulation
-            ? "border-sun-soft bg-sun-soft"
-            : "border-line bg-white"
-        }`}
-      >
-        <div className="text-xs font-bold text-muted">
+      <section>
+        <div
+          className={`w-fit text-xs font-bold ${
+            isSimulation ? "rounded-full bg-sun-soft px-3 py-1 text-sun-ink" : "text-muted"
+          }`}
+        >
           {isSimulation
             ? "Data Simulasi · Perubahan Tidak Disimpan ke Cloud"
             : "Tilik · Lembar Kerja Uji Instrumen (38 Indikator)"}
@@ -779,7 +777,7 @@ export function InstrumentLabClient({
         </div>
 
         {/* Paste from Excel */}
-        <details className="no-print mt-4 rounded-xl border border-line bg-white/80 p-3 text-xs">
+        <details className="no-print mt-4 text-sm">
           <summary className="cursor-pointer font-bold text-ink">
             Tempel skor langsung dari Excel / Google Sheets
           </summary>
@@ -805,7 +803,7 @@ export function InstrumentLabClient({
 
         {/* Copy 2 evaluations from history (Kappa only) */}
         {!isV && !isSimulation && completedEvaluations.length >= 2 && (
-          <details className="no-print mt-3 rounded-xl border border-line bg-white/80 p-3 text-xs">
+          <details className="no-print mt-3 text-sm">
             <summary className="cursor-pointer font-bold text-ink">
               Ambil 2 evaluasi selesai dari riwayat{" "}
               {isAdmin ? "(seluruh evaluator)" : "(akun Anda)"}
@@ -858,16 +856,16 @@ export function InstrumentLabClient({
       </section>
 
       {/* Summary Results */}
-      <section className="print-card card p-6">
+      <section className="section">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-xl font-bold text-ink">
             {completedRows === TOTAL_INDICATORS ? "Hasil Uji" : "Hasil Sementara"}
           </h2>
           <span
-            className={`rounded-lg px-2.5 py-1 text-xs font-bold ${
+            className={`text-sm font-bold ${
               completedRows === TOTAL_INDICATORS
-                ? "bg-soft text-brand"
-                : "bg-sun-soft text-sun-ink"
+                ? "text-brand"
+                : "text-sun-ink"
             }`}
           >
             {isSimulation ? "Simulasi · " : ""}
@@ -877,17 +875,17 @@ export function InstrumentLabClient({
 
         {isV && aikenSummary && (
           <div className="mt-4 space-y-4">
-            <div className="grid gap-3 sm:grid-cols-3">
-              <div className="rounded-xl bg-mist p-4">
-                <div className="text-2xl font-extrabold tabular-nums text-ink">
+            <div className="grid gap-5 sm:grid-cols-3">
+              <div>
+                <div className="text-3xl font-extrabold tabular-nums text-ink">
                   {formatDecimalId(aikenSummary.criticalV, 4)}
                 </div>
                 <div className="text-xs text-muted">
                   V minimum per indikator (α = 0,05)
                 </div>
               </div>
-              <div className="rounded-xl bg-mist p-4">
-                <div className="text-2xl font-extrabold tabular-nums text-ink">
+              <div>
+                <div className="text-3xl font-extrabold tabular-nums text-ink">
                   {aikenSummary.completedCount > 0
                     ? `${aikenSummary.rawSignificantCount} / ${aikenSummary.completedCount}`
                     : "—"}
@@ -896,8 +894,8 @@ export function InstrumentLabClient({
                   p ≤ 0,05 sebelum koreksi
                 </div>
               </div>
-              <div className="rounded-xl bg-mist p-4">
-                <div className="text-2xl font-extrabold tabular-nums text-ink">
+              <div>
+                <div className="text-3xl font-extrabold tabular-nums text-ink">
                   {aikenSummary.completedCount === TOTAL_INDICATORS
                     ? `${aikenSummary.holmSignificantCount} / ${TOTAL_INDICATORS}`
                     : "—"}
@@ -909,7 +907,7 @@ export function InstrumentLabClient({
             </div>
 
             {holmFeasibility !== "reachable" && (
-              <p className="rounded-xl border border-sun-soft bg-sun-soft p-3 text-xs text-sun-ink">
+              <p className="text-sm text-sun-ink">
                 {holmFeasibility === "impossible"
                   ? `Dengan ${activeLab.raterCount} ahli, skor maksimum pun belum dapat melewati ambang pertama koreksi Holm untuk ${TOTAL_INDICATORS} uji. Gunakan nilai V dan alasan ahli sebagai bukti deskriptif.`
                   : `Dengan ${activeLab.raterCount} ahli, koreksi Holm untuk ${TOTAL_INDICATORS} uji sangat ketat: harus ada indikator yang diberi skor 4 oleh semua ahli agar hasilnya bisa signifikan. Sertakan nilai V dan alasan ahli sebagai pendukung.`}
@@ -950,9 +948,9 @@ export function InstrumentLabClient({
               </p>
             ) : (
               <>
-                <div className="grid gap-3 sm:grid-cols-3">
-                  <div className="rounded-xl bg-mist p-4">
-                    <div className="text-2xl font-extrabold tabular-nums text-ink">
+                <div className="grid gap-5 sm:grid-cols-3">
+                  <div>
+                    <div className="text-3xl font-extrabold tabular-nums text-ink">
                       {kappaSummary.k === null
                         ? "N/A"
                         : formatDecimalId(kappaSummary.k, 4)}
@@ -961,16 +959,16 @@ export function InstrumentLabClient({
                       Kappa Berbobot Linear (κ)
                     </div>
                   </div>
-                  <div className="rounded-xl bg-mist p-4">
-                    <div className="text-2xl font-extrabold tabular-nums text-ink">
+                  <div>
+                    <div className="text-3xl font-extrabold tabular-nums text-ink">
                       {formatDecimalId(kappaSummary.exactAgreementPct, 1)}%
                     </div>
                     <div className="text-xs text-muted">
                       Skor identik ({kappaSummary.same} dari {TOTAL_INDICATORS})
                     </div>
                   </div>
-                  <div className="rounded-xl bg-mist p-4">
-                    <div className="text-2xl font-extrabold tabular-nums text-ink">
+                  <div>
+                    <div className="text-3xl font-extrabold tabular-nums text-ink">
                       {kappaSummary.n - kappaSummary.same}
                     </div>
                     <div className="text-xs text-muted">
@@ -1037,7 +1035,7 @@ export function InstrumentLabClient({
       </section>
 
       {/* Sticky Filter Shelf */}
-      <div className="no-print sticky top-18 z-10 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-line bg-white px-4 py-2.5 shadow-sm">
+      <div className="no-print sticky top-18 z-10 flex flex-wrap items-center justify-between gap-2 border-y border-line bg-white py-2.5">
         <strong className="text-xs text-brand">
           {completedRows} / {TOTAL_INDICATORS} lengkap
         </strong>
@@ -1066,7 +1064,7 @@ export function InstrumentLabClient({
       </div>
 
       {/* Indicator Matrix Table */}
-      <section className="print-card card p-5 sm:p-6">
+      <section>
         <h2 className="text-lg font-bold text-ink">
           Skor per Indikator (P01–H10)
         </h2>

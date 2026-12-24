@@ -114,7 +114,7 @@ export function AppShell({ user, children }: AppShellProps) {
         key={item.href}
         href={item.href}
         aria-current={active ? "page" : undefined}
-        className={`flex min-h-11 items-center gap-3 rounded-xl px-3 font-bold transition ${
+        className={`flex min-h-11 items-center gap-3 rounded-full px-4 font-bold transition ${
           active ? "bg-soft text-brand" : "text-muted hover:bg-mist hover:text-ink"
         }`}
       >
@@ -132,7 +132,7 @@ export function AppShell({ user, children }: AppShellProps) {
         href={item.href}
         aria-current={active ? "page" : undefined}
         className={`flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl text-xs ${
-          active ? "bg-soft font-extrabold text-brand" : "font-semibold text-muted"
+          active ? "font-extrabold text-brand" : "font-semibold text-muted"
         }`}
       >
         <item.icon aria-hidden="true" className="h-5 w-5" />
@@ -143,10 +143,10 @@ export function AppShell({ user, children }: AppShellProps) {
 
   return (
     <div className="min-h-screen lg:pl-60 print:pl-0">
-      {/* Bilah atas dan menu samping satu warna tanpa garis, sehingga terlihat sebagai satu bingkai. */}
+      {/* Bilah atas, menu samping, dan isi halaman menyatu: satu warna tanpa garis pemisah. */}
       <header className="no-print sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line bg-white px-4 sm:px-6 lg:-ml-60 lg:border-0 lg:pl-5 lg:pr-8">
         <Link href="/beranda" className="flex items-center gap-2.5">
-          <LogoMark className="h-10 w-10 shrink-0 rounded-[11px] ring-1 ring-line" />
+          <LogoMark className="h-10 w-10 shrink-0" />
           <span className="text-2xl font-extrabold">Tilik</span>
         </Link>
         <div className="flex items-center gap-3">
@@ -155,7 +155,7 @@ export function AppShell({ user, children }: AppShellProps) {
             type="button"
             popoverTarget="menu-akun"
             aria-label="Menu akun"
-            className="flex items-center gap-2.5 rounded-full text-left leading-tight lg:rounded-xl lg:px-2 lg:py-1 lg:hover:bg-mist"
+            className="flex items-center gap-2.5 rounded-full text-left leading-tight lg:px-2 lg:py-1 lg:pr-3 lg:hover:bg-mist"
           >
             <Avatar name={user.name} />
             <span className="hidden lg:block">
@@ -175,12 +175,6 @@ export function AppShell({ user, children }: AppShellProps) {
           )}
         </nav>
       </aside>
-      {/* Sudut melengkung panel isi; tetap di tempat saat halaman digulir. */}
-      <div
-        aria-hidden="true"
-        className="no-print pointer-events-none fixed left-60 top-16 z-20 hidden h-6 w-6 bg-[radial-gradient(circle_at_100%_100%,transparent_1.5rem,white_1.5rem)] lg:block"
-      />
-
       <div
         ref={menuRef}
         id="menu-akun"
@@ -215,11 +209,11 @@ export function AppShell({ user, children }: AppShellProps) {
         </div>
       </div>
 
-      <main className="mx-auto max-w-6xl px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-14 lg:pt-8 print:max-w-none print:p-0">
+      <main className="mx-auto max-w-6xl px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-14 lg:pt-4 print:max-w-none print:p-0">
         {failedElsewhere.length > 0 && (
           <div
             role="alert"
-            className="no-print mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger"
+            className="no-print mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger"
           >
             <span>
               Isian terakhir Anda belum tersimpan. Jangan tutup tab ini.

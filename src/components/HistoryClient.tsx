@@ -218,9 +218,9 @@ export function HistoryClient({ initialItems }: Props) {
         />
       </PageHeader>
 
-      <section className="card overflow-hidden">
-        <div className="flex flex-wrap items-center gap-3 border-b border-line p-4">
-          <div role="group" aria-label="Filter status" className="flex rounded-xl bg-soft p-1">
+      <section>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3 pb-4">
+          <div role="group" aria-label="Filter status" className="flex gap-6">
             {tabs.map((tab) => (
               <button
                 key={tab.value}
@@ -230,9 +230,7 @@ export function HistoryClient({ initialItems }: Props) {
                   setStatusFilter(tab.value);
                   setVisibleCount(PAGE_SIZE);
                 }}
-                className={`min-h-9 rounded-lg px-3 text-sm font-bold ${
-                  statusFilter === tab.value ? "bg-white shadow-sm" : "text-muted hover:text-ink"
-                }`}
+                className="tab"
               >
                 {tab.label} <span className="tabular-nums text-muted">{tab.count}</span>
               </button>
@@ -269,7 +267,7 @@ export function HistoryClient({ initialItems }: Props) {
 
         {filtered.length === 0 ? (
           <div className="px-6 py-14 text-center">
-            <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-act-soft text-act-ink">
+            <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-act-soft text-act-ink">
               <FileText aria-hidden="true" className="h-7 w-7" />
             </span>
             <h2 className="mt-4 text-lg">
@@ -285,14 +283,14 @@ export function HistoryClient({ initialItems }: Props) {
             )}
           </div>
         ) : (
-          <ul className="divide-y divide-line">
+          <ul className="divide-y divide-line border-t border-line">
             {filtered.slice(0, visibleCount).map((item) => {
               const done = item.status === "completed";
               const name = item.namaProgram || "Tanpa nama program";
               return (
                 <li
                   key={item.id}
-                  className="relative grid grid-cols-[auto_1fr_auto] items-center gap-x-4 gap-y-2 px-4 py-3.5 hover:bg-mist sm:px-5 md:grid-cols-[auto_1fr_11rem_8.5rem_auto]"
+                  className="relative grid grid-cols-[auto_1fr_auto] items-center gap-x-4 gap-y-2 py-3.5 hover:bg-mist md:grid-cols-[auto_1fr_11rem_8.5rem_auto]"
                 >
                   <ResultBadge item={item} />
                   <div className="min-w-0">
@@ -341,7 +339,7 @@ export function HistoryClient({ initialItems }: Props) {
                     onClick={() => handleDelete(item.id)}
                     aria-label={`Hapus ${name}`}
                     title="Hapus"
-                    className="relative z-10 grid h-11 w-11 place-items-center rounded-xl text-muted hover:bg-danger-soft hover:text-danger disabled:opacity-50"
+                    className="relative z-10 grid h-11 w-11 place-items-center rounded-full text-muted hover:bg-danger-soft hover:text-danger disabled:opacity-50"
                   >
                     <Trash2 aria-hidden="true" className="h-5 w-5" />
                   </button>
@@ -352,7 +350,7 @@ export function HistoryClient({ initialItems }: Props) {
         )}
 
         {filtered.length > visibleCount && (
-          <div className="border-t border-line p-4 text-center">
+          <div className="border-t border-line pt-5 text-center">
             <button
               type="button"
               onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}

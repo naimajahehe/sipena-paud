@@ -11,14 +11,14 @@ import { QUALITY_CATEGORIES } from "@/lib/stats";
 
 export default function PanduanPage() {
   return (
-    <div className="space-y-6">
+    <div className="space-y-9">
       <PageHeader
         title="Panduan"
         description={`Cara mengisi ${TOTAL_INDICATORS} indikator, arti skor 1–4, dan cara membaca kategori A–D.`}
       />
 
       {/* Petunjuk Pengisian (sesuai DOCX) */}
-      <section className="card p-6">
+      <section className="section">
         <h2 className="text-xl font-bold text-ink">
           Petunjuk Pengisian Instrumen
         </h2>
@@ -52,19 +52,18 @@ export default function PanduanPage() {
       </section>
 
       {/* Rubrik Skor 1-4 */}
-      <section className="card p-6">
+      <section className="section">
         <h2 className="text-xl font-bold text-ink">
           Kriteria Skor Penilaian (Skala 1–4)
         </h2>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <div className="mt-5 grid gap-x-14 gap-y-6 sm:grid-cols-2">
           {SCORE_SCALE.map((s) => (
             <div
               key={s.value}
-              className="rounded-xl border border-line p-4"
-            >
+              >
               <div className="flex items-center gap-3">
                 <span
-                  className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg text-xl font-extrabold ${SCORE_THEME[s.value].soft}`}
+                  className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-xl font-extrabold ${SCORE_THEME[s.value].soft}`}
                 >
                   {s.value}
                 </span>
@@ -79,15 +78,15 @@ export default function PanduanPage() {
       </section>
 
       {/* 4 Dimensi */}
-      <section className="card p-6">
+      <section className="section">
         <h2 className="text-xl font-bold text-ink">
           Struktur 4 Dimensi ({TOTAL_INDICATORS} Indikator)
         </h2>
-        <div className="mt-4 space-y-4">
+        <div className="mt-2 divide-y divide-line">
           {DIMENSIONS.map((dim) => (
             <div
               key={dim.id}
-              className="rounded-xl border border-line p-4"
+              className="py-5"
             >
               <div className="flex flex-wrap items-center gap-3">
                 <DimensionIcon index={dim.index} />
@@ -95,7 +94,7 @@ export default function PanduanPage() {
                   Dimensi {dim.index + 1}: {dim.name}
                 </h3>
                 <span
-                  className="rounded-lg bg-soft-hover px-2.5 py-0.5 text-xs font-bold"
+                  className="text-xs font-bold text-muted"
                 >
                   {dim.indicators[0].code}–
                   {dim.indicators[dim.indicators.length - 1].code} ·{" "}
@@ -115,11 +114,11 @@ export default function PanduanPage() {
       </section>
 
       {/* Rumus & Kategori Mutu */}
-      <section className="card p-6">
+      <section className="section">
         <h2 className="text-xl font-bold text-ink">
           Perhitungan Persentase &amp; Kategori Status Mutu Program
         </h2>
-        <div className="mt-3 rounded-xl bg-soft p-4 text-sm font-bold">
+        <div className="mt-3 text-lg font-bold">
           Persentase Ketercapaian = (Total Skor Diperoleh ÷ {MAX_TOTAL_SCORE}) ×
           100%
         </div>
@@ -131,24 +130,29 @@ export default function PanduanPage() {
           (&lt; 56%).
         </p>
 
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <div className="mt-5 grid gap-x-14 gap-y-6 sm:grid-cols-2">
           {Object.values(QUALITY_CATEGORIES).map((cat) => (
             <div
               key={cat.code}
-              className={`rounded-xl border p-4 ${cat.badgeClass}`}
+              className="flex gap-4"
             >
-              <div className="text-xs font-bold ">
-                {cat.rangeLabel}
+              <span
+                className={`grid h-11 w-11 shrink-0 place-items-center rounded-full text-xl font-extrabold ${cat.badgeClass}`}
+              >
+                {cat.code}
+              </span>
+              <div>
+                <div className="font-bold">{cat.title}</div>
+                <div className="text-sm font-bold text-muted">{cat.rangeLabel}</div>
+                <p className="mt-1 text-sm text-muted">{cat.description}</p>
               </div>
-              <div className="mt-0.5 text-base font-bold">{cat.title}</div>
-              <p className="mt-1 text-sm">{cat.description}</p>
             </div>
           ))}
         </div>
       </section>
 
       {/* Validasi Instrumen */}
-      <section className="card p-6">
+      <section className="section">
         <h2 className="text-xl font-bold text-ink">
           Telaah Ahli dan Praktisi
         </h2>
@@ -156,11 +160,11 @@ export default function PanduanPage() {
           Kedua validator menilai kelayakan isi secara kualitatif. Ini bukan hasil
           uji Aiken&apos;s V, yang di aplikasi ini memerlukan sedikitnya 3 ahli.
         </p>
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
+        <div className="mt-5 grid gap-x-14 gap-y-6 md:grid-cols-2">
           {VALIDATION_INFO.map((val) => (
             <div
               key={val.name}
-              className="rounded-xl border border-line bg-mist p-4 text-sm"
+              className="text-sm"
             >
               <div className="text-xs font-bold text-brand">
                 {val.role} · {val.date}

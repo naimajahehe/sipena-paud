@@ -12,14 +12,16 @@ interface DimensionTheme {
   fill: string;
   /** Latar lembut dengan teks atau ikon gelap di atasnya. */
   soft: string;
+  /** Teks berwarna di atas putih. */
+  text: string;
 }
 
 /** Urutan mengikuti DIMENSIONS. */
 export const DIMENSION_THEME: DimensionTheme[] = [
-  { icon: ClipboardList, fill: "bg-plan", soft: "bg-plan-soft text-plan-ink" },
-  { icon: Shapes, fill: "bg-act", soft: "bg-act-soft text-act-ink" },
-  { icon: HeartHandshake, fill: "bg-care", soft: "bg-care-soft text-care-ink" },
-  { icon: Sprout, fill: "bg-result", soft: "bg-result-soft text-result-ink" },
+  { icon: ClipboardList, fill: "bg-plan", soft: "bg-plan-soft text-plan-ink", text: "text-plan-ink" },
+  { icon: Shapes, fill: "bg-act", soft: "bg-act-soft text-act-ink", text: "text-act-ink" },
+  { icon: HeartHandshake, fill: "bg-care", soft: "bg-care-soft text-care-ink", text: "text-care-ink" },
+  { icon: Sprout, fill: "bg-result", soft: "bg-result-soft text-result-ink", text: "text-result-ink" },
 ];
 
 export const SCORE_THEME: Record<number, { soft: string; selected: string }> = {

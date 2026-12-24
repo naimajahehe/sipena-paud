@@ -23,7 +23,7 @@ export function PageHeader({
   );
 }
 
-export function StatCard({
+export function Stat({
   icon: Icon,
   tone,
   label,
@@ -31,22 +31,20 @@ export function StatCard({
   hint,
 }: {
   icon: LucideIcon;
-  /** Kelas latar dan warna ikon. */
+  /** Kelas warna ikon. */
   tone: string;
   label: string;
   value: React.ReactNode;
   hint: string;
 }) {
   return (
-    <div className="card p-4 sm:p-5">
-      <div className="flex items-center gap-3">
-        <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${tone}`}>
-          <Icon aria-hidden="true" className="h-5 w-5" />
-        </span>
-        <span className="text-sm font-bold leading-tight text-muted">{label}</span>
+    <div>
+      <div className="flex items-center gap-2 text-sm font-bold leading-tight">
+        <Icon aria-hidden="true" className={`h-5 w-5 shrink-0 ${tone}`} />
+        {label}
       </div>
-      <div className="font-number mt-3 text-3xl">{value}</div>
-      <div className="mt-0.5 text-sm text-muted">{hint}</div>
+      <div className="font-number mt-1.5 text-4xl leading-tight">{value}</div>
+      <div className="text-sm text-muted">{hint}</div>
     </div>
   );
 }
@@ -56,7 +54,7 @@ export function DimensionIcon({ index, className = "h-10 w-10" }: { index: numbe
   return (
     <span
       aria-hidden="true"
-      className={`grid shrink-0 place-items-center rounded-xl ${soft} ${className}`}
+      className={`grid shrink-0 place-items-center rounded-full ${soft} ${className}`}
     >
       <Icon className="h-1/2 w-1/2" />
     </span>
@@ -101,7 +99,7 @@ export function ResultBadge({
   return (
     <span
       title={category?.title ?? "Draf"}
-      className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl text-xl font-extrabold ${
+      className={`grid h-11 w-11 shrink-0 place-items-center rounded-full text-xl font-extrabold ${
         category?.badgeClass ?? "bg-soft text-muted"
       }`}
     >

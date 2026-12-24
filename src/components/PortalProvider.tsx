@@ -205,7 +205,7 @@ export function PortalProvider({
           return (
             <div
               key={item.id}
-              className="card pointer-events-auto flex max-w-md items-start gap-3 py-3 pl-4 pr-2 text-sm font-bold shadow-lg"
+              className="pointer-events-auto rounded-2xl bg-white flex max-w-md items-start gap-3 py-3 pl-4 pr-2 text-sm font-bold shadow-lg"
             >
               <Icon
                 aria-hidden="true"

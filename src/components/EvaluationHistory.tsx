@@ -14,7 +14,7 @@ const ACTION_LABEL: Record<EvaluationAction, string> = {
 export function EvaluationHistory({ events }: { events: EvaluationEventRecord[] }) {
   if (events.length === 0) return null;
   return (
-    <section className="no-print card p-6">
+    <section className="no-print section">
       <h2 className="text-xl">Riwayat perubahan</h2>
       <ol className="mt-3 divide-y divide-line text-sm">
         {events.map((event) => (

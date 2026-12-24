@@ -162,7 +162,7 @@ export function EvaluationReportClient({
       </div>
 
       {!isFinal && (
-        <section className="rounded-2xl border border-sun-soft bg-sun-soft p-5 text-sun-ink">
+        <section className="rounded-2xl bg-sun-soft p-5 text-sun-ink">
           <h2 className="text-lg font-bold">Draf, bukan laporan resmi</h2>
           <p className="mt-1 text-sm">
             {missingCount > 0
@@ -187,8 +187,8 @@ export function EvaluationReportClient({
       )}
 
       {/* Report Header & Identity */}
-      <section className="print-card print-break-avoid card p-6 sm:p-8">
-        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-line pb-5">
+      <section className="print-break-avoid">
+        <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="text-xs font-bold text-muted">
               {isFinal
@@ -205,16 +205,16 @@ export function EvaluationReportClient({
             </p>
           </div>
           <span
-            className={`inline-flex items-center rounded-xl border px-4 py-2 text-sm font-extrabold print:px-3 print:py-1 ${isFinal ? summary.category.badgeClass : "border-soft bg-soft text-muted"}`}
+            className={`inline-flex items-center rounded-full px-4 py-2 text-sm font-extrabold print:px-3 print:py-1 ${isFinal ? summary.category.badgeClass : "bg-soft text-muted"}`}
           >
             {isFinal ? summary.category.title : "Draf"}
           </span>
         </div>
 
         {/* Identity Grid + Score Summary */}
-        <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_1.1fr]">
+        <div className="mt-7 grid gap-x-14 gap-y-7 lg:grid-cols-[1fr_1.1fr]">
           {/* Score Overview */}
-          <div className="rounded-2xl border border-line bg-mist p-5">
+          <div>
             <div className="flex items-center gap-4">
               <div
                 className="gauge-ring grid h-24 w-24 shrink-0 place-items-center rounded-full"
@@ -327,56 +327,56 @@ export function EvaluationReportClient({
       </section>
 
       {/* Rekapitulasi 4 Dimensi (sesuai format tabel DOCX) */}
-      <section className="print-card print-break-avoid card p-6">
+      <section className="section print-break-avoid">
         <h2 className="text-lg font-bold text-ink">
           Rekapitulasi Skor per Dimensi
         </h2>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full border-collapse text-sm">
             <thead>
-              <tr className="bg-soft text-xs text-ink">
-                <th className="border border-line px-3 py-2 text-left">
+              <tr className="border-b-2 border-line text-xs text-muted">
+                <th className="py-2 pr-3 text-left">
                   Dimensi Evaluasi
                 </th>
-                <th className="border border-line px-3 py-2 text-center">
+                <th className="px-3 py-2 text-center">
                   Jumlah Indikator
                 </th>
-                <th className="border border-line px-3 py-2 text-center">
+                <th className="px-3 py-2 text-center">
                   Skor Maksimal
                 </th>
-                <th className="border border-line px-3 py-2 text-center">
+                <th className="px-3 py-2 text-center">
                   Skor Diperoleh
                 </th>
-                <th className="border border-line px-3 py-2 text-center">
+                <th className="px-3 py-2 text-center">
                   Persentase
                 </th>
-                <th className="border border-line px-3 py-2 text-center">
+                <th className="px-3 py-2 text-center">
                   Kategori
                 </th>
               </tr>
             </thead>
             <tbody>
               {summary.dimensions.map((dim) => (
-                <tr key={dim.id}>
-                  <td className="border border-line px-3 py-2 font-bold">
+                <tr key={dim.id} className="border-b border-line">
+                  <td className="py-2.5 pr-3 font-bold">
                     <span className="flex items-center gap-2.5">
                       <span
                         aria-hidden="true"
-                        className={`h-3 w-3 shrink-0 rounded-sm ${DIMENSION_THEME[dim.index].fill}`}
+                        className={`h-3 w-3 shrink-0 rounded-full ${DIMENSION_THEME[dim.index].fill}`}
                       />
                       {dim.name}
                     </span>
                   </td>
-                  <td className="border border-line px-3 py-2 text-center tabular-nums">
+                  <td className="px-3 py-2 text-center tabular-nums">
                     {dim.indicatorCount}
                   </td>
-                  <td className="border border-line px-3 py-2 text-center tabular-nums">
+                  <td className="px-3 py-2 text-center tabular-nums">
                     {dim.maxScore}
                   </td>
-                  <td className="border border-line px-3 py-2 text-center font-bold tabular-nums">
+                  <td className="px-3 py-2 text-center font-bold tabular-nums">
                     {dim.score}
                   </td>
-                  <td className="border border-line px-3 py-2 text-center tabular-nums">
+                  <td className="px-3 py-2 text-center tabular-nums">
                     {formatDecimalId(dim.percentage, 2)}%
                     <span aria-hidden="true" className="no-print mx-auto mt-1 block h-1.5 w-24 overflow-hidden rounded-full bg-soft">
                       <span
@@ -385,28 +385,28 @@ export function EvaluationReportClient({
                       />
                     </span>
                   </td>
-                  <td className="border border-line px-3 py-2 text-center text-xs font-bold">
+                  <td className="px-3 py-2 text-center text-xs font-bold">
                     {isFinal
                       ? `${dim.category.code} (${dim.category.shortLabel})`
                       : `${dim.answeredCount} / ${dim.indicatorCount} terisi`}
                   </td>
                 </tr>
               ))}
-              <tr className="bg-mist font-bold">
-                <td className="border border-line px-3 py-2.5">Jumlah</td>
-                <td className="border border-line px-3 py-2.5 text-center tabular-nums">
+              <tr className="font-bold">
+                <td className="py-2.5 pr-3">Jumlah</td>
+                <td className="px-3 py-2.5 text-center tabular-nums">
                   {summary.totalIndicators}
                 </td>
-                <td className="border border-line px-3 py-2.5 text-center tabular-nums">
+                <td className="px-3 py-2.5 text-center tabular-nums">
                   {summary.maxScore}
                 </td>
-                <td className="border border-line px-3 py-2.5 text-center tabular-nums">
+                <td className="px-3 py-2.5 text-center tabular-nums">
                   {summary.totalScore}
                 </td>
-                <td className="border border-line px-3 py-2.5 text-center tabular-nums text-brand">
+                <td className="px-3 py-2.5 text-center tabular-nums text-brand">
                   {formatDecimalId(summary.percentage, 2)}%
                 </td>
-                <td className="border border-line px-3 py-2.5 text-center text-xs text-brand">
+                <td className="px-3 py-2.5 text-center text-xs text-brand">
                   {isFinal ? summary.category.title : "Belum ditetapkan"}
                 </td>
               </tr>
@@ -414,33 +414,36 @@ export function EvaluationReportClient({
           </table>
         </div>
 
-        <div className="mt-4 grid gap-2 rounded-xl bg-mist p-3.5 text-xs text-muted sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 text-xs text-muted lg:grid-cols-4">
           {Object.values(QUALITY_CATEGORIES).map((cat) => (
             <div
               key={cat.code}
-              className={`rounded-lg border px-2.5 py-2 ${
-                isFinal && cat.code === summary.category.code
-                  ? cat.badgeClass
-                  : "border-line bg-white"
+              className={`flex items-center gap-2.5 ${
+                isFinal && cat.code === summary.category.code ? "font-bold text-ink" : ""
               }`}
             >
-              <div className="font-bold">
-                {cat.rangeLabel} · Kategori {cat.code}
-              </div>
-              <div>{cat.shortLabel}</div>
+              <span
+                className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm font-extrabold ${cat.badgeClass}`}
+              >
+                {cat.code}
+              </span>
+              <span>
+                <span className="block font-bold">{cat.rangeLabel}</span>
+                {cat.shortLabel}
+              </span>
             </div>
           ))}
         </div>
       </section>
 
       {/* Priority Improvement & Recommendation */}
-      <section className="print-card card p-6">
+      <section className="section">
         <h2 className="text-lg font-bold text-ink">
           Prioritas Perbaikan &amp; Rekomendasi Tindak Lanjut
         </h2>
 
         {summary.weakIndicators.length > 0 ? (
-          <div className="mt-3 space-y-2.5">
+          <div className="mt-1">
             <p className="text-xs text-muted">
               Terdapat <strong>{summary.weakIndicators.length} indikator</strong>{" "}
               dengan skor 1 atau 2, diurutkan dari yang terendah
@@ -449,29 +452,31 @@ export function EvaluationReportClient({
                 : ""}
               :
             </p>
-            {summary.weakIndicators.slice(0, 6).map((item) => (
-              <div
-                key={item.code}
-                className="print-break-avoid rounded-xl border border-line bg-mist p-3.5 text-xs"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <strong>
-                    {item.code} · {item.aspect} ({item.dimensionName})
-                  </strong>
-                  <span
-                    className={`rounded-lg px-2.5 py-1 font-extrabold ${SCORE_THEME[item.score]?.soft}`}
-                  >
-                    Skor {item.score}
-                  </span>
+            <div className="mt-2 divide-y divide-line">
+              {summary.weakIndicators.slice(0, 6).map((item) => (
+                <div
+                  key={item.code}
+                  className="print-break-avoid py-3 text-xs"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <strong>
+                      {item.code} · {item.aspect} ({item.dimensionName})
+                    </strong>
+                    <span
+                      className={`rounded-full px-2.5 py-1 font-extrabold ${SCORE_THEME[item.score]?.soft}`}
+                    >
+                      Skor {item.score}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-muted">{item.statement}</p>
+                  {item.note && (
+                    <p className="mt-1 italic text-muted">
+                      Bukti/Catatan: {item.note}
+                    </p>
+                  )}
                 </div>
-                <p className="mt-1 text-muted">{item.statement}</p>
-                {item.note && (
-                  <p className="mt-1 italic text-muted">
-                    Bukti/Catatan: {item.note}
-                  </p>
-                )}
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         ) : !isFinal ? (
           <p className="mt-2 text-sm text-muted">
@@ -479,7 +484,7 @@ export function EvaluationReportClient({
             atau 2.
           </p>
         ) : (
-          <p className="mt-2 rounded-xl bg-mist p-3.5 text-xs font-medium text-ink">
+          <p className="mt-2 text-sm font-medium text-ink">
             Seluruh indikator mencapai skor 3 (Terpenuhi) atau 4 (Sangat
             Terpenuhi). Dokumentasikan praktik baik yang sudah konsisten untuk
             dipertahankan dan dibagikan.
@@ -518,7 +523,7 @@ export function EvaluationReportClient({
           ) : null}
 
           <div
-            className={`${canEdit ? "hidden print-only" : ""} mt-1 whitespace-pre-wrap rounded-xl border border-line bg-mist p-3.5 text-sm text-ink`}
+            className={`${canEdit ? "hidden print-only" : ""} mt-1 whitespace-pre-wrap text-sm text-ink`}
           >
             {recommendation.trim() || "Belum ada catatan rekomendasi tambahan."}
           </div>
@@ -532,9 +537,9 @@ export function EvaluationReportClient({
         return (
           <section
             key={dim.id}
-            className="print-card card p-6"
+            className="section"
           >
-            <div className="flex items-center gap-3 border-b border-line pb-4 print:pb-2">
+            <div className="flex items-center gap-3">
               <DimensionIcon index={dim.index} className="h-11 w-11 print:hidden" />
               <div className="flex-1">
                 <h2 className="text-lg font-bold text-ink">
@@ -551,22 +556,22 @@ export function EvaluationReportClient({
             </div>
 
             {dimNote.trim() && (
-              <div className="mt-3 rounded-xl bg-mist p-3 text-xs text-muted">
+              <div className="mt-3 text-sm text-muted">
                 <strong>Catatan Dimensi:</strong> {dimNote}
               </div>
             )}
 
-            <div className="mt-4 divide-y divide-line">
+            <div className="mt-2 divide-y divide-line">
               {dim.indicators.map((ind) => {
                 const score = evaluation.scores?.[ind.code] || 0;
                 const scaleObj = SCORE_SCALE.find((s) => s.value === score);
                 const evNote = evaluation.evidenceNotes?.[ind.code] || "";
                 return (
                   <div key={ind.code} className="print-break-avoid py-3 text-sm">
-                    <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="flex items-start justify-between gap-6">
                       <div className="min-w-0 flex-1">
                         <span
-                          className={`mr-2 inline-block rounded px-1.5 py-0.5 text-xs font-bold ${DIMENSION_THEME[dim.index].soft}`}
+                          className={`mr-2 font-bold ${DIMENSION_THEME[dim.index].text}`}
                         >
                           {ind.code}
                         </span>
@@ -577,14 +582,14 @@ export function EvaluationReportClient({
                           {ind.statement}
                         </p>
                         {evNote.trim() && (
-                          <p className="mt-1.5 rounded-lg bg-mist px-2.5 py-1.5 text-xs text-muted">
+                          <p className="mt-1.5 text-xs text-muted">
                             <strong>Bukti/Catatan:</strong> {evNote}
                           </p>
                         )}
                       </div>
                       <div className="shrink-0 text-right">
                         <span
-                          className={`inline-block rounded-lg px-2.5 py-1 text-xs font-extrabold ${
+                          className={`inline-block rounded-full px-2.5 py-1 text-xs font-extrabold ${
                             SCORE_THEME[score]?.soft ?? "bg-soft text-muted"
                           }`}
                         >
@@ -607,7 +612,7 @@ export function EvaluationReportClient({
 
       {/* Signature Block (matching DOCX) */}
       {isFinal && (
-      <section className="print-card print-break-avoid card p-6">
+      <section className="section print-break-avoid">
         <div className="text-right text-xs text-muted">
           {evaluation.satuanPaud || "........................"}, {formattedDate}
         </div>

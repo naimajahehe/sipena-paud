@@ -345,16 +345,14 @@ export function EvaluationWizard({ initialData }: Props) {
                     type="button"
                     aria-current={step === idx ? "step" : undefined}
                     onClick={() => goTo({ step: idx, item: 0 })}
-                    className={`flex w-full flex-col items-center gap-1 rounded-xl p-1.5 lg:flex-row lg:gap-3 lg:p-2 lg:text-left ${
-                      step === idx
-                        ? "bg-white shadow-sm ring-1 ring-line"
-                        : "text-muted hover:bg-white/70"
+                    className={`flex w-full flex-col items-center gap-1 rounded-xl p-1.5 lg:flex-row lg:gap-3 lg:rounded-full lg:p-1.5 lg:text-left ${
+                      step === idx ? "lg:bg-soft" : "text-muted lg:hover:bg-mist"
                     }`}
                   >
                     <span
-                      className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg lg:h-10 lg:w-10 ${
+                      className={`grid h-9 w-9 shrink-0 place-items-center rounded-full lg:h-10 lg:w-10 ${
                         complete ? "bg-brand text-white" : entry.soft
-                      }`}
+                      } ${step === idx ? "ring-2 ring-ink ring-offset-2 lg:ring-0 lg:ring-offset-0" : ""}`}
                     >
                       <Icon aria-hidden="true" className="h-5 w-5" />
                     </span>
@@ -377,7 +375,7 @@ export function EvaluationWizard({ initialData }: Props) {
 
         <main className="min-w-0 py-4 lg:py-8">
         {step === 0 && (
-          <section className="card p-5 sm:p-8">
+          <section className="max-w-3xl">
             <h2 className="text-2xl">Identitas evaluasi</h2>
             <p className="mt-1 text-muted">
               Kolom bertanda * wajib diisi sebelum laporan diselesaikan. Jangan
@@ -418,7 +416,7 @@ export function EvaluationWizard({ initialData }: Props) {
                 <h2 className="text-2xl">{activeDim.name}</h2>
               </div>
               <div
-                className="flex rounded-xl bg-soft p-1"
+                className="flex gap-6"
                 role="group"
                 aria-label="Cara mengisi"
               >
@@ -433,9 +431,7 @@ export function EvaluationWizard({ initialData }: Props) {
                     type="button"
                     aria-pressed={view === key}
                     onClick={() => setView(key)}
-                    className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-bold ${
-                      view === key ? "bg-white shadow-sm" : "text-muted hover:text-ink"
-                    }`}
+                    className="tab"
                   >
                     <Icon aria-hidden="true" className="h-4 w-4" />
                     {label}
@@ -455,98 +451,89 @@ export function EvaluationWizard({ initialData }: Props) {
                 />
 
                 {activeIndicator ? (
-                  <article key={activeIndicator.code} className="card mt-4 overflow-hidden">
-                    <div aria-hidden="true" className={`h-1.5 ${DIMENSION_THEME[activeDim.index].fill}`} />
-                    <div className="p-5 sm:p-8">
-                      <p className="flex flex-wrap items-center gap-2 text-sm font-bold">
-                        <span
-                          className={`rounded-lg px-2 py-0.5 ${DIMENSION_THEME[activeDim.index].soft}`}
-                        >
-                          {activeIndicator.code}
-                        </span>
-                        {activeIndicator.aspect}
-                      </p>
-                      <h3 className="mt-3 text-xl leading-snug sm:text-2xl sm:leading-snug">
-                        {activeIndicator.statement}
-                      </h3>
-                      <details className="mt-3 text-sm leading-relaxed text-muted">
-                        <summary className="w-fit font-bold text-brand">
-                          Di mana mencari buktinya?
-                        </summary>
-                        <p className="mt-2">{activeDim.evidenceSource}</p>
-                      </details>
+                  <article key={activeIndicator.code} className="mt-7 max-w-3xl">
+                    <p className="flex flex-wrap items-center gap-2 text-sm font-bold">
+                      <span className={DIMENSION_THEME[activeDim.index].text}>{activeIndicator.code}</span>
+                      {activeIndicator.aspect}
+                    </p>
+                    <h3 className="mt-3 text-xl leading-snug sm:text-2xl sm:leading-snug">
+                      {activeIndicator.statement}
+                    </h3>
+                    <details className="mt-3 text-sm leading-relaxed text-muted">
+                      <summary className="w-fit font-bold text-brand">
+                        Di mana mencari buktinya?
+                      </summary>
+                      <p className="mt-2">{activeDim.evidenceSource}</p>
+                    </details>
 
-                      <div
-                        role="group"
-                        aria-label={`Skor ${activeIndicator.code}`}
-                        className="mt-6 grid gap-2.5 sm:grid-cols-2 sm:gap-3"
-                      >
-                        {SCORE_SCALE.map((option) => {
-                          const selected = scores[activeIndicator.code] === option.value;
-                          const theme = SCORE_THEME[option.value];
-                          return (
-                            <button
-                              key={option.value}
-                              type="button"
-                              aria-pressed={selected}
-                              onClick={() => chooseScore(activeIndicator.code, option.value)}
-                              className={`flex items-start gap-3.5 rounded-xl border-2 p-3.5 text-left transition ${
-                                selected
-                                  ? theme.selected
-                                  : "border-line hover:border-control hover:bg-mist"
+                    <div
+                      role="group"
+                      aria-label={`Skor ${activeIndicator.code}`}
+                      className="-mx-3 mt-5 grid gap-1"
+                    >
+                      {SCORE_SCALE.map((option) => {
+                        const selected = scores[activeIndicator.code] === option.value;
+                        const theme = SCORE_THEME[option.value];
+                        return (
+                          <button
+                            key={option.value}
+                            type="button"
+                            aria-pressed={selected}
+                            onClick={() => chooseScore(activeIndicator.code, option.value)}
+                            className={`flex items-center gap-4 rounded-2xl px-3 py-2.5 text-left transition ${
+                              selected ? theme.soft : "hover:bg-mist"
+                            }`}
+                          >
+                            <span
+                              className={`font-number grid h-12 w-12 shrink-0 place-items-center rounded-full text-2xl ${
+                                selected ? "bg-white" : theme.soft
                               }`}
                             >
-                              <span
-                                className={`font-number grid h-11 w-11 shrink-0 place-items-center rounded-lg text-2xl ${
-                                  selected ? "bg-white" : theme.soft
-                                }`}
-                              >
-                                {option.value}
+                              {option.value}
+                            </span>
+                            <span className="min-w-0 flex-1">
+                              <span className="block font-extrabold">{option.shortLabel}</span>
+                              <span className={`block text-sm leading-snug ${selected ? "" : "text-muted"}`}>
+                                {option.description}
                               </span>
-                              <span className="min-w-0 flex-1">
-                                <span className="block font-extrabold">{option.shortLabel}</span>
-                                <span className="block text-sm leading-snug text-muted">
-                                  {option.description}
-                                </span>
-                              </span>
-                              {selected && (
-                                <Check aria-hidden="true" className="h-5 w-5 shrink-0" />
-                              )}
-                            </button>
-                          );
-                        })}
-                      </div>
+                            </span>
+                            {selected && (
+                              <Check aria-hidden="true" className="h-5 w-5 shrink-0" />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
 
-                      <label
-                        htmlFor={`note-${activeIndicator.code}`}
-                        className="mb-1.5 mt-6 flex items-center gap-2 text-sm font-semibold"
-                      >
-                        <MessageSquareText aria-hidden="true" className="h-4 w-4" />
-                        Bukti atau catatan pengamatan (opsional)
+                    <label
+                      htmlFor={`note-${activeIndicator.code}`}
+                      className="mb-1.5 mt-6 flex items-center gap-2 text-sm font-semibold"
+                    >
+                      <MessageSquareText aria-hidden="true" className="h-4 w-4" />
+                      Bukti atau catatan pengamatan (opsional)
+                    </label>
+                    <textarea
+                      id={`note-${activeIndicator.code}`}
+                      rows={3}
+                      value={evidenceNotes[activeIndicator.code] || ""}
+                      onChange={(e) => setIndicatorNote(activeIndicator.code, e.target.value)}
+                      placeholder="Dokumen, kegiatan, atau hal yang Anda amati"
+                      className="field text-base"
+                    />
+
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-sm text-muted">
+                      <label className="inline-flex min-h-11 items-center gap-2.5">
+                        <input
+                          type="checkbox"
+                          checked={autoNext}
+                          onChange={(e) => toggleAutoNext(e.target.checked)}
+                          className="h-5 w-5 accent-brand"
+                        />
+                        Lanjut otomatis setelah memberi skor
                       </label>
-                      <textarea
-                        id={`note-${activeIndicator.code}`}
-                        rows={3}
-                        value={evidenceNotes[activeIndicator.code] || ""}
-                        onChange={(e) => setIndicatorNote(activeIndicator.code, e.target.value)}
-                        placeholder="Dokumen, kegiatan, atau hal yang Anda amati"
-                        className="field text-base"
-                      />
-
-                      <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-sm text-muted">
-                        <label className="inline-flex min-h-11 items-center gap-2.5">
-                          <input
-                            type="checkbox"
-                            checked={autoNext}
-                            onChange={(e) => toggleAutoNext(e.target.checked)}
-                            className="h-5 w-5 accent-brand"
-                          />
-                          Lanjut otomatis setelah memberi skor
-                        </label>
-                        <span className="hidden lg:inline">
-                          Papan ketik: 1–4 memberi skor, ← → berpindah
-                        </span>
-                      </div>
+                      <span className="hidden lg:inline">
+                        Papan ketik: 1–4 memberi skor, ← → berpindah
+                      </span>
                     </div>
                   </article>
                 ) : (
@@ -559,11 +546,11 @@ export function EvaluationWizard({ initialData }: Props) {
                 )}
               </>
             ) : (
-              <div className="space-y-3">
+              <div className="mt-3 divide-y divide-line">
                 {activeDim.indicators.map((ind) => (
                   <article
                     key={ind.code}
-                    className="card grid gap-4 p-4 sm:p-5 lg:grid-cols-[1.3fr_1fr] lg:items-start"
+                    className="grid gap-x-10 gap-y-4 py-6 lg:grid-cols-[1.3fr_1fr] lg:items-start"
                   >
                     <div>
                       <p className="text-sm font-bold">
@@ -575,7 +562,7 @@ export function EvaluationWizard({ initialData }: Props) {
                       <div
                         role="group"
                         aria-label={`Skor ${ind.code} ${ind.aspect}`}
-                        className="grid grid-cols-4 gap-2"
+                        className="flex gap-3"
                       >
                         {SCORE_SCALE.map((option) => {
                           const selected = scores[ind.code] === option.value;
@@ -587,10 +574,10 @@ export function EvaluationWizard({ initialData }: Props) {
                               aria-label={`${option.value}, ${option.shortLabel}`}
                               title={option.shortLabel}
                               onClick={() => setIndicatorScore(ind.code, option.value)}
-                              className={`font-number h-12 rounded-xl border-2 text-xl ${
+                              className={`font-number h-12 w-12 rounded-full border-2 text-xl ${
                                 selected
                                   ? SCORE_THEME[option.value].selected
-                                  : "border-line text-muted hover:border-control hover:bg-mist"
+                                  : "border-transparent bg-soft text-muted hover:bg-soft-hover"
                               }`}
                             >
                               {option.value}
@@ -604,7 +591,7 @@ export function EvaluationWizard({ initialData }: Props) {
                         value={evidenceNotes[ind.code] || ""}
                         onChange={(e) => setIndicatorNote(ind.code, e.target.value)}
                         placeholder="Bukti atau catatan (opsional)"
-                        className="field mt-2 field-sizing-content py-2.5 text-base"
+                        className="field mt-3 field-sizing-content py-2.5 text-base"
                       />
                     </div>
                   </article>
@@ -621,8 +608,8 @@ export function EvaluationWizard({ initialData }: Props) {
         )}
 
         {step === REVIEW_STEP && (
-          <div className="grid gap-5 xl:grid-cols-[1.5fr_1fr] xl:items-start">
-            <section className="card p-5 sm:p-8">
+          <div className="grid gap-x-14 gap-y-9 xl:grid-cols-[1.6fr_1fr] xl:items-start">
+            <section>
               <h2 className="text-2xl leading-tight">
                 {canComplete
                   ? "Semua lengkap, siap diselesaikan"
@@ -674,7 +661,7 @@ export function EvaluationWizard({ initialData }: Props) {
                           {result.score} / {result.maxScore} poin
                         </span>
                       </div>
-                      <div className="grid grid-cols-5 gap-1.5 sm:grid-cols-10">
+                      <div className="grid grid-cols-5 gap-x-1 gap-y-3 sm:grid-cols-10">
                         {dim.indicators.map((ind, idx) => {
                           const scored = isScored(scores, ind.code);
                           return (
@@ -686,16 +673,16 @@ export function EvaluationWizard({ initialData }: Props) {
                                 setView("fokus");
                                 goTo({ step: dim.index + 1, item: idx });
                               }}
-                              className={`rounded-xl px-1 py-1.5 text-center ${
-                                scored
-                                  ? SCORE_THEME[scores[ind.code]].soft
-                                  : "border-2 border-dashed border-control text-muted"
-                              }`}
+                              className="group flex flex-col items-center gap-1"
                             >
-                              <span className="block text-xs font-semibold">{ind.code}</span>
-                              <span className="font-number block text-lg leading-tight">
+                              <span
+                                className={`font-number grid h-10 w-10 place-items-center rounded-full text-lg transition group-hover:brightness-95 ${
+                                  scored ? SCORE_THEME[scores[ind.code]].soft : "bg-soft text-muted"
+                                }`}
+                              >
                                 {scored ? scores[ind.code] : "–"}
                               </span>
+                              <span className="text-xs font-semibold text-muted">{ind.code}</span>
                             </button>
                           );
                         })}
@@ -706,12 +693,8 @@ export function EvaluationWizard({ initialData }: Props) {
               </div>
             </section>
 
-            <div className="space-y-5">
-              <section
-                className={`rounded-2xl border p-6 ${
-                  summary.isComplete ? summary.category.badgeClass : "border-line bg-white"
-                }`}
-              >
+            <div className="space-y-8">
+              <section>
                 <div className="font-number text-5xl leading-none">
                   {formatDecimalId(summary.percentage, 1)}%
                 </div>
@@ -725,7 +708,7 @@ export function EvaluationWizard({ initialData }: Props) {
                 </p>
               </section>
 
-              <section className="card p-5 sm:p-6">
+              <section>
                 <label htmlFor="recommendation-input" className="mb-2 block font-bold">
                   Rekomendasi tindak lanjut
                 </label>
@@ -817,7 +800,7 @@ function IndicatorMap({
   }, [current]);
 
   return (
-    <div className="flex gap-1.5 overflow-x-auto p-1">
+    <div className="-mx-1 flex gap-1 overflow-x-auto p-1 sm:justify-between">
       {cells.map((cell, idx) => (
         <button
           key={cell.label}
@@ -826,12 +809,18 @@ function IndicatorMap({
           title={cell.title}
           aria-current={idx === current ? "true" : undefined}
           onClick={() => onSelect(idx)}
-          className={`min-w-13 flex-1 shrink-0 rounded-xl px-2 py-1.5 text-center ${
-            idx === current ? "ring-2 ring-ink" : ""
-          } ${cell.tone ?? "bg-white text-muted"}`}
+          className="group flex min-w-13 shrink-0 flex-col items-center gap-1 rounded-xl py-1"
         >
-          <span className="block text-xs font-semibold">{cell.label}</span>
-          <span className="block text-base font-bold leading-tight">{cell.value}</span>
+          <span
+            className={`grid h-9 w-9 place-items-center rounded-full font-bold transition group-hover:brightness-95 ${
+              idx === current ? "ring-2 ring-ink ring-offset-2" : ""
+            } ${cell.tone ?? "bg-soft text-muted"}`}
+          >
+            {cell.value}
+          </span>
+          <span className={`text-xs ${idx === current ? "font-extrabold" : "font-semibold text-muted"}`}>
+            {cell.label}
+          </span>
         </button>
       ))}
     </div>
@@ -850,7 +839,7 @@ function DimensionNote({
   unanswered: number;
 }) {
   return (
-    <section className="card mt-4 p-6 sm:p-8">
+    <section className="max-w-3xl pt-7">
       <label htmlFor={`dim-note-${dim.index}`} className="block text-xl font-extrabold">
         Catatan umum {dim.name.toLowerCase()}
       </label>

@@ -1,5 +1,4 @@
 import {
-  ArrowRight,
   ChartNoAxesColumn,
   CircleCheckBig,
   Files,
@@ -10,7 +9,7 @@ import Link from "next/link";
 import { NewEvaluationButton } from "@/components/NewEvaluationButton";
 import { PlaygroundIllustration } from "@/components/BrandArt";
 import { RecentChart } from "@/components/RecentChart";
-import { DimensionBars, ResultBadge, StatCard } from "@/components/ui";
+import { DimensionBars, ResultBadge, Stat } from "@/components/ui";
 import { getDb } from "@/db";
 import { evaluations } from "@/db/schema";
 import { countAdmins } from "@/lib/admin";
@@ -57,19 +56,33 @@ export default async function BerandaPage() {
   });
 
   return (
-    <div className="space-y-5 sm:space-y-6">
+    <div className="space-y-9">
       <section className="grid items-end overflow-hidden rounded-2xl bg-sky sm:grid-cols-[1.25fr_1fr]">
         <div className="p-6 sm:self-center sm:p-8">
           <p className="text-sm font-bold">{todayLabel}</p>
           <h1 className="mt-1 text-3xl leading-tight sm:text-4xl">Halo, {user.name}</h1>
           <p className="mt-2 max-w-sm">
             {latestDraft
-              ? `Ada ${drafts.length} draf yang belum selesai.`
+              ? `${latestDraft.namaProgram || "Evaluasi tanpa nama program"} belum selesai, ${latestDraft.answeredCount} dari ${TOTAL_INDICATORS} indikator sudah dinilai.`
               : completed.length > 0
                 ? "Semua evaluasi Anda sudah selesai."
                 : "Mulai dengan menilai satu kegiatan pembelajaran."}
           </p>
-          <NewEvaluationButton label="Mulai evaluasi baru" className="btn btn-primary mt-5" />
+          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
+            {latestDraft && (
+              <Link href={`/evaluasi/${latestDraft.id}`} className="btn btn-primary">
+                Lanjutkan mengisi
+              </Link>
+            )}
+            <NewEvaluationButton
+              label="Mulai evaluasi baru"
+              className={
+                latestDraft
+                  ? "inline-flex min-h-11 items-center gap-2 text-sm font-bold hover:underline"
+                  : "btn btn-primary"
+              }
+            />
+          </div>
         </div>
         <PlaygroundIllustration className="hidden w-full max-w-md justify-self-end sm:block" />
       </section>
@@ -84,69 +97,40 @@ export default async function BerandaPage() {
         </p>
       )}
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-        <StatCard
+      <div className="grid grid-cols-2 gap-x-6 gap-y-7 lg:grid-cols-4">
+        <Stat
           icon={Files}
-          tone="bg-act-soft text-act-ink"
+          tone="text-act"
           label="Semua evaluasi"
           value={userEvaluations.length}
           hint="Di akun Anda"
         />
-        <StatCard
+        <Stat
           icon={CircleCheckBig}
-          tone="bg-q4-soft text-q4-ink"
+          tone="text-q4"
           label="Selesai"
           value={completed.length}
           hint="Laporan siap cetak"
         />
-        <StatCard
+        <Stat
           icon={PencilLine}
-          tone="bg-sun-soft text-sun-ink"
+          tone="text-plan"
           label="Draf"
           value={drafts.length}
           hint="Bisa dilanjutkan"
         />
-        <StatCard
+        <Stat
           icon={ChartNoAxesColumn}
-          tone="bg-result-soft text-result-ink"
+          tone="text-result"
           label="Rata-rata capaian"
           value={completed.length > 0 ? `${formatDecimalId(averagePercentage, 1)}%` : "–"}
           hint="Dari evaluasi selesai"
         />
       </div>
 
-      {latestDraft && (
-        <Link
-          href={`/evaluasi/${latestDraft.id}`}
-          className="card group flex flex-wrap items-center gap-x-5 gap-y-3 p-5 transition hover:border-brand"
-        >
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-sun-soft text-sun-ink">
-            <PencilLine aria-hidden="true" className="h-5 w-5" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <h2 className="truncate text-lg leading-tight">
-              Lanjutkan: {latestDraft.namaProgram || "Evaluasi tanpa nama program"}
-            </h2>
-            <p className="text-sm text-muted">
-              {latestDraft.answeredCount} dari {TOTAL_INDICATORS} indikator dinilai
-            </p>
-          </div>
-          <div className="order-last h-2.5 w-full overflow-hidden rounded-full bg-soft sm:order-none sm:w-52">
-            <div
-              className="h-full rounded-full bg-brand"
-              style={{ width: `${(latestDraft.answeredCount / TOTAL_INDICATORS) * 100}%` }}
-            />
-          </div>
-          <ArrowRight
-            aria-hidden="true"
-            className="h-5 w-5 shrink-0 text-brand transition group-hover:translate-x-1"
-          />
-        </Link>
-      )}
-
       {completed.length > 0 ? (
-        <div className="grid gap-5 sm:gap-6 lg:grid-cols-[1.35fr_1fr]">
-          <section className="card p-5 sm:p-6">
+        <div className="section grid gap-x-14 gap-y-9 lg:grid-cols-[1.35fr_1fr]">
+          <section>
             <h2 className="text-lg">Capaian evaluasi selesai</h2>
             <p className="text-sm text-muted">
               {chartItems.length < completed.length
@@ -155,14 +139,14 @@ export default async function BerandaPage() {
             </p>
             <RecentChart items={chartItems} />
           </section>
-          <section className="card p-5 sm:p-6">
+          <section>
             <h2 className="text-lg">Rata-rata per dimensi</h2>
             <p className="mb-5 text-sm text-muted">Terendah: {weakest.shortName}</p>
             <DimensionBars values={dimensionAverages} />
           </section>
         </div>
       ) : (
-        <section className="card p-6">
+        <section className="section">
           <h2 className="text-lg">Belum ada evaluasi yang selesai</h2>
           <p className="mt-1 max-w-xl text-muted">
             Setelah {TOTAL_INDICATORS} indikator dinilai, kategori mutu dan capaian
@@ -172,21 +156,21 @@ export default async function BerandaPage() {
       )}
 
       {userEvaluations.length > 0 && (
-        <section className="card overflow-hidden">
-          <div className="flex items-center justify-between gap-3 px-5 pb-3 pt-5 sm:px-6">
+        <section className="section">
+          <div className="flex items-center justify-between gap-3 pb-2">
             <h2 className="text-lg">Terakhir diubah</h2>
             <Link href="/riwayat" className="text-sm font-bold text-brand hover:underline">
               Lihat semua
             </Link>
           </div>
-          <ul className="divide-y divide-line border-t border-line">
+          <ul className="divide-y divide-line">
             {userEvaluations.slice(0, 5).map((ev) => (
               <li key={ev.id}>
                 <Link
                   href={
                     ev.status === "completed" ? `/evaluasi/${ev.id}/laporan` : `/evaluasi/${ev.id}`
                   }
-                  className="flex items-center gap-4 px-5 py-3 hover:bg-mist sm:px-6"
+                  className="flex items-center gap-4 py-3 hover:bg-mist"
                 >
                   <ResultBadge item={ev} />
                   <span className="min-w-0 flex-1">

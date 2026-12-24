@@ -9,7 +9,7 @@
 
   --color-ink: #14251e;
   --color-muted: #50625a;
-  --color-ground: #f3f7f5;
+  --color-ground: #ffffff;
   --color-mist: #f4f8f6;
   --color-soft: #e4f0ea;
   --color-soft-hover: #d3e6dc;
@@ -100,21 +100,27 @@
 }
 
 @layer components {
-  .card {
-    @apply rounded-2xl border border-line bg-white shadow-[0_1px_2px_rgb(20_37_30/0.04)];
+  /* Bagian halaman dipisah garis tipis dan jarak, bukan kotak. */
+  .section {
+    @apply border-t border-line pt-7;
+  }
+
+  /* Tab bergaris bawah, untuk tombol (aria-pressed) maupun tautan (aria-current). */
+  .tab {
+    @apply inline-flex min-h-11 items-center gap-1.5 border-b-2 border-transparent text-sm font-bold text-muted transition hover:text-ink aria-pressed:border-brand aria-pressed:text-ink aria-[current=page]:border-brand aria-[current=page]:text-ink;
   }
 
   .btn {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-sm {
-    @apply min-h-9 rounded-lg px-3 text-xs;
+    @apply min-h-9 px-3.5 text-xs;
   }
   .btn-primary {
     @apply bg-brand text-white hover:bg-brand-deep;
   }
   .btn-secondary {
-    @apply border border-line bg-white text-ink hover:border-control hover:bg-mist;
+    @apply bg-soft text-ink hover:bg-soft-hover;
   }
   .btn-danger {
     @apply bg-danger text-white hover:opacity-90;
@@ -163,12 +169,6 @@
     --text-xs: 8.5pt;
     --text-sm: 9pt;
     --spacing: 0.2rem;
-  }
-
-  .print-card {
-    border: 1px solid var(--color-line) !important;
-    box-shadow: none !important;
-    border-radius: 8px !important;
   }
 
   h2 {

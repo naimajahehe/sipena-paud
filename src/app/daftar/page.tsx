@@ -78,7 +78,7 @@ export default function DaftarPage() {
           {error && (
             <div
               role="alert"
-              className="mt-4 rounded-xl border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger"
+              className="mt-4 rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger"
             >
               {error}
             </div>

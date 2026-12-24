@@ -24,7 +24,7 @@ export function AuthLayout({ children }: { children: React.ReactNode }) {
       </div>
       <main className="flex flex-col px-5 py-8 sm:px-10">
         <Link href="/" className="hidden items-center gap-2.5 self-start lg:flex">
-          <LogoMark className="h-10 w-10 rounded-[10px] ring-1 ring-line" />
+          <LogoMark className="h-10 w-10" />
           <span className="text-2xl font-extrabold">Tilik</span>
         </Link>
         <div className="mx-auto my-auto w-full max-w-md py-4">{children}</div>
