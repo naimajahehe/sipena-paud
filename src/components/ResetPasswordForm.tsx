@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { PasswordInput } from "@/components/PasswordInput";
 import { authClient } from "@/lib/auth-client";
 
 export function ResetPasswordForm({ token }: { token: string }) {
@@ -38,12 +39,12 @@ export function ResetPasswordForm({ token }: { token: string }) {
   if (state === "done") {
     return (
       <div className="mt-6">
-        <p role="status" className="font-semibold">
+        <p role="status" className="font-bold">
           Kata sandi baru sudah tersimpan.
         </p>
         <Link
           href="/masuk"
-          className="mt-4 inline-block rounded-full bg-brand px-6 py-3 font-semibold text-white hover:bg-brand-deep"
+          className="btn btn-primary mt-4"
         >
           Masuk
         </Link>
@@ -59,31 +60,30 @@ export function ResetPasswordForm({ token }: { token: string }) {
     <form onSubmit={handleSubmit} className="mt-6 space-y-4">
       {fields.map((field) => (
         <div key={field.id}>
-          <label htmlFor={field.id} className="mb-1.5 block text-sm font-semibold">
+          <label htmlFor={field.id} className="mb-1.5 block text-sm font-bold">
             {field.label}
           </label>
-          <input
+          <PasswordInput
             id={field.id}
-            type="password"
             required
             minLength={8}
             autoComplete="new-password"
             value={field.value}
             onChange={(e) => field.set(e.target.value)}
             placeholder="Minimal 8 karakter"
-            className="w-full rounded-xl border border-control bg-white px-4 py-3 outline-none focus:border-focus focus:ring-2 focus:ring-focus/20"
+            className="field"
           />
         </div>
       ))}
       {error && (
-        <p role="alert" className="text-sm font-semibold text-danger">
+        <p role="alert" className="text-sm font-bold text-danger">
           {error}
         </p>
       )}
       <button
         type="submit"
         disabled={state === "busy"}
-        className="w-full rounded-full bg-brand px-4 py-3 font-semibold text-white hover:bg-brand-deep disabled:opacity-60"
+        className="btn btn-primary w-full"
       >
         {state === "busy" ? "Menyimpan…" : "Simpan kata sandi"}
       </button>

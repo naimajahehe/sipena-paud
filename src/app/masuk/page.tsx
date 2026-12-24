@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { AuthLayout } from "@/components/AuthLayout";
+import { PasswordInput } from "@/components/PasswordInput";
 import { authClient } from "@/lib/auth-client";
 import { safeNextPath } from "@/lib/safe-path";
 
@@ -45,7 +46,7 @@ function SignInForm() {
 
   return (
     <AuthLayout>
-          <h1 className="text-4xl">
+          <h1 className="text-3xl leading-tight">
             Masuk ke Akun Anda
           </h1>
           <p className="mt-1.5 text-sm text-muted">
@@ -66,7 +67,7 @@ function SignInForm() {
             <div>
               <label
                 htmlFor="email"
-                className="mb-1.5 block text-sm font-semibold text-ink"
+                className="mb-1.5 block text-sm font-bold text-ink"
               >
                 Alamat Email
               </label>
@@ -80,7 +81,7 @@ function SignInForm() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="nama@satuanpaud.id"
-                  className="w-full rounded-xl border border-control bg-white py-3 pr-3.5 pl-10 text-sm outline-none transition focus:border-focus focus:ring-2 focus:ring-focus/20"
+                  className="field pl-10"
                 />
               </div>
             </div>
@@ -88,21 +89,20 @@ function SignInForm() {
             <div>
               <label
                 htmlFor="password"
-                className="mb-1.5 block text-sm font-semibold text-ink"
+                className="mb-1.5 block text-sm font-bold text-ink"
               >
                 Kata Sandi
               </label>
               <div className="relative">
-                <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-muted" />
-                <input
+                <Lock className="pointer-events-none absolute z-10 top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-muted" />
+                <PasswordInput
                   id="password"
-                  type="password"
                   required
                   autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Minimal 8 karakter"
-                  className="w-full rounded-xl border border-control bg-white py-3 pr-3.5 pl-10 text-sm outline-none transition focus:border-focus focus:ring-2 focus:ring-focus/20"
+                  className="field pl-10"
                 />
               </div>
             </div>
@@ -110,7 +110,7 @@ function SignInForm() {
             <button
               type="submit"
               disabled={loading}
-              className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand px-4 py-3 text-sm font-semibold text-white transition hover:bg-brand-deep disabled:opacity-60"
+              className="btn btn-primary mt-2 w-full"
             >
               {loading ? (
                 <>
@@ -129,7 +129,7 @@ function SignInForm() {
           <p className="mt-6 text-center text-sm">
             <Link
               href="/atur-ulang-sandi"
-              className="font-semibold text-brand underline underline-offset-4"
+              className="font-bold text-brand underline underline-offset-4"
             >
               Lupa kata sandi?
             </Link>
@@ -138,7 +138,7 @@ function SignInForm() {
             Belum memiliki akun?{" "}
             <Link
               href="/daftar"
-              className="font-semibold text-brand underline underline-offset-4 "
+              className="font-bold text-brand underline underline-offset-4 "
             >
               Daftar sebagai Evaluator
             </Link>

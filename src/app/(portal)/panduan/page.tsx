@@ -1,3 +1,5 @@
+import { SCORE_THEME } from "@/components/theme";
+import { DimensionIcon, PageHeader } from "@/components/ui";
 import {
   DIMENSIONS,
   MAX_TOTAL_SCORE,
@@ -10,18 +12,13 @@ import { QUALITY_CATEGORIES } from "@/lib/stats";
 export default function PanduanPage() {
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-4xl leading-tight">
-          Panduan Evaluasi Pembelajaran PAUD
-        </h1>
-        <p className="mt-1 text-sm text-muted">
-          Acuan pengisian instrumen {TOTAL_INDICATORS} indikator,
-          rubrik skor 1–4, dan interpretasi Kategori Mutu A–D.
-        </p>
-      </div>
+      <PageHeader
+        title="Panduan"
+        description={`Cara mengisi ${TOTAL_INDICATORS} indikator, arti skor 1–4, dan cara membaca kategori A–D.`}
+      />
 
       {/* Petunjuk Pengisian (sesuai DOCX) */}
-      <section className="rounded-3xl bg-white p-6">
+      <section className="card p-6">
         <h2 className="text-xl font-bold text-ink">
           Petunjuk Pengisian Instrumen
         </h2>
@@ -55,7 +52,7 @@ export default function PanduanPage() {
       </section>
 
       {/* Rubrik Skor 1-4 */}
-      <section className="rounded-3xl bg-white p-6">
+      <section className="card p-6">
         <h2 className="text-xl font-bold text-ink">
           Kriteria Skor Penilaian (Skala 1–4)
         </h2>
@@ -63,15 +60,17 @@ export default function PanduanPage() {
           {SCORE_SCALE.map((s) => (
             <div
               key={s.value}
-              className="rounded-xl border border-line bg-mist p-4"
+              className="rounded-xl border border-line p-4"
             >
-              <div className="flex items-center gap-2">
-                <span className="grid h-7 w-7 place-items-center rounded-lg bg-brand text-sm font-bold text-white">
+              <div className="flex items-center gap-3">
+                <span
+                  className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg text-xl font-extrabold ${SCORE_THEME[s.value].soft}`}
+                >
                   {s.value}
                 </span>
                 <strong className="text-sm text-ink">{s.label}</strong>
               </div>
-              <p className="mt-2 text-xs leading-relaxed text-muted">
+              <p className="mt-2 text-sm leading-relaxed text-muted">
                 {s.description}
               </p>
             </div>
@@ -80,7 +79,7 @@ export default function PanduanPage() {
       </section>
 
       {/* 4 Dimensi */}
-      <section className="rounded-3xl bg-white p-6">
+      <section className="card p-6">
         <h2 className="text-xl font-bold text-ink">
           Struktur 4 Dimensi ({TOTAL_INDICATORS} Indikator)
         </h2>
@@ -88,10 +87,11 @@ export default function PanduanPage() {
           {DIMENSIONS.map((dim) => (
             <div
               key={dim.id}
-              className="rounded-xl border border-line bg-mist p-4"
+              className="rounded-xl border border-line p-4"
             >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-base font-bold text-ink">
+              <div className="flex flex-wrap items-center gap-3">
+                <DimensionIcon index={dim.index} />
+                <h3 className="flex-1 text-base">
                   Dimensi {dim.index + 1}: {dim.name}
                 </h3>
                 <span
@@ -103,10 +103,10 @@ export default function PanduanPage() {
                   {dim.indicators.length * 4})
                 </span>
               </div>
-              <p className="mt-2 text-xs leading-relaxed text-muted">
+              <p className="mt-2 text-sm leading-relaxed text-muted">
                 <strong>Tujuan:</strong> {dim.objective}
               </p>
-              <p className="mt-1 text-xs text-muted">
+              <p className="mt-1 text-sm text-muted">
                 <strong>Sumber Bukti:</strong> {dim.evidenceSource}
               </p>
             </div>
@@ -115,15 +115,15 @@ export default function PanduanPage() {
       </section>
 
       {/* Rumus & Kategori Mutu */}
-      <section className="rounded-3xl bg-white p-6">
+      <section className="card p-6">
         <h2 className="text-xl font-bold text-ink">
           Perhitungan Persentase &amp; Kategori Status Mutu Program
         </h2>
-        <div className="mt-3 rounded-xl bg-soft p-4 text-sm font-semibold">
+        <div className="mt-3 rounded-xl bg-soft p-4 text-sm font-bold">
           Persentase Ketercapaian = (Total Skor Diperoleh ÷ {MAX_TOTAL_SCORE}) ×
           100%
         </div>
-        <p className="mt-2 text-xs text-muted">
+        <p className="mt-2 text-sm text-muted">
           Skor Maksimal Ideal = {TOTAL_INDICATORS} indikator × 4 ={" "}
           <strong>{MAX_TOTAL_SCORE}</strong>. Penentuan kategori menggunakan
           nilai persentase tanpa pembulatan: Kategori A (≥ 86%), Kategori B
@@ -141,14 +141,14 @@ export default function PanduanPage() {
                 {cat.rangeLabel}
               </div>
               <div className="mt-0.5 text-base font-bold">{cat.title}</div>
-              <p className="mt-1 text-xs opacity-90">{cat.description}</p>
+              <p className="mt-1 text-sm">{cat.description}</p>
             </div>
           ))}
         </div>
       </section>
 
       {/* Validasi Instrumen */}
-      <section className="rounded-3xl bg-white p-6">
+      <section className="card p-6">
         <h2 className="text-xl font-bold text-ink">
           Telaah Ahli dan Praktisi
         </h2>
@@ -167,7 +167,7 @@ export default function PanduanPage() {
               </div>
               <div className="mt-1 font-bold text-ink">{val.name}</div>
               <div className="text-xs text-muted">{val.institution}</div>
-              <p className="mt-2 text-xs text-muted">{val.result}</p>
+              <p className="mt-2 text-sm text-muted">{val.result}</p>
             </div>
           ))}
         </div>

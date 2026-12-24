@@ -1,35 +1,63 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: var(--font-jakarta), "Segoe UI", system-ui, sans-serif;
-  --font-display: var(--font-young-serif), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-nunito), "Segoe UI", system-ui, sans-serif;
 
   /* Teks kecil tetap terbaca di layar ponsel. */
   --text-xs: 0.8125rem;
   --text-xs--line-height: 1.5;
 
-  /* Satu warna utama (biru pulpen). Kuning hanya untuk aksen kecil dan
-     peringatan, merah hanya untuk kesalahan. */
-  --color-ink: #17203d;
-  --color-muted: #545d78;
-  --color-ground: #f6f8fd;
-  --color-mist: #f1f4fc;
-  --color-soft: #e4eaf9;
-  --color-soft-hover: #d3ddf5;
-  --color-line: #dce3f2;
-  --color-control: #a7b2d0;
+  --color-ink: #14251e;
+  --color-muted: #50625a;
+  --color-ground: #f3f7f5;
+  --color-mist: #f4f8f6;
+  --color-soft: #e4f0ea;
+  --color-soft-hover: #d3e6dc;
+  --color-line: #dde7e2;
+  --color-control: #80938a;
 
-  --color-brand: #2747b5;
-  --color-brand-deep: #1c358f;
-  --color-focus: #2747b5;
+  --color-brand: #0a7350;
+  --color-brand-deep: #075a3e;
+  --color-focus: #0a7350;
+  --color-side: #0c3b2d;
+  --color-side-soft: #185241;
+  --color-sky: #d8edff;
 
   --color-sun: #ffc53d;
   --color-sun-soft: #fff1cc;
   --color-sun-ink: #5f3f00;
 
-  --color-danger: #a3163a;
-  --color-danger-soft: #fdeaee;
-  --color-danger-line: #f8d0d9;
+  --color-danger: #b3261e;
+  --color-danger-soft: #fdebe9;
+  --color-danger-line: #f7cfcb;
+
+  /* Satu warna tetap untuk tiap dimensi, selalu ditemani ikon atau nama. */
+  --color-plan: #f47230;
+  --color-plan-soft: #ffe8db;
+  --color-plan-ink: #873307;
+  --color-act: #257de0;
+  --color-act-soft: #dfecfc;
+  --color-act-ink: #11498c;
+  --color-care: #ee7fac;
+  --color-care-soft: #fde4ee;
+  --color-care-ink: #8f1f52;
+  --color-result: #6a4ce2;
+  --color-result-soft: #e9e5fd;
+  --color-result-ink: #4429ab;
+
+  /* Skala mutu: skor 4-1 dan kategori A-D, selalu ditemani angka atau huruf. */
+  --color-q4: #1f9d5a;
+  --color-q4-soft: #d3f3df;
+  --color-q4-ink: #0b5430;
+  --color-q3: #8bb81f;
+  --color-q3-soft: #e9f5c4;
+  --color-q3-ink: #435600;
+  --color-q2: #f2a600;
+  --color-q2-soft: #ffedbd;
+  --color-q2-ink: #6b4700;
+  --color-q1: #e5484d;
+  --color-q1-soft: #ffdfdd;
+  --color-q1-ink: #93201f;
 }
 
 @layer base {
@@ -41,9 +69,10 @@
   }
 
   h1,
-  h2 {
-    font-family: var(--font-display);
-    font-synthesis: none;
+  h2,
+  h3 {
+    font-weight: 800;
+    letter-spacing: -0.01em;
     text-wrap: balance;
   }
 
@@ -57,6 +86,10 @@
     outline-offset: 2px;
   }
 
+  dialog::backdrop {
+    background: rgb(12 59 45 / 0.5);
+  }
+
   /* Mencegah iOS memperbesar layar saat kolom isian disentuh. */
   @media (max-width: 640px) {
     input,
@@ -67,9 +100,37 @@
   }
 }
 
-/* Angka memakai huruf teks agar "1" tidak terbaca seperti "I". */
+@layer components {
+  .card {
+    @apply rounded-2xl border border-line bg-white shadow-[0_1px_2px_rgb(20_37_30/0.04)];
+  }
+
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-sm {
+    @apply min-h-9 rounded-lg px-3 text-xs;
+  }
+  .btn-primary {
+    @apply bg-brand text-white hover:bg-brand-deep;
+  }
+  .btn-secondary {
+    @apply border border-line bg-white text-ink hover:border-control hover:bg-mist;
+  }
+  .btn-danger {
+    @apply bg-danger text-white hover:opacity-90;
+  }
+
+  .field {
+    @apply w-full rounded-xl border border-control bg-white px-4 py-3 text-sm outline-none transition focus:border-focus focus:ring-3 focus:ring-focus/20;
+  }
+
+  .dialog {
+    @apply m-auto! w-[min(28rem,calc(100vw-2rem))] rounded-2xl bg-white p-6 text-ink shadow-2xl;
+  }
+}
+
 .font-number {
-  font-family: var(--font-sans);
   font-weight: 800;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;

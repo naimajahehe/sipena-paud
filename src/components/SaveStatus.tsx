@@ -19,7 +19,7 @@ export function SaveStatus({
 }) {
   const { icon: Icon, label, className } = VIEW[status];
   return (
-    <span className="inline-flex items-center gap-2 text-sm font-semibold">
+    <span className="inline-flex items-center gap-2 text-sm font-bold">
       <span role="status" className={`inline-flex items-center gap-1.5 ${className}`}>
         <Icon
           aria-hidden="true"
@@ -31,7 +31,7 @@ export function SaveStatus({
         <button
           type="button"
           onClick={onRetry}
-          className="rounded-lg bg-danger px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90"
+          className="btn btn-sm btn-danger"
         >
           Coba lagi
         </button>

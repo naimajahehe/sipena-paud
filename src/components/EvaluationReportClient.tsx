@@ -12,6 +12,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import type { EvaluationEventRecord, EvaluationRecord } from "@/db/schema";
+import { usePortal } from "./PortalProvider";
+import { DIMENSION_THEME, SCORE_THEME } from "./theme";
+import { DimensionIcon } from "./ui";
 import { EvaluationHistory, ReopenEvaluation } from "./EvaluationHistory";
 import { DIMENSIONS, SCORE_SCALE } from "@/lib/instrument";
 import {
@@ -38,7 +41,7 @@ export function EvaluationReportClient({
     evaluation.recommendation || ""
   );
   const [savingPlan, setSavingPlan] = useState(false);
-  const [savedNotice, setSavedNotice] = useState("");
+  const { toast } = usePortal();
   const [reopening, setReopening] = useState(false);
 
   const summary = useMemo(
@@ -53,7 +56,6 @@ export function EvaluationReportClient({
 
   async function handleSaveRecommendation() {
     setSavingPlan(true);
-    setSavedNotice("");
     try {
       const res = await fetch(`/api/evaluations/${evaluation.id}`, {
         method: "PATCH",
@@ -61,13 +63,13 @@ export function EvaluationReportClient({
         body: JSON.stringify({ recommendation }),
       });
       if (res.ok) {
-        setSavedNotice("Rekomendasi berhasil disimpan.");
+        toast("Rekomendasi tersimpan.");
         router.refresh();
       } else {
-        setSavedNotice("Gagal menyimpan rekomendasi. Coba lagi.");
+        toast("Gagal menyimpan rekomendasi. Coba lagi.", "error");
       }
     } catch {
-      setSavedNotice("Koneksi terputus. Rekomendasi belum tersimpan, coba lagi.");
+      toast("Koneksi terputus. Rekomendasi belum tersimpan, coba lagi.", "error");
     } finally {
       setSavingPlan(false);
     }
@@ -112,7 +114,7 @@ export function EvaluationReportClient({
       <div className="no-print flex flex-wrap items-center justify-between gap-3">
         <Link
           href={backHref}
-          className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-ink hover:bg-mist"
+          className="btn btn-secondary"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Kembali</span>
@@ -122,7 +124,7 @@ export function EvaluationReportClient({
           {canEdit && evaluation.status !== "completed" && (
             <Link
               href={`/evaluasi/${evaluation.id}`}
-              className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-ink hover:bg-mist"
+              className="btn btn-secondary"
             >
               <Edit3 className="h-4 w-4" />
               <span>Edit Evaluasi</span>
@@ -132,7 +134,7 @@ export function EvaluationReportClient({
             <button
               type="button"
               onClick={() => setReopening(true)}
-              className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-ink hover:bg-mist"
+              className="btn btn-secondary"
             >
               <Edit3 className="h-4 w-4" />
               <span>Ubah evaluasi</span>
@@ -141,7 +143,7 @@ export function EvaluationReportClient({
           <button
             type="button"
             onClick={handleExportJson}
-            className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-ink hover:bg-mist"
+            className="btn btn-secondary"
           >
             <Download className="h-4 w-4" />
             <span>Unduh JSON</span>
@@ -150,7 +152,7 @@ export function EvaluationReportClient({
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-deep"
+              className="btn btn-primary"
             >
               <Printer className="h-4 w-4" />
               <span>Cetak / Simpan PDF</span>
@@ -172,7 +174,7 @@ export function EvaluationReportClient({
           {canEdit && (
             <Link
               href={`/evaluasi/${evaluation.id}`}
-              className="no-print mt-3 inline-flex rounded-full bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-deep"
+              className="btn btn-primary no-print mt-3"
             >
               Lanjutkan pengisian
             </Link>
@@ -185,7 +187,7 @@ export function EvaluationReportClient({
       )}
 
       {/* Report Header & Identity */}
-      <section className="print-card print-break-avoid rounded-3xl bg-white p-6 sm:p-8">
+      <section className="print-card print-break-avoid card p-6 sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-line pb-5">
           <div>
             <div className="text-xs font-bold text-muted">
@@ -193,7 +195,7 @@ export function EvaluationReportClient({
                 ? "Tilik · Laporan Resmi Evaluasi Pembelajaran PAUD"
                 : "Tilik · Draf Evaluasi Pembelajaran PAUD"}
             </div>
-            <h1 className="mt-1 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+            <h1 className="mt-1 text-2xl leading-tight sm:text-3xl">
               {evaluation.namaProgram || "Evaluasi Pembelajaran PAUD"}
             </h1>
             <p className="mt-1 text-sm font-medium text-muted">
@@ -203,7 +205,7 @@ export function EvaluationReportClient({
             </p>
           </div>
           <span
-            className={`inline-flex items-center rounded-xl border px-3.5 py-1.5 text-xs font-bold ${isFinal ? summary.category.badgeClass : "border-soft bg-soft text-muted"}`}
+            className={`inline-flex items-center rounded-xl border px-4 py-2 text-sm font-extrabold print:px-3 print:py-1 ${isFinal ? summary.category.badgeClass : "border-soft bg-soft text-muted"}`}
           >
             {isFinal ? summary.category.title : "Draf"}
           </span>
@@ -259,23 +261,23 @@ export function EvaluationReportClient({
           {/* 8 Identity Fields from DOCX */}
           <dl className="grid grid-cols-1 gap-x-4 gap-y-2.5 text-sm sm:grid-cols-2">
             <div>
-              <dt className="text-xs font-semibold text-muted">
+              <dt className="text-xs font-bold text-muted">
                 Nama Satuan PAUD
               </dt>
-              <dd className="font-semibold text-ink">
+              <dd className="font-bold text-ink">
                 {evaluation.satuanPaud || "—"}
               </dd>
             </div>
             <div>
-              <dt className="text-xs font-semibold text-muted">
+              <dt className="text-xs font-bold text-muted">
                 Program / Kegiatan
               </dt>
-              <dd className="font-semibold text-ink">
+              <dd className="font-bold text-ink">
                 {evaluation.namaProgram || "—"}
               </dd>
             </div>
             <div>
-              <dt className="text-xs font-semibold text-muted">
+              <dt className="text-xs font-bold text-muted">
                 Tema / Topik Pembelajaran
               </dt>
               <dd className="font-medium text-ink">
@@ -283,7 +285,7 @@ export function EvaluationReportClient({
               </dd>
             </div>
             <div>
-              <dt className="text-xs font-semibold text-muted">
+              <dt className="text-xs font-bold text-muted">
                 Nama Pendidik / Guru
               </dt>
               <dd className="font-medium text-ink">
@@ -291,7 +293,7 @@ export function EvaluationReportClient({
               </dd>
             </div>
             <div>
-              <dt className="text-xs font-semibold text-muted">
+              <dt className="text-xs font-bold text-muted">
                 Kelompok Usia / Kelas
               </dt>
               <dd className="font-medium text-ink">
@@ -299,7 +301,7 @@ export function EvaluationReportClient({
               </dd>
             </div>
             <div>
-              <dt className="text-xs font-semibold text-muted">
+              <dt className="text-xs font-bold text-muted">
                 Periode Pelaksanaan
               </dt>
               <dd className="font-medium text-ink">
@@ -307,13 +309,13 @@ export function EvaluationReportClient({
               </dd>
             </div>
             <div>
-              <dt className="text-xs font-semibold text-muted">
+              <dt className="text-xs font-bold text-muted">
                 Hari / Tanggal Evaluasi
               </dt>
               <dd className="font-medium text-ink">{formattedDate}</dd>
             </div>
             <div>
-              <dt className="text-xs font-semibold text-muted">
+              <dt className="text-xs font-bold text-muted">
                 Nama Evaluator
               </dt>
               <dd className="font-medium text-ink">
@@ -325,7 +327,7 @@ export function EvaluationReportClient({
       </section>
 
       {/* Rekapitulasi 4 Dimensi (sesuai format tabel DOCX) */}
-      <section className="print-card print-break-avoid rounded-3xl bg-white p-6">
+      <section className="print-card print-break-avoid card p-6">
         <h2 className="text-lg font-bold text-ink">
           Rekapitulasi Skor per Dimensi
         </h2>
@@ -356,8 +358,14 @@ export function EvaluationReportClient({
             <tbody>
               {summary.dimensions.map((dim) => (
                 <tr key={dim.id}>
-                  <td className="border border-line px-3 py-2 font-semibold">
-                    {dim.name}
+                  <td className="border border-line px-3 py-2 font-bold">
+                    <span className="flex items-center gap-2.5">
+                      <span
+                        aria-hidden="true"
+                        className={`h-3 w-3 shrink-0 rounded-sm ${DIMENSION_THEME[dim.index].fill}`}
+                      />
+                      {dim.name}
+                    </span>
                   </td>
                   <td className="border border-line px-3 py-2 text-center tabular-nums">
                     {dim.indicatorCount}
@@ -370,6 +378,12 @@ export function EvaluationReportClient({
                   </td>
                   <td className="border border-line px-3 py-2 text-center tabular-nums">
                     {formatDecimalId(dim.percentage, 2)}%
+                    <span aria-hidden="true" className="no-print mx-auto mt-1 block h-1.5 w-24 overflow-hidden rounded-full bg-soft">
+                      <span
+                        className={`block h-full ${DIMENSION_THEME[dim.index].fill}`}
+                        style={{ width: `${dim.percentage}%` }}
+                      />
+                    </span>
                   </td>
                   <td className="border border-line px-3 py-2 text-center text-xs font-bold">
                     {isFinal
@@ -420,7 +434,7 @@ export function EvaluationReportClient({
       </section>
 
       {/* Priority Improvement & Recommendation */}
-      <section className="print-card rounded-3xl bg-white p-6">
+      <section className="print-card card p-6">
         <h2 className="text-lg font-bold text-ink">
           Prioritas Perbaikan &amp; Rekomendasi Tindak Lanjut
         </h2>
@@ -444,7 +458,9 @@ export function EvaluationReportClient({
                   <strong>
                     {item.code} · {item.aspect} ({item.dimensionName})
                   </strong>
-                  <span className="rounded-md bg-soft-hover px-2 py-0.5 font-bold">
+                  <span
+                    className={`rounded-lg px-2.5 py-1 font-extrabold ${SCORE_THEME[item.score]?.soft}`}
+                  >
                     Skor {item.score}
                   </span>
                 </div>
@@ -481,14 +497,14 @@ export function EvaluationReportClient({
                 value={recommendation}
                 onChange={(e) => setRecommendation(e.target.value)}
                 placeholder="Tuliskan rekomendasi perbaikan, penanggung jawab, dan jadwal tindak lanjut..."
-                className="w-full rounded-xl border border-control bg-mist px-3.5 py-2.5 text-sm outline-none focus:border-focus focus:ring-2 focus:ring-focus/20"
+                className="field"
               />
               <div className="flex items-center gap-3">
                 <button
                   type="button"
                   onClick={handleSaveRecommendation}
                   disabled={savingPlan}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-xs font-semibold text-white hover:bg-brand-deep disabled:opacity-60"
+                  className="btn btn-primary"
                 >
                   {savingPlan ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -497,11 +513,6 @@ export function EvaluationReportClient({
                   )}
                   <span>Simpan Rekomendasi</span>
                 </button>
-                {savedNotice && (
-                  <span className="text-xs font-medium text-brand">
-                    {savedNotice}
-                  </span>
-                )}
               </div>
             </div>
           ) : null}
@@ -521,10 +532,11 @@ export function EvaluationReportClient({
         return (
           <section
             key={dim.id}
-            className="print-card rounded-3xl bg-white p-6"
+            className="print-card card p-6"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
-              <div>
+            <div className="flex items-center gap-3 border-b border-line pb-4 print:pb-2">
+              <DimensionIcon index={dim.index} className="h-11 w-11 print:hidden" />
+              <div className="flex-1">
                 <h2 className="text-lg font-bold text-ink">
                   Dimensi {dim.index + 1}: {dim.name}
                 </h2>
@@ -553,7 +565,9 @@ export function EvaluationReportClient({
                   <div key={ind.code} className="print-break-avoid py-3 text-sm">
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="min-w-0 flex-1">
-                        <span className="mr-2 inline-block rounded bg-soft px-1.5 py-0.5 text-xs font-bold text-brand">
+                        <span
+                          className={`mr-2 inline-block rounded px-1.5 py-0.5 text-xs font-bold ${DIMENSION_THEME[dim.index].soft}`}
+                        >
                           {ind.code}
                         </span>
                         <span className="font-bold text-ink">
@@ -569,7 +583,11 @@ export function EvaluationReportClient({
                         )}
                       </div>
                       <div className="shrink-0 text-right">
-                        <span className="inline-block rounded-lg bg-mist px-2.5 py-1 text-xs font-bold text-brand">
+                        <span
+                          className={`inline-block rounded-lg px-2.5 py-1 text-xs font-extrabold ${
+                            SCORE_THEME[score]?.soft ?? "bg-soft text-muted"
+                          }`}
+                        >
                           {score > 0 ? `Skor ${score}` : "Kosong"}
                         </span>
                         {scaleObj && (
@@ -589,20 +607,20 @@ export function EvaluationReportClient({
 
       {/* Signature Block (matching DOCX) */}
       {isFinal && (
-      <section className="print-card print-break-avoid rounded-3xl bg-white p-6">
+      <section className="print-card print-break-avoid card p-6">
         <div className="text-right text-xs text-muted">
           {evaluation.satuanPaud || "........................"}, {formattedDate}
         </div>
         <div className="mt-6 grid grid-cols-1 gap-8 text-center text-xs sm:grid-cols-3">
           <div>
-            <p className="font-semibold text-ink">Kepala Sekolah</p>
+            <p className="font-bold text-ink">Kepala Sekolah</p>
             <div className="h-16" />
             <p className="font-bold text-ink">
               {evaluation.namaKepalaSekolah || "........................................"}
             </p>
           </div>
           <div>
-            <p className="font-semibold text-ink">
+            <p className="font-bold text-ink">
               Pendidik / Guru Kelas
             </p>
             <div className="h-16" />
@@ -611,7 +629,7 @@ export function EvaluationReportClient({
             </p>
           </div>
           <div>
-            <p className="font-semibold text-ink">Evaluator</p>
+            <p className="font-bold text-ink">Evaluator</p>
             <div className="h-16" />
             <p className="font-bold text-ink">
               {evaluation.namaEvaluator || "........................................"}

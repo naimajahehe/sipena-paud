@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { EvaluationAction, EvaluationEventRecord } from "@/db/schema";
 
 const ACTION_LABEL: Record<EvaluationAction, string> = {
@@ -14,7 +14,7 @@ const ACTION_LABEL: Record<EvaluationAction, string> = {
 export function EvaluationHistory({ events }: { events: EvaluationEventRecord[] }) {
   if (events.length === 0) return null;
   return (
-    <section className="no-print rounded-3xl bg-white p-6">
+    <section className="no-print card p-6">
       <h2 className="text-xl">Riwayat perubahan</h2>
       <ol className="mt-3 divide-y divide-line text-sm">
         {events.map((event) => (
@@ -30,7 +30,7 @@ export function EvaluationHistory({ events }: { events: EvaluationEventRecord[] 
               })}
             </time>
             <div>
-              <p className="font-semibold">
+              <p className="font-bold">
                 {ACTION_LABEL[event.action]} oleh {event.actorName}
               </p>
               {event.detail && <p className="text-muted">{event.detail}</p>}
@@ -44,6 +44,8 @@ export function EvaluationHistory({ events }: { events: EvaluationEventRecord[] 
 
 export function ReopenEvaluation({ id, onCancel }: { id: string; onCancel: () => void }) {
   const router = useRouter();
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
+  useEffect(() => dialogRef.current?.showModal(), []);
   const [reason, setReason] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -72,13 +74,14 @@ export function ReopenEvaluation({ id, onCancel }: { id: string; onCancel: () =>
   }
 
   return (
-    <form onSubmit={handleSubmit} className="no-print rounded-3xl bg-white p-6">
-      <h2 className="text-xl">Buka kembali untuk diubah</h2>
+    <dialog ref={dialogRef} onClose={onCancel} aria-labelledby="reopen-title" className="dialog no-print">
+    <form onSubmit={handleSubmit}>
+      <h2 id="reopen-title" className="text-xl">Buka kembali untuk diubah</h2>
       <p className="mt-2 text-sm text-muted">
         Laporan kembali menjadi draf sampai Anda menyelesaikannya lagi. Alasan ini
         tercatat di riwayat perubahan.
       </p>
-      <label htmlFor="reopen-reason" className="mb-1.5 mt-4 block text-sm font-semibold">
+      <label htmlFor="reopen-reason" className="mb-1.5 mt-4 block text-sm font-bold">
         Alasan
       </label>
       <textarea
@@ -90,29 +93,26 @@ export function ReopenEvaluation({ id, onCancel }: { id: string; onCancel: () =>
         value={reason}
         onChange={(e) => setReason(e.target.value)}
         placeholder="Contoh: skor P03 salah dimasukkan"
-        className="w-full rounded-xl border border-control bg-white px-4 py-3 text-sm outline-none focus:border-focus focus:ring-2 focus:ring-focus/20"
+        className="field"
       />
       {error && (
-        <p role="alert" className="mt-2 text-sm font-semibold text-danger">
+        <p role="alert" className="mt-2 text-sm font-bold text-danger">
           {error}
         </p>
       )}
-      <div className="mt-3 flex gap-2">
-        <button
-          type="submit"
-          disabled={busy}
-          className="rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-deep disabled:opacity-60"
-        >
-          {busy ? "Membuka…" : "Buka kembali"}
-        </button>
+      <div className="mt-5 flex justify-end gap-2">
         <button
           type="button"
-          onClick={onCancel}
-          className="rounded-full bg-soft px-5 py-2.5 text-sm font-semibold hover:bg-soft-hover"
+          onClick={() => dialogRef.current?.close()}
+          className="btn btn-secondary"
         >
           Batal
         </button>
+        <button type="submit" disabled={busy} className="btn btn-primary">
+          {busy ? "Membuka…" : "Buka kembali"}
+        </button>
       </div>
     </form>
+    </dialog>
   );
 }

@@ -12,6 +12,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AuthLayout } from "@/components/AuthLayout";
+import { PasswordInput } from "@/components/PasswordInput";
 import { authClient } from "@/lib/auth-client";
 
 export default function DaftarPage() {
@@ -66,7 +67,7 @@ export default function DaftarPage() {
 
   return (
     <AuthLayout>
-          <h1 className="text-4xl">
+          <h1 className="text-3xl leading-tight">
             Daftar Akun Baru
           </h1>
           <p className="mt-1.5 text-sm text-muted">
@@ -87,7 +88,7 @@ export default function DaftarPage() {
             <div>
               <label
                 htmlFor="name"
-                className="mb-1 block text-sm font-semibold text-ink"
+                className="mb-1 block text-sm font-bold text-ink"
               >
                 Nama Lengkap Evaluator
               </label>
@@ -100,7 +101,7 @@ export default function DaftarPage() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Contoh: Wahida, S.Pd."
-                  className="w-full rounded-xl border border-control bg-white py-3 pr-3.5 pl-10 text-sm outline-none transition focus:border-focus focus:ring-2 focus:ring-focus/20"
+                  className="field pl-10"
                 />
               </div>
             </div>
@@ -108,7 +109,7 @@ export default function DaftarPage() {
             <div>
               <label
                 htmlFor="institution"
-                className="mb-1 block text-sm font-semibold text-ink"
+                className="mb-1 block text-sm font-bold text-ink"
               >
                 Satuan PAUD / Instansi{" "}
                 <span className="font-normal text-muted">(opsional)</span>
@@ -121,7 +122,7 @@ export default function DaftarPage() {
                   value={institution}
                   onChange={(e) => setInstitution(e.target.value)}
                   placeholder="Contoh: TK Amal Fauzan / Unismuh Makassar"
-                  className="w-full rounded-xl border border-control bg-white py-3 pr-3.5 pl-10 text-sm outline-none transition focus:border-focus focus:ring-2 focus:ring-focus/20"
+                  className="field pl-10"
                 />
               </div>
             </div>
@@ -129,7 +130,7 @@ export default function DaftarPage() {
             <div>
               <label
                 htmlFor="email"
-                className="mb-1 block text-sm font-semibold text-ink"
+                className="mb-1 block text-sm font-bold text-ink"
               >
                 Alamat Email
               </label>
@@ -143,7 +144,7 @@ export default function DaftarPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="nama@satuanpaud.id"
-                  className="w-full rounded-xl border border-control bg-white py-3 pr-3.5 pl-10 text-sm outline-none transition focus:border-focus focus:ring-2 focus:ring-focus/20"
+                  className="field pl-10"
                 />
               </div>
             </div>
@@ -152,42 +153,40 @@ export default function DaftarPage() {
               <div>
                 <label
                   htmlFor="password"
-                  className="mb-1 block text-sm font-semibold text-ink"
+                  className="mb-1 block text-sm font-bold text-ink"
                 >
                   Kata Sandi
                 </label>
                 <div className="relative">
-                  <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-muted" />
-                  <input
+                  <Lock className="pointer-events-none absolute z-10 top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-muted" />
+                  <PasswordInput
                     id="password"
-                    type="password"
                     required
                     minLength={8}
                     autoComplete="new-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Min. 8 karakter"
-                    className="w-full rounded-xl border border-control bg-white py-3 pr-3 pl-10 text-sm outline-none transition focus:border-focus focus:ring-2 focus:ring-focus/20"
+                    className="field pl-10"
                   />
                 </div>
               </div>
               <div>
                 <label
                   htmlFor="confirmPassword"
-                  className="mb-1 block text-sm font-semibold text-ink"
+                  className="mb-1 block text-sm font-bold text-ink"
                 >
                   Ulangi Sandi
                 </label>
-                <input
+                <PasswordInput
                   id="confirmPassword"
-                  type="password"
                   required
                   minLength={8}
                   autoComplete="new-password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Ulangi kata sandi"
-                  className="w-full rounded-xl border border-control bg-white px-3.5 py-3 text-sm outline-none transition focus:border-focus focus:ring-2 focus:ring-focus/20"
+                  className="field"
                 />
               </div>
             </div>
@@ -195,7 +194,7 @@ export default function DaftarPage() {
             <button
               type="submit"
               disabled={loading}
-              className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand px-4 py-3 text-sm font-semibold text-white transition hover:bg-brand-deep disabled:opacity-60"
+              className="btn btn-primary mt-2 w-full"
             >
               {loading ? (
                 <>
@@ -215,7 +214,7 @@ export default function DaftarPage() {
             Sudah punya akun?{" "}
             <Link
               href="/masuk"
-              className="font-semibold text-brand underline underline-offset-4 "
+              className="font-bold text-brand underline underline-offset-4 "
             >
               Masuk di sini
             </Link>

@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { PasswordInput } from "@/components/PasswordInput";
 
 export function ClaimAdminForm() {
   const router = useRouter();
@@ -34,27 +35,26 @@ export function ClaimAdminForm() {
 
   return (
     <form onSubmit={handleSubmit} className="mt-6">
-      <label htmlFor="setup-code" className="mb-1.5 block text-sm font-semibold">
+      <label htmlFor="setup-code" className="mb-1.5 block text-sm font-bold">
         Kode aktivasi
       </label>
-      <input
+      <PasswordInput
         id="setup-code"
-        type="password"
         required
         autoComplete="off"
         value={code}
         onChange={(e) => setCode(e.target.value)}
-        className="w-full rounded-xl border border-control bg-white px-4 py-3 outline-none focus:border-focus focus:ring-2 focus:ring-focus/20"
+        className="field"
       />
       {error && (
-        <p role="alert" className="mt-3 text-sm font-semibold text-danger">
+        <p role="alert" className="mt-3 text-sm font-bold text-danger">
           {error}
         </p>
       )}
       <button
         type="submit"
         disabled={busy}
-        className="mt-5 w-full rounded-full bg-brand px-4 py-3 font-semibold text-white hover:bg-brand-deep disabled:opacity-60"
+        className="btn btn-primary mt-5 w-full"
       >
         {busy ? "Memeriksa…" : "Aktifkan"}
       </button>

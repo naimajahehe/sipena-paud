@@ -17,7 +17,7 @@ export default async function AturUlangSandiPage({
     <AuthLayout>
       {typeof token === "string" && token ? (
         <>
-          <h1 className="text-4xl">Buat kata sandi baru</h1>
+          <h1 className="text-3xl leading-tight">Buat kata sandi baru</h1>
           <p className="mt-3 text-muted">
             Setelah disimpan, semua perangkat yang memakai akun ini perlu masuk
             lagi.
@@ -26,14 +26,14 @@ export default async function AturUlangSandiPage({
         </>
       ) : (
         <>
-          <h1 className="text-4xl">Lupa kata sandi</h1>
+          <h1 className="text-3xl leading-tight">Lupa kata sandi</h1>
           <p className="mt-3 leading-relaxed text-muted">
             Hubungi Admin aplikasi ini dan minta tautan atur ulang sandi. Tautannya
             berlaku 24 jam dan hanya bisa dipakai sekali.
           </p>
           <Link
             href="/masuk"
-            className="mt-6 inline-block rounded-full bg-brand px-6 py-3 font-semibold text-white hover:bg-brand-deep"
+            className="btn btn-primary mt-6"
           >
             Kembali ke halaman masuk
           </Link>

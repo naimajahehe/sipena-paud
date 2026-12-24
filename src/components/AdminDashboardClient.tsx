@@ -2,13 +2,15 @@
 
 import {
   Building2,
+  ChartNoAxesColumn,
   Download,
   FileCheck2,
   Search,
-  Shield,
   Trash2,
   Users,
 } from "lucide-react";
+import { usePortal } from "@/components/PortalProvider";
+import { DimensionBars, PageHeader, StatCard } from "@/components/ui";
 import Form from "next/form";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -19,7 +21,7 @@ import type {
   AdminStats,
 } from "@/lib/admin-evaluations";
 import { discardAutosave, evaluationQueueKey } from "@/lib/autosave";
-import { DIMENSIONS, TOTAL_INDICATORS } from "@/lib/instrument";
+import { TOTAL_INDICATORS } from "@/lib/instrument";
 import {
   formatDateId,
   formatDecimalId,
@@ -34,6 +36,9 @@ export interface AdminUserItem {
   institution: string;
   evaluationCount: number;
 }
+
+const CATEGORY_CODES = ["A", "B", "C", "D"] as const;
+const CATEGORY_FILL = { A: "bg-q4", B: "bg-q3", C: "bg-q2", D: "bg-q1" };
 
 interface Props {
   currentUserId: string;
@@ -66,22 +71,32 @@ export function AdminDashboardClient({
   users,
 }: Props) {
   const router = useRouter();
+  const { confirm, toast } = usePortal();
   const [busyId, setBusyId] = useState<string | null>(null);
   const [resetLink, setResetLink] = useState<{ userId: string; url: string } | null>(null);
   const [copied, setCopied] = useState(false);
 
   async function handleDeleteEvaluation(id: string) {
-    if (!confirm("Hapus evaluasi ini secara permanen dari sistem?")) return;
+    const ok = await confirm({
+      title: "Hapus evaluasi?",
+      message: "Skor, catatan, dan riwayatnya akan hilang permanen.",
+      confirmLabel: "Hapus",
+      danger: true,
+    });
+    if (!ok) return;
     setBusyId(id);
     try {
       const res = await fetch(`/api/evaluations/${id}`, { method: "DELETE" });
       if (res.ok) {
         discardAutosave(evaluationQueueKey(id));
+        toast("Evaluasi dihapus.");
         router.refresh();
       } else {
         const data = await res.json();
-        alert(data?.error || "Gagal menghapus evaluasi.");
+        toast(data?.error || "Gagal menghapus evaluasi.", "error");
       }
+    } catch {
+      toast("Koneksi terputus. Evaluasi belum dihapus.", "error");
     } finally {
       setBusyId(null);
     }
@@ -89,15 +104,16 @@ export function AdminDashboardClient({
 
   async function handleToggleRole(u: AdminUserItem) {
     const nextRole = u.role === "admin" ? "evaluator" : "admin";
-    if (
-      !confirm(
-        `Ubah peran "${u.name}" (${u.email}) menjadi ${
-          nextRole === "admin" ? "Admin" : "Evaluator"
-        }?`
-      )
-    ) {
-      return;
-    }
+    const nextLabel = nextRole === "admin" ? "Admin" : "Evaluator";
+    const ok = await confirm({
+      title: `Jadikan ${nextLabel}?`,
+      message:
+        nextRole === "admin"
+          ? `${u.name} (${u.email}) akan bisa melihat semua evaluasi dan mengelola akun.`
+          : `${u.name} (${u.email}) hanya akan melihat evaluasinya sendiri.`,
+      confirmLabel: `Jadikan ${nextLabel}`,
+    });
+    if (!ok) return;
     setBusyId(u.id);
     try {
       const res = await fetch("/api/admin/users", {
@@ -107,10 +123,13 @@ export function AdminDashboardClient({
       });
       const data = await res.json();
       if (!res.ok) {
-        alert(data?.error || "Gagal mengubah peran.");
+        toast(data?.error || "Gagal mengubah peran.", "error");
         return;
       }
+      toast(`${u.name} sekarang ${nextLabel}.`);
       router.refresh();
+    } catch {
+      toast("Koneksi terputus. Peran belum diubah.", "error");
     } finally {
       setBusyId(null);
     }
@@ -126,153 +145,98 @@ export function AdminDashboardClient({
       });
       const data = await res.json().catch(() => null);
       if (!res.ok || !data?.path) {
-        alert(data?.error || "Gagal membuat tautan. Coba lagi.");
+        toast(data?.error || "Gagal membuat tautan. Coba lagi.", "error");
         return;
       }
       setCopied(false);
       setResetLink({ userId: u.id, url: `${window.location.origin}${data.path}` });
     } catch {
-      alert("Koneksi terputus. Coba lagi.");
+      toast("Koneksi terputus. Coba lagi.", "error");
     } finally {
       setBusyId(null);
     }
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="mt-0.5 text-4xl leading-tight">
-            Rekap Seluruh Satuan PAUD
-          </h1>
-          <p className="text-sm text-muted">
-            Pantau hasil evaluasi dari semua evaluator terdaftar, ekspor rekap
-            CSV, dan kelola hak akses pengguna.
-          </p>
-        </div>
-
-        <a
-          href="/api/admin/export"
-          className="inline-flex items-center gap-2 rounded-full bg-brand px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-deep"
-        >
-          <Download className="h-4 w-4" />
-          <span>Unduh Rekap CSV</span>
+    <div className="space-y-5">
+      <PageHeader
+        title="Rekap Admin"
+        description="Hasil evaluasi dari semua evaluator dan pengelolaan akun."
+      >
+        <a href="/api/admin/export" className="btn btn-primary">
+          <Download aria-hidden="true" className="h-4 w-4" />
+          Unduh rekap CSV
         </a>
+      </PageHeader>
+
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+        <StatCard
+          icon={FileCheck2}
+          tone="bg-q4-soft text-q4-ink"
+          label="Evaluasi selesai"
+          value={stats.completed}
+          hint={`${stats.total - stats.completed} masih draf`}
+        />
+        <StatCard
+          icon={Building2}
+          tone="bg-plan-soft text-plan-ink"
+          label="Satuan PAUD"
+          value={stats.institutions}
+          hint="Nama lembaga berbeda"
+        />
+        <StatCard
+          icon={ChartNoAxesColumn}
+          tone="bg-result-soft text-result-ink"
+          label="Rata-rata capaian"
+          value={stats.completed > 0 ? `${formatDecimalId(stats.average, 1)}%` : "–"}
+          hint="Dari evaluasi selesai"
+        />
+        <StatCard
+          icon={Users}
+          tone="bg-act-soft text-act-ink"
+          label="Akun"
+          value={stats.accounts.total}
+          hint={`${stats.accounts.admins} Admin, ${stats.accounts.total - stats.accounts.admins} Evaluator`}
+        />
       </div>
 
-      {/* KPI Cards */}
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <div className="rounded-3xl bg-white p-5">
-          <div className="flex items-center justify-between text-xs font-semibold text-muted">
-            <span>Evaluasi Selesai</span>
-            <FileCheck2 className="h-4 w-4 text-brand" />
-          </div>
-          <div className="font-number mt-2 text-4xl text-ink">
-            {stats.completed}
-          </div>
-          <div className="mt-1 text-xs text-muted">
-            dari {stats.total} total ({stats.total - stats.completed} draf)
-          </div>
-        </div>
-
-        <div className="rounded-3xl bg-white p-5">
-          <div className="flex items-center justify-between text-xs font-semibold text-muted">
-            <span>Satuan PAUD Terdata</span>
-            <Building2 className="h-4 w-4 text-muted" />
-          </div>
-          <div className="font-number mt-2 text-4xl text-ink">
-            {stats.institutions}
-          </div>
-          <div className="mt-1 text-xs text-muted">
-            Lembaga PAUD unik
-          </div>
-        </div>
-
-        <div className="rounded-3xl bg-white p-5">
-          <div className="flex items-center justify-between text-xs font-semibold text-muted">
-            <span>Rata-rata Ketercapaian</span>
-            <Shield className="h-4 w-4 text-muted" />
-          </div>
-          <div className="font-number mt-2 text-4xl text-brand">
-            {formatDecimalId(stats.average, 1)}%
-          </div>
-          <div className="mt-1 text-xs text-muted">
-            Dari seluruh evaluasi selesai
-          </div>
-        </div>
-
-        <div className="rounded-3xl bg-white p-5">
-          <div className="flex items-center justify-between text-xs font-semibold text-muted">
-            <span>Akun Terdaftar</span>
-            <Users className="h-4 w-4 text-muted" />
-          </div>
-          <div className="font-number mt-2 text-4xl text-ink">
-            {stats.accounts.total}
-          </div>
-          <div className="mt-1 text-xs text-muted">
-            {stats.accounts.admins} Admin ·{" "}
-            {stats.accounts.total - stats.accounts.admins} Evaluator
-          </div>
-        </div>
-      </div>
-
-      {/* Category Distribution + Dimension Averages */}
       <div className="grid gap-5 lg:grid-cols-2">
-        <section className="rounded-3xl bg-white p-5">
-          <h2 className="text-base font-bold text-ink">
-            Distribusi Status Mutu (Evaluasi Selesai)
-          </h2>
-          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {(["A", "B", "C", "D"] as const).map((code) => {
-              const cat = QUALITY_CATEGORIES[code];
-              return (
-                <div
-                  key={code}
-                  className={`rounded-xl bg-mist p-3 text-center`}
-                >
-                  <div className="text-2xl font-extrabold tabular-nums">
-                    {stats.categories[code]}
-                  </div>
-                  <div className="text-xs font-bold">Kategori {code}</div>
-                  <div className="text-xs opacity-80">{cat.rangeLabel}</div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        <section className="rounded-3xl bg-white p-5">
-          <h2 className="text-base font-bold text-ink">
-            Rata-rata Capaian per Dimensi
-          </h2>
-          <div className="mt-4 space-y-3">
-            {DIMENSIONS.map((dim) => (
+        <section className="card p-5 sm:p-6">
+          <h2 className="text-lg">Kategori mutu</h2>
+          <p className="text-sm text-muted">{stats.completed} evaluasi selesai</p>
+          <div aria-hidden="true" className="mt-5 flex h-6 gap-0.5 overflow-hidden rounded bg-white">
+            {stats.completed === 0 && <div className="flex-1 bg-soft" />}
+            {CATEGORY_CODES.filter((code) => stats.categories[code] > 0).map((code) => (
               <div
-                key={dim.id}
-                className="grid grid-cols-[120px_1fr_54px] items-center gap-3 text-xs sm:text-sm"
-              >
-                <span className="truncate font-medium text-muted">
-                  {dim.shortName}
-                </span>
-                <div className="h-2.5 overflow-hidden rounded-full bg-soft">
-                  <div
-                    className="h-full rounded-full bg-brand"
-                    style={{ width: `${stats.dimensions[dim.index]}%` }}
-                  />
-                </div>
-                <b className="text-right tabular-nums text-ink">
-                  {formatDecimalId(stats.dimensions[dim.index], 1)}%
-                </b>
-              </div>
+                key={code}
+                title={`Kategori ${code}: ${stats.categories[code]}`}
+                className={CATEGORY_FILL[code]}
+                style={{ flexGrow: stats.categories[code] }}
+              />
             ))}
           </div>
+          <ul className="mt-4 divide-y divide-line">
+            {CATEGORY_CODES.map((code) => (
+              <li key={code} className="flex items-center gap-3 py-2">
+                <span aria-hidden="true" className={`h-3 w-3 rounded-sm ${CATEGORY_FILL[code]}`} />
+                <span className="font-bold">Kategori {code}</span>
+                <span className="text-sm text-muted">{QUALITY_CATEGORIES[code].rangeLabel}</span>
+                <span className="font-number ml-auto">{stats.categories[code]}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="card p-5 sm:p-6">
+          <h2 className="text-lg">Rata-rata per dimensi</h2>
+          <p className="mb-5 text-sm text-muted">Dari semua evaluasi selesai</p>
+          <DimensionBars values={stats.dimensions} />
         </section>
       </div>
 
-      {/* Tabs */}
-      <nav aria-label="Bagian Admin" className="flex gap-2">
+      <nav aria-label="Bagian Admin" className="flex w-fit max-w-full rounded-xl bg-soft p-1">
         {[
-          { href: "/admin", label: `Rekap Evaluasi (${stats.total})`, active: !!evaluations },
+          { href: "/admin", label: `Semua evaluasi (${stats.total})`, active: !!evaluations },
           {
             href: "/admin?tab=akun",
             label: `Manajemen Akun (${stats.accounts.total})`,
@@ -284,8 +248,8 @@ export function AdminDashboardClient({
             href={tab.href}
             scroll={false}
             aria-current={tab.active ? "page" : undefined}
-            className={`rounded-full px-4 py-2 text-sm font-semibold ${
-              tab.active ? "bg-brand text-white" : "bg-soft hover:bg-soft-hover"
+            className={`grid min-h-10 place-items-center rounded-lg px-4 text-center text-sm font-bold ${
+              tab.active ? "bg-white shadow-sm" : "text-muted hover:text-ink"
             }`}
           >
             {tab.label}
@@ -294,7 +258,7 @@ export function AdminDashboardClient({
       </nav>
 
       {evaluations ? (
-        <section className="rounded-3xl bg-white p-5">
+        <section className="card p-5">
           <Form
             key={adminHref(evaluations.filters, 1)}
             action="/admin"
@@ -309,7 +273,7 @@ export function AdminDashboardClient({
                 aria-label="Cari evaluasi"
                 defaultValue={evaluations.filters.q}
                 placeholder="Cari satuan PAUD, program, atau nama evaluator..."
-                className="w-full rounded-xl border border-control bg-mist py-2 pr-3.5 pl-10 text-sm outline-none focus:border-focus"
+                className="field py-2.5 pl-10"
               />
             </div>
             <select
@@ -317,7 +281,7 @@ export function AdminDashboardClient({
               aria-label="Filter status"
               defaultValue={evaluations.filters.status}
               onChange={(e) => e.currentTarget.form?.requestSubmit()}
-              className="rounded-xl border border-control bg-white px-3 py-2 text-sm"
+              className="field w-auto flex-1 py-2.5 sm:flex-none"
             >
               <option value="all">Semua status</option>
               <option value="completed">Selesai</option>
@@ -328,7 +292,7 @@ export function AdminDashboardClient({
               aria-label="Filter kategori"
               defaultValue={evaluations.filters.category}
               onChange={(e) => e.currentTarget.form?.requestSubmit()}
-              className="rounded-xl border border-control bg-white px-3 py-2 text-sm"
+              className="field w-auto flex-1 py-2.5 sm:flex-none"
             >
               <option value="all">Semua kategori</option>
               {(["A", "B", "C", "D"] as const).map((code) => (
@@ -339,7 +303,7 @@ export function AdminDashboardClient({
             </select>
             <button
               type="submit"
-              className="rounded-full bg-soft px-4 py-2 text-sm font-semibold hover:bg-soft-hover"
+              className="btn btn-secondary"
             >
               Cari
             </button>
@@ -351,7 +315,7 @@ export function AdminDashboardClient({
             </p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full border-collapse text-left text-sm">
+              <table className="w-full min-w-3xl border-collapse text-left text-sm">
                 <thead>
                   <tr className="border-b border-line bg-mist text-xs text-muted">
                     <th className="px-3 py-2.5">Satuan PAUD &amp; Program</th>
@@ -380,7 +344,7 @@ export function AdminDashboardClient({
                           </div>
                         </td>
                         <td className="px-3 py-3 text-xs">
-                          <div className="font-semibold text-ink">
+                          <div className="font-bold text-ink">
                             {ev.namaEvaluator || ev.ownerName || "—"}
                           </div>
                           <div className="text-muted">{ev.ownerEmail}</div>
@@ -401,7 +365,7 @@ export function AdminDashboardClient({
                             <span
                               className={`inline-block rounded-lg border px-2 py-0.5 text-xs font-bold ${cat.badgeClass}`}
                             >
-                              Kat. {cat.code}
+                              Kategori {cat.code}
                             </span>
                           ) : (
                             <span className="inline-block rounded-lg bg-soft px-2 py-0.5 text-xs font-bold text-muted">
@@ -413,7 +377,7 @@ export function AdminDashboardClient({
                           <div className="inline-flex items-center gap-1.5">
                             <Link
                               href={`/evaluasi/${ev.id}/laporan?from=admin`}
-                              className="rounded-full bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-deep"
+                              className="btn btn-sm btn-primary"
                             >
                               Laporan
                             </Link>
@@ -421,10 +385,11 @@ export function AdminDashboardClient({
                               type="button"
                               disabled={busyId === ev.id}
                               onClick={() => handleDeleteEvaluation(ev.id)}
-                              className="rounded-full bg-danger-soft p-1.5 text-danger hover:bg-danger-line disabled:opacity-50"
+                              className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-danger-soft hover:text-danger disabled:opacity-50"
                               title="Hapus evaluasi"
+                              aria-label={`Hapus ${ev.namaProgram || "evaluasi tanpa nama"}`}
                             >
-                              <Trash2 className="h-3.5 w-3.5" />
+                              <Trash2 aria-hidden="true" className="h-4 w-4" />
                             </button>
                           </div>
                         </td>
@@ -459,10 +424,10 @@ export function AdminDashboardClient({
           )}
         </section>
       ) : (
-        <section className="rounded-3xl bg-white p-5">
+        <section className="card p-5">
           {resetLink && (
             <div role="status" className="mb-4 rounded-2xl bg-soft p-4 text-sm">
-              <p className="font-semibold">
+              <p className="font-bold">
                 Tautan sandi baru untuk{" "}
                 {users.find((u) => u.id === resetLink.userId)?.name}
               </p>
@@ -482,10 +447,10 @@ export function AdminDashboardClient({
                   onClick={() =>
                     navigator.clipboard.writeText(resetLink.url).then(
                       () => setCopied(true),
-                      () => alert("Salin tautan secara manual dari kolom di samping.")
+                      () => toast("Salin tautan secara manual dari kolom di samping.", "error")
                     )
                   }
-                  className="rounded-full bg-brand px-4 py-2 font-semibold text-white hover:bg-brand-deep"
+                  className="btn btn-primary"
                 >
                   {copied ? "Tersalin" : "Salin"}
                 </button>
@@ -493,7 +458,7 @@ export function AdminDashboardClient({
             </div>
           )}
           <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left text-sm">
+            <table className="w-full min-w-3xl border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-line bg-mist text-xs text-muted">
                   <th className="px-3 py-2.5">Nama &amp; Email</th>
@@ -527,8 +492,8 @@ export function AdminDashboardClient({
                       <span
                         className={`inline-block rounded-lg px-2.5 py-0.5 text-xs font-bold ${
                           u.role === "admin"
-                            ? "bg-ink text-white"
-                            : "bg-soft text-brand"
+                            ? "bg-result-soft text-result-ink"
+                            : "bg-act-soft text-act-ink"
                         }`}
                       >
                         {u.role === "admin" ? "Admin" : "Evaluator"}
@@ -539,7 +504,7 @@ export function AdminDashboardClient({
                         type="button"
                         disabled={busyId === u.id}
                         onClick={() => handleResetLink(u)}
-                        className="mr-1.5 rounded-full bg-soft px-3 py-1.5 text-xs font-semibold hover:bg-soft-hover disabled:opacity-50"
+                        className="btn btn-sm btn-secondary mr-1.5"
                       >
                         Atur ulang sandi
                       </button>
@@ -547,7 +512,7 @@ export function AdminDashboardClient({
                         type="button"
                         disabled={busyId === u.id}
                         onClick={() => handleToggleRole(u)}
-                        className="rounded-full bg-soft px-3 py-1.5 text-xs font-semibold text-ink hover:bg-soft-hover disabled:opacity-50"
+                        className="btn btn-sm btn-secondary"
                       >
                         {u.role === "admin"
                           ? "Ubah ke Evaluator"
@@ -579,7 +544,7 @@ function PageLink({
     <Link
       href={href}
       scroll={false}
-      className="rounded-full bg-soft px-4 py-2 font-semibold hover:bg-soft-hover"
+      className="btn btn-secondary"
     >
       {label}
     </Link>

@@ -22,7 +22,7 @@ export const QUALITY_CATEGORIES: Record<CategoryCode, QualityCategory> = {
     title: "Kategori A (Sangat Baik / Mandiri)",
     shortLabel: "Sangat Baik / Mandiri",
     rangeLabel: "86% – 100%",
-    badgeClass: "bg-brand text-white border-brand",
+    badgeClass: "bg-q4-soft text-q4-ink border-q4-soft",
     description:
       "Program pembelajaran berjalan sangat sistematis, efektif, holistik, dan dapat menjadi praktik baik rujukan.",
   },
@@ -31,7 +31,7 @@ export const QUALITY_CATEGORIES: Record<CategoryCode, QualityCategory> = {
     title: "Kategori B (Baik / Berkembang)",
     shortLabel: "Baik / Berkembang",
     rangeLabel: "71% – < 86%",
-    badgeClass: "bg-soft-hover text-ink border-soft-hover",
+    badgeClass: "bg-q3-soft text-q3-ink border-q3-soft",
     description:
       "Program pembelajaran berjalan baik dan konsisten pada sebagian besar indikator, dengan beberapa ruang penguatan.",
   },
@@ -40,7 +40,7 @@ export const QUALITY_CATEGORIES: Record<CategoryCode, QualityCategory> = {
     title: "Kategori C (Cukup / Rintisan)",
     shortLabel: "Cukup / Rintisan",
     rangeLabel: "56% – < 71%",
-    badgeClass: "bg-soft text-ink border-soft",
+    badgeClass: "bg-q2-soft text-q2-ink border-q2-soft",
     description:
       "Program pembelajaran sudah berjalan namun masih memerlukan perbaikan terarah pada beberapa dimensi.",
   },
@@ -49,7 +49,7 @@ export const QUALITY_CATEGORIES: Record<CategoryCode, QualityCategory> = {
     title: "Kategori D (Perlu Pendampingan Khusus)",
     shortLabel: "Perlu Pendampingan Khusus",
     rangeLabel: "< 56%",
-    badgeClass: "bg-sun-soft text-sun-ink border-sun-soft",
+    badgeClass: "bg-q1-soft text-q1-ink border-q1-soft",
     description:
       "Program pembelajaran memerlukan pendampingan intensif dan perbaikan menyeluruh sejak perencanaan hingga evaluasi.",
   },
