@@ -92,7 +92,7 @@ function startPosition(form: EvaluationForm): Position {
   return (started && firstMissing(form)) || { step: 0, item: 0 };
 }
 
-const AUTO_NEXT_KEY = "sipena:lanjut-otomatis";
+const AUTO_NEXT_KEY = "tilik:lanjut-otomatis";
 const inputClass =
   "w-full rounded-xl border border-control bg-white px-4 py-3 text-base outline-none transition focus:border-focus focus:ring-2 focus:ring-focus/25";
 
@@ -272,15 +272,14 @@ export function EvaluationWizard({ initialData }: Props) {
     identity.namaProgram.trim().length > 0;
 
   const steps = [
-    { label: "Identitas", short: "Data", done: 1, total: 1, color: "var(--color-ink)" },
+    { label: "Identitas", short: "Data", done: 1, total: 1 },
     ...DIMENSIONS.map((dim) => ({
       label: dim.shortName,
       short: dim.codePrefix,
       done: summary.dimensions[dim.index].answeredCount,
       total: dim.indicators.length,
-      color: dim.color,
     })),
-    { label: "Tinjau", short: "Tinjau", done: 0, total: 1, color: "var(--color-ink)" },
+    { label: "Tinjau", short: "Tinjau", done: 0, total: 1 },
   ];
   steps[0].done =
     identity.satuanPaud.trim() && identity.namaProgram.trim() ? 1 : 0;
@@ -290,13 +289,7 @@ export function EvaluationWizard({ initialData }: Props) {
 
   return (
     <div
-      className="flex min-h-dvh flex-col transition-colors duration-300"
-      style={{
-        backgroundColor: activeDim
-          ? `color-mix(in srgb, ${activeDim.color} 13%, white)`
-          : "color-mix(in srgb, var(--color-sky) 45%, white)",
-      }}
-    >
+      className="flex min-h-dvh flex-col bg-soft">
       <header className="sticky top-0 z-20 bg-white shadow-[0_1px_0_var(--color-line)]">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-3 py-2.5 sm:px-6">
           <button
@@ -333,10 +326,9 @@ export function EvaluationWizard({ initialData }: Props) {
                 >
                   <span className="block h-2 overflow-hidden rounded-full bg-soft">
                     <span
-                      className="block h-full rounded-full transition-[width] duration-300"
+                      className="block h-full rounded-full bg-brand transition-[width] duration-300"
                       style={{
                         width: `${(entry.done / entry.total) * 100}%`,
-                        backgroundColor: entry.color,
                       }}
                     />
                   </span>
@@ -448,8 +440,7 @@ export function EvaluationWizard({ initialData }: Props) {
                     className="mt-4 overflow-hidden rounded-3xl bg-white lg:grid lg:grid-cols-[1fr_1.25fr]"
                   >
                     <div
-                      className="p-5 sm:p-8 lg:p-10"
-                      style={{ backgroundColor: activeDim.color, color: activeDim.onColor }}
+                      className="bg-brand p-5 text-white sm:p-8 lg:p-10"
                     >
                       <p className="text-sm font-semibold">
                         {activeIndicator.code}, {activeIndicator.aspect}
@@ -478,13 +469,8 @@ export function EvaluationWizard({ initialData }: Props) {
                               aria-pressed={selected}
                               onClick={() => chooseScore(activeIndicator.code, option.value)}
                               className={`flex w-full items-center gap-4 rounded-2xl px-4 py-3 text-left transition ${
-                                selected ? "" : "bg-mist hover:bg-soft"
+                                selected ? "bg-brand text-white" : "bg-mist hover:bg-soft"
                               }`}
-                              style={
-                                selected
-                                  ? { backgroundColor: activeDim.color, color: activeDim.onColor }
-                                  : undefined
-                              }
                             >
                               <span className="font-number w-7 shrink-0 text-center text-3xl leading-none">
                                 {option.value}
@@ -572,13 +558,8 @@ export function EvaluationWizard({ initialData }: Props) {
                               title={option.shortLabel}
                               onClick={() => setIndicatorScore(ind.code, option.value)}
                               className={`font-number h-12 rounded-xl text-xl ${
-                                selected ? "" : "bg-mist hover:bg-soft"
+                                selected ? "bg-brand text-white" : "bg-mist hover:bg-soft"
                               }`}
-                              style={
-                                selected
-                                  ? { backgroundColor: activeDim.color, color: activeDim.onColor }
-                                  : undefined
-                              }
                             >
                               {option.value}
                             </button>
@@ -630,7 +611,7 @@ export function EvaluationWizard({ initialData }: Props) {
                         setView("fokus");
                         goTo(missing);
                       }}
-                      className="rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white hover:bg-leaf"
+                      className="rounded-full bg-brand px-5 py-3 text-sm font-semibold text-white hover:bg-brand-deep"
                     >
                       Isi indikator yang kosong
                     </button>
@@ -671,13 +652,8 @@ export function EvaluationWizard({ initialData }: Props) {
                                 goTo({ step: dim.index + 1, item: idx });
                               }}
                               className={`rounded-xl px-1 py-1.5 text-center ${
-                                scored ? "" : "border-2 border-dashed border-control text-muted"
+                                scored ? "bg-brand text-white" : "border-2 border-dashed border-control text-muted"
                               }`}
-                              style={
-                                scored
-                                  ? { backgroundColor: dim.color, color: dim.onColor }
-                                  : undefined
-                              }
                             >
                               <span className="block text-xs font-semibold">{ind.code}</span>
                               <span className="font-number block text-lg leading-tight">
@@ -814,10 +790,7 @@ function IndicatorMap({
           onClick={() => onSelect(idx)}
           className={`min-w-13 flex-1 shrink-0 rounded-xl px-2 py-1.5 text-center ${
             idx === current ? "ring-3 ring-ink" : ""
-          } ${cell.filled ? "" : "bg-white text-muted"}`}
-          style={
-            cell.filled ? { backgroundColor: dim.color, color: dim.onColor } : undefined
-          }
+          } ${cell.filled ? "bg-brand text-white" : "bg-white text-muted"}`}
         >
           <span className="block text-xs font-semibold">{cell.label}</span>
           <span className="block text-base font-bold leading-tight">{cell.value}</span>

@@ -1,10 +1,9 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import {
-  SipenaHeroIllustration,
-  SipenaHills,
-  SipenaLogoMark,
-} from "@/components/SipenaLogo";
+  BlocksIllustration,
+  LogoMark,
+} from "@/components/BrandArt";
 import {
   DIMENSIONS,
   MAX_TOTAL_SCORE,
@@ -36,16 +35,16 @@ export default async function LandingPage() {
 
   return (
     <div>
-      <section className="relative isolate overflow-hidden bg-sky">
+      <section className="relative isolate overflow-hidden bg-soft">
         <header className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-5 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5">
-            <SipenaLogoMark className="h-10 w-10" />
-            <span className="font-display text-2xl">SIPENA</span>
+            <LogoMark className="h-10 w-10" />
+            <span className="font-display text-2xl">Tilik</span>
           </Link>
           {user ? (
             <Link
               href="/beranda"
-              className="rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-white hover:bg-leaf"
+              className="rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-deep"
             >
               Buka portal
             </Link>
@@ -79,12 +78,11 @@ export default async function LandingPage() {
               </Link>
             </div>
           </div>
-          <SipenaHeroIllustration className="relative z-10 -mb-px w-full max-w-[680px] justify-self-center lg:justify-self-end" />
+          <BlocksIllustration className="relative z-10 -mb-px w-full max-w-[680px] justify-self-center lg:justify-self-end" />
         </div>
-        <SipenaHills className="absolute inset-x-0 bottom-0 -z-10 h-24 w-full sm:h-36" />
       </section>
 
-      <section className="bg-[#204f43] text-white">
+      <section className="bg-brand text-white">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:py-20">
           <h2 className="max-w-2xl text-3xl leading-tight sm:text-4xl">
             Tiga langkah dari kelas ke laporan
@@ -92,7 +90,7 @@ export default async function LandingPage() {
           <ol className="mt-10 grid gap-8 md:grid-cols-3 md:gap-10">
             {STEPS.map((step, i) => (
               <li key={step.title}>
-                <span className="font-number text-5xl text-sun">{i + 1}</span>
+                <span className="font-number text-5xl">{i + 1}</span>
                 <h3 className="mt-3 text-xl font-bold">{step.title}</h3>
                 <p className="mt-2 leading-relaxed text-white/85">{step.text}</p>
               </li>
@@ -111,25 +109,28 @@ export default async function LandingPage() {
             sumber bukti sendiri.
           </p>
         </div>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="mx-auto max-w-6xl px-4 sm:px-6">
           {DIMENSIONS.map((dim) => (
-            <article
+            <li
               key={dim.id}
-              className="flex flex-col px-6 py-10 lg:px-8"
-              style={{ backgroundColor: dim.color, color: dim.onColor }}
+              className="grid gap-x-8 gap-y-2 border-t border-line py-7 sm:grid-cols-[5rem_1fr] lg:grid-cols-[5rem_18rem_1fr]"
             >
-              <div className="font-number text-7xl leading-none">
+              <span className="font-number text-5xl leading-none text-brand">
                 {dim.indicators.length}
+              </span>
+              <div>
+                <h3 className="text-xl font-bold">{dim.name}</h3>
+                <p className="mt-1 text-sm text-muted">
+                  Indikator {dim.indicators[0].code} sampai{" "}
+                  {dim.indicators[dim.indicators.length - 1].code}
+                </p>
               </div>
-              <div className="mt-1 text-sm font-semibold">
-                indikator, {dim.indicators[0].code} sampai{" "}
-                {dim.indicators[dim.indicators.length - 1].code}
-              </div>
-              <h3 className="mt-8 text-xl font-bold lg:min-h-14">{dim.name}</h3>
-              <p className="mt-2 text-sm leading-relaxed">{dim.objective}</p>
-            </article>
+              <p className="leading-relaxed text-muted sm:col-start-2 lg:col-start-3">
+                {dim.objective}
+              </p>
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
 
       <section className="mx-auto grid max-w-6xl gap-12 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:py-20">
@@ -155,9 +156,9 @@ export default async function LandingPage() {
             {Object.values(QUALITY_CATEGORIES).map((cat) => (
               <li
                 key={cat.code}
-                className={`flex items-center gap-4 rounded-2xl px-5 py-3.5 ${cat.badgeClass}`}
+                className="flex items-center gap-4 rounded-2xl bg-soft px-5 py-3.5"
               >
-                <span className="font-display w-9 text-4xl leading-none">{cat.code}</span>
+                <span className="font-display w-9 text-4xl leading-none text-brand">{cat.code}</span>
                 <span className="font-semibold">{cat.shortLabel}</span>
                 <span className="ml-auto shrink-0 text-sm tabular-nums">
                   {cat.rangeLabel}
@@ -172,8 +173,8 @@ export default async function LandingPage() {
         </div>
       </section>
 
-      <footer className="bg-ink py-8 text-center text-sm text-white/85">
-        SIPENA, Sistem Evaluasi Pembelajaran PAUD
+      <footer className="border-t border-line bg-white py-8 text-center text-sm text-muted">
+        Tilik, Sistem Evaluasi Pembelajaran PAUD
       </footer>
     </div>
   );

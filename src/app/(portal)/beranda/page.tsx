@@ -2,7 +2,7 @@ import { ArrowRight } from "lucide-react";
 import { desc, eq } from "drizzle-orm";
 import Link from "next/link";
 import { NewEvaluationButton } from "@/components/NewEvaluationButton";
-import { SipenaHeroIllustration } from "@/components/SipenaLogo";
+import { BlocksIllustration } from "@/components/BrandArt";
 import { getDb } from "@/db";
 import { evaluations } from "@/db/schema";
 import { TOTAL_INDICATORS } from "@/lib/instrument";
@@ -37,8 +37,8 @@ export default async function BerandaPage() {
 
   return (
     <div className="space-y-8">
-      <section className="grid items-end gap-4 sm:grid-cols-[1.2fr_1fr]">
-        <div className="sm:pb-12">
+      <section className="relative -mt-7 grid items-end gap-4 pt-8 before:absolute before:inset-y-0 before:left-1/2 before:-z-10 before:w-screen before:-translate-x-1/2 before:bg-soft sm:grid-cols-[1.2fr_1fr] lg:-mt-10">
+        <div className="sm:pb-12 sm:pt-4">
           <p className="text-sm font-semibold">{todayLabel}</p>
           <h1 className="mt-2 text-4xl leading-[1.08] sm:text-5xl">
             Selamat datang, {user.name}
@@ -47,13 +47,13 @@ export default async function BerandaPage() {
             <NewEvaluationButton label="Mulai evaluasi baru" variant="hero" />
           </div>
         </div>
-        <SipenaHeroIllustration className="mx-auto w-full max-w-[330px] sm:max-w-[440px]" />
+        <BlocksIllustration className="mx-auto w-full max-w-[330px] sm:max-w-[440px]" />
       </section>
 
       {latestDraft && (
         <Link
           href={`/evaluasi/${latestDraft.id}`}
-          className="group block rounded-3xl bg-sun p-6 text-[#3b2600] transition hover:bg-[#ffc757] sm:p-8"
+          className="group block rounded-3xl bg-brand p-6 text-white transition hover:bg-brand-deep sm:p-8"
         >
           <div className="flex items-center justify-between gap-4">
             <div className="min-w-0">
@@ -63,14 +63,14 @@ export default async function BerandaPage() {
               </h2>
               {latestDraft.satuanPaud && <p className="mt-1">{latestDraft.satuanPaud}</p>}
             </div>
-            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-[#3b2600] text-white transition group-hover:translate-x-1">
+            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-white text-brand transition group-hover:translate-x-1">
               <ArrowRight aria-hidden="true" className="h-6 w-6" />
             </span>
           </div>
           <div className="mt-5 flex items-center gap-4">
-            <div className="h-3 flex-1 overflow-hidden rounded-full bg-white/60">
+            <div className="h-3 flex-1 overflow-hidden rounded-full bg-white/25">
               <div
-                className="h-full rounded-full bg-[#3b2600]"
+                className="h-full rounded-full bg-sun"
                 style={{ width: `${(latestDraft.answeredCount / TOTAL_INDICATORS) * 100}%` }}
               />
             </div>
@@ -108,8 +108,8 @@ export default async function BerandaPage() {
                   </div>
                   <div className="mt-1.5 h-4 overflow-hidden rounded-full bg-soft">
                     <div
-                      className="h-full rounded-full"
-                      style={{ width: `${dim.percentage}%`, backgroundColor: dim.color }}
+                      className="h-full rounded-full bg-brand"
+                      style={{ width: `${dim.percentage}%` }}
                     />
                   </div>
                 </div>
@@ -117,7 +117,7 @@ export default async function BerandaPage() {
             </div>
             <Link
               href={`/evaluasi/${latestCompleted.id}/laporan`}
-              className="mt-7 inline-flex items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white hover:bg-leaf"
+              className="mt-7 inline-flex items-center gap-2 rounded-full bg-brand px-5 py-3 text-sm font-semibold text-white hover:bg-brand-deep"
             >
               Buka laporan
               <ArrowRight aria-hidden="true" className="h-4 w-4" />
@@ -155,7 +155,7 @@ export default async function BerandaPage() {
                       className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl ${
                         done
                           ? `font-display text-xl ${computeEvaluationSummary(ev.scores).category.badgeClass}`
-                          : "bg-sun-soft text-sm font-bold text-sun-ink"
+                          : "bg-soft text-sm font-bold text-muted"
                       }`}
                     >
                       {done ? ev.categoryCode : "Draf"}

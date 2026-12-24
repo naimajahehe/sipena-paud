@@ -95,8 +95,7 @@ export default function PanduanPage() {
                   Dimensi {dim.index + 1}: {dim.name}
                 </h3>
                 <span
-                  className="rounded-lg px-2.5 py-0.5 text-xs font-bold"
-                  style={{ backgroundColor: dim.color, color: dim.onColor }}
+                  className="rounded-lg bg-soft-hover px-2.5 py-0.5 text-xs font-bold"
                 >
                   {dim.indicators[0].code}–
                   {dim.indicators[dim.indicators.length - 1].code} ·{" "}
@@ -120,7 +119,7 @@ export default function PanduanPage() {
         <h2 className="text-xl font-bold text-ink">
           Perhitungan Persentase &amp; Kategori Status Mutu Program
         </h2>
-        <div className="mt-3 rounded-xl border-l-4 border-sun bg-sun-soft p-4 text-sm font-semibold text-sun-ink">
+        <div className="mt-3 rounded-xl bg-soft p-4 text-sm font-semibold">
           Persentase Ketercapaian = (Total Skor Diperoleh ÷ {MAX_TOTAL_SCORE}) ×
           100%
         </div>
@@ -159,7 +158,7 @@ export default function PanduanPage() {
               key={val.name}
               className="rounded-xl border border-line bg-mist p-4 text-sm"
             >
-              <div className="text-xs font-bold text-leaf">
+              <div className="text-xs font-bold text-brand">
                 {val.role} · {val.date}
               </div>
               <div className="mt-1 font-bold text-ink">{val.name}</div>

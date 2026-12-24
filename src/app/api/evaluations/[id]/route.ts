@@ -154,17 +154,17 @@ export async function PATCH(
       .where(eq(evaluations.id, id))
       .returning();
 
-    metric("sipena.evaluations.updated", 1, {
+    metric("tilik.evaluations.updated", 1, {
       outcome: "success",
       status: updated.status,
     });
     return NextResponse.json({ item: updated });
   } catch (error) {
     console.error("PATCH /api/evaluations/[id] error:", error);
-    metric("sipena.evaluations.updated", 1, { outcome: "error" });
+    metric("tilik.evaluations.updated", 1, { outcome: "error" });
     return NextResponse.json({ error: "Gagal menyimpan perubahan evaluasi." }, { status: 500 });
   } finally {
-    metric("sipena.evaluations.duration_ms", performance.now() - startedAt, { method: "PATCH" });
+    metric("tilik.evaluations.duration_ms", performance.now() - startedAt, { method: "PATCH" });
   }
 }
 
@@ -195,13 +195,13 @@ export async function DELETE(
     }
 
     await db.delete(evaluations).where(eq(evaluations.id, id));
-    metric("sipena.evaluations.deleted", 1, { outcome: "success" });
+    metric("tilik.evaluations.deleted", 1, { outcome: "success" });
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("DELETE /api/evaluations/[id] error:", error);
-    metric("sipena.evaluations.deleted", 1, { outcome: "error" });
+    metric("tilik.evaluations.deleted", 1, { outcome: "error" });
     return NextResponse.json({ error: "Gagal menghapus evaluasi." }, { status: 500 });
   } finally {
-    metric("sipena.evaluations.duration_ms", performance.now() - startedAt, { method: "DELETE" });
+    metric("tilik.evaluations.duration_ms", performance.now() - startedAt, { method: "DELETE" });
   }
 }

@@ -78,7 +78,7 @@ export function HistoryClient({ initialItems }: Props) {
 
   function handleBackupAll() {
     const payload = {
-      version: "SIPENA-38-CLOUD-1",
+      version: "TILIK-38-CLOUD-1",
       exportedAt: new Date().toISOString(),
       evaluations: items,
     };
@@ -88,7 +88,7 @@ export function HistoryClient({ initialItems }: Props) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `SIPENA-Cadangan-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `Tilik-Cadangan-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1500);
   }
@@ -105,7 +105,7 @@ export function HistoryClient({ initialItems }: Props) {
           ? [raw.evaluation]
           : null;
       if (!list || list.length === 0) {
-        alert("Format file cadangan SIPENA tidak valid.");
+        alert("Format file cadangan Tilik tidak valid.");
         return;
       }
       if (
@@ -241,7 +241,7 @@ export function HistoryClient({ initialItems }: Props) {
                 <div className="flex min-w-0 flex-1 items-center gap-4">
                   <div
                     className={`grid h-20 w-20 shrink-0 place-content-center rounded-2xl text-center ${
-                      item.status === "completed" ? cat.badgeClass : "bg-sun-soft text-sun-ink"
+                      item.status === "completed" ? cat.badgeClass : "bg-soft text-muted"
                     }`}
                   >
                     <span className={`text-3xl leading-none ${item.status === "completed" ? "font-display" : "font-number"}`}>
@@ -275,7 +275,7 @@ export function HistoryClient({ initialItems }: Props) {
                         ? `/evaluasi/${item.id}/laporan`
                         : `/evaluasi/${item.id}`
                     }
-                    className="flex-1 rounded-full bg-ink px-5 py-3 text-center text-sm font-semibold text-white hover:bg-leaf sm:flex-none"
+                    className="flex-1 rounded-full bg-brand px-5 py-3 text-center text-sm font-semibold text-white hover:bg-brand-deep sm:flex-none"
                   >
                     {item.status === "completed" ? "Buka laporan" : "Lanjutkan"}
                   </Link>

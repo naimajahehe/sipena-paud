@@ -88,12 +88,12 @@ export default function DaftarPage() {
           </p>
 
           {isFirstAccount && (
-            <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-950">
-              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+            <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-sun-soft bg-sun-soft p-3.5 text-xs text-sun-ink">
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-sun-ink" />
               <div>
                 <strong>Pengaturan Awal:</strong> Belum ada akun terdaftar. Akun
                 pertama yang Anda daftarkan akan otomatis menjadi{" "}
-                <strong>Admin SIPENA</strong> (dapat melihat rekap seluruh
+                <strong>Admin Tilik</strong> (dapat melihat rekap seluruh
                 lembaga dan mengelola peran akun lain).
               </div>
             </div>
@@ -102,7 +102,7 @@ export default function DaftarPage() {
           {error && (
             <div
               role="alert"
-              className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+              className="mt-4 rounded-xl border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger"
             >
               {error}
             </div>
@@ -240,7 +240,7 @@ export default function DaftarPage() {
             Sudah punya akun?{" "}
             <Link
               href="/masuk"
-              className="font-semibold text-leaf underline underline-offset-4 hover:text-leaf"
+              className="font-semibold text-brand underline underline-offset-4 "
             >
               Masuk di sini
             </Link>

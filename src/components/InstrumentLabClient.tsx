@@ -317,7 +317,7 @@ export function InstrumentLabClient({
     );
     const a = document.createElement("a");
     a.href = url;
-    a.download = `SIPENA-${isSimulation ? "simulasi-" : ""}${
+    a.download = `Tilik-${isSimulation ? "simulasi-" : ""}${
       isV ? "Aiken" : "Kappa"
     }-${withResults ? "hasil" : "skor"}-38.csv`;
     a.click();
@@ -450,7 +450,7 @@ export function InstrumentLabClient({
           {/* Aiken's V Card */}
           <section className="flex flex-col rounded-3xl bg-white p-6">
             <div className="flex items-center justify-between gap-2">
-              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-soft font-display text-3xl text-leaf">
+              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-soft font-display text-3xl text-brand">
                 V
               </span>
               <span className="rounded-lg bg-mist px-2.5 py-1 text-xs font-semibold text-muted">
@@ -460,7 +460,7 @@ export function InstrumentLabClient({
             <h2 className="mt-4 text-xl font-bold text-ink">
               Validitas Isi
             </h2>
-            <p className="text-sm font-semibold text-leaf">
+            <p className="text-sm font-semibold text-brand">
               Aiken&apos;s V &amp; Koreksi Holm ({savedAiken.raterCount} ahli)
             </p>
             <p className="mt-2 text-sm text-muted">
@@ -490,17 +490,17 @@ export function InstrumentLabClient({
           {/* Kappa Card */}
           <section className="flex flex-col rounded-3xl bg-white p-6">
             <div className="flex items-center justify-between gap-2">
-              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-sun-soft font-display text-3xl text-sun-ink">
+              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-soft font-display text-3xl text-brand">
                 κ
               </span>
-              <span className="rounded-lg bg-sun-soft px-2.5 py-1 text-xs font-semibold text-sun-ink">
+              <span className="rounded-lg bg-soft px-2.5 py-1 text-xs font-semibold text-muted">
                 {kappaComplete} / {TOTAL_INDICATORS} indikator lengkap
               </span>
             </div>
             <h2 className="mt-4 text-xl font-bold text-ink">
               Kesepakatan Evaluator
             </h2>
-            <p className="text-sm font-semibold text-sun-ink">
+            <p className="text-sm font-semibold text-brand">
               Kappa Cohen Berbobot Linear (2 Evaluator)
             </p>
             <p className="mt-2 text-sm text-muted">
@@ -542,7 +542,7 @@ export function InstrumentLabClient({
           <p className="mt-2">
             Untuk mengisi bersama tim ahli, unduh lembar skor CSV kosong lalu
             bagikan kepada masing-masing penilai, gabungkan kolom skornya, dan
-            impor kembali ke SIPENA. Untuk dokumentasi skripsi/jurnal, klik{" "}
+            impor kembali ke Tilik. Untuk dokumentasi skripsi/jurnal, klik{" "}
             <strong>Cetak / Simpan PDF</strong> atau{" "}
             <strong>Unduh Hasil CSV</strong>.
           </p>
@@ -556,7 +556,7 @@ export function InstrumentLabClient({
               href="https://doi.org/10.1177/0013164485451012"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-leaf underline"
+              className="text-brand underline"
             >
               Three Coefficients for Analyzing the Reliability and Validity of
               Ratings
@@ -569,7 +569,7 @@ export function InstrumentLabClient({
               href="https://www.jstor.org/stable/4615733"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-leaf underline"
+              className="text-brand underline"
             >
               A Simple Sequentially Rejective Multiple Test Procedure
             </a>
@@ -581,7 +581,7 @@ export function InstrumentLabClient({
               href="https://doi.org/10.1037/h0026256"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-leaf underline"
+              className="text-brand underline"
             >
               Weighted kappa: Nominal scale agreement with provision for scaled
               disagreement or partial credit
@@ -595,7 +595,7 @@ export function InstrumentLabClient({
               href="https://doi.org/10.1007/s00357-021-09386-5"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-leaf underline"
+              className="text-brand underline"
             >
               A Comparison of Reliability Coefficients for Ordinal Rating Scales
             </a>
@@ -620,7 +620,7 @@ export function InstrumentLabClient({
         <button
           type="button"
           onClick={() => setView("hub")}
-          className="inline-flex items-center gap-1.5 rounded-full bg-soft px-4 py-2 text-sm font-semibold text-ink hover:bg-soft-hover"
+          className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-ink hover:bg-mist"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Uji Instrumen</span>
@@ -633,7 +633,7 @@ export function InstrumentLabClient({
           <button
             type="button"
             onClick={() => openMode(view, !isSimulation)}
-            className="rounded-full bg-soft px-3.5 py-2 text-xs font-semibold text-ink hover:bg-soft-hover"
+            className="rounded-full bg-white px-3.5 py-2 text-xs font-semibold text-ink hover:bg-mist"
           >
             {isSimulation ? "Buka Data Saya" : "Lihat Simulasi"}
           </button>
@@ -659,7 +659,7 @@ export function InstrumentLabClient({
       {!isSimulation && activeSave.error && (
         <p
           role="alert"
-          className="no-print rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+          className="no-print rounded-xl border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger"
         >
           {activeSave.error}
         </p>
@@ -669,14 +669,14 @@ export function InstrumentLabClient({
       <section
         className={`print-card rounded-2xl border p-6 ${
           isSimulation
-            ? "border-sun bg-sun-soft"
+            ? "border-sun-soft bg-sun-soft"
             : "border-line bg-white"
         }`}
       >
         <div className="text-xs font-bold text-muted">
           {isSimulation
             ? "Data Simulasi · Perubahan Tidak Disimpan ke Cloud"
-            : "SIPENA · Lembar Kerja Uji Instrumen (38 Indikator)"}
+            : "Tilik · Lembar Kerja Uji Instrumen (38 Indikator)"}
         </div>
         <h1 className="mt-1 text-2xl font-bold text-ink">
           {isV ? "Validitas Isi — Aiken's V" : "Kesepakatan Evaluator — Kappa Linear"}
@@ -772,7 +772,7 @@ export function InstrumentLabClient({
           </summary>
           <p className="mt-2 text-muted">
             Tempel {TOTAL_INDICATORS} baris × {activeLab.raterCount} kolom angka
-            (1–4) tanpa judul, atau tempel langsung isi file CSV SIPENA.
+            (1–4) tanpa judul, atau tempel langsung isi file CSV Tilik.
           </p>
           <textarea
             rows={4}
@@ -853,7 +853,7 @@ export function InstrumentLabClient({
           <span
             className={`rounded-lg px-2.5 py-1 text-xs font-bold ${
               completedRows === TOTAL_INDICATORS
-                ? "bg-soft text-leaf"
+                ? "bg-soft text-brand"
                 : "bg-sun-soft text-sun-ink"
             }`}
           >
@@ -896,7 +896,7 @@ export function InstrumentLabClient({
             </div>
 
             {holmFeasibility !== "reachable" && (
-              <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-sun-ink">
+              <p className="rounded-xl border border-sun-soft bg-sun-soft p-3 text-xs text-sun-ink">
                 {holmFeasibility === "impossible"
                   ? `Dengan ${activeLab.raterCount} ahli, skor maksimum pun belum dapat melewati ambang pertama koreksi Holm untuk ${TOTAL_INDICATORS} uji. Gunakan nilai V dan alasan ahli sebagai bukti deskriptif.`
                   : `Dengan ${activeLab.raterCount} ahli, koreksi Holm untuk ${TOTAL_INDICATORS} uji sangat ketat: harus ada indikator yang diberi skor 4 oleh semua ahli agar hasilnya bisa signifikan. Sertakan nilai V dan alasan ahli sebagai pendukung.`}
@@ -1025,7 +1025,7 @@ export function InstrumentLabClient({
 
       {/* Sticky Filter Shelf */}
       <div className="no-print sticky top-[4.75rem] z-10 flex flex-wrap items-center justify-between gap-2 rounded-3xl bg-white/95 px-4 py-2.5 shadow-sm backdrop-blur">
-        <strong className="text-xs text-leaf">
+        <strong className="text-xs text-brand">
           {completedRows} / {TOTAL_INDICATORS} lengkap
         </strong>
         <div className="flex flex-wrap items-center gap-2">
@@ -1105,7 +1105,7 @@ export function InstrumentLabClient({
                             handleCellChange(rowIdx, colIdx, e.target.value)
                           }
                           aria-label={`${ind.code} ${isV ? `Ahli ${colIdx + 1}` : colIdx === 0 ? "A" : "B"}`}
-                          className="mt-1 h-10 w-10 rounded-lg border border-control bg-mist text-center text-base font-bold text-leaf outline-none focus:border-focus focus:ring-2 focus:ring-focus/25"
+                          className="mt-1 h-10 w-10 rounded-lg border border-control bg-mist text-center text-base font-bold text-brand outline-none focus:border-focus focus:ring-2 focus:ring-focus/25"
                         />
                       </label>
                     ))}
@@ -1128,11 +1128,11 @@ export function InstrumentLabClient({
                       )
                     ) : isValidScore(rowValues[0]) && isValidScore(rowValues[1]) ? (
                       rowValues[0] === rowValues[1] ? (
-                        <span className="text-emerald-700 font-medium">
+                        <span className="text-brand font-medium">
                           Skor sama
                         </span>
                       ) : (
-                        <span className="text-amber-800 font-medium">
+                        <span className="text-sun-ink font-medium">
                           Selisih {Math.abs(rowValues[0] - rowValues[1])}
                         </span>
                       )

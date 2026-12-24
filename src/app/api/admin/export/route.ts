@@ -88,13 +88,13 @@ export async function GET() {
     }),
   ];
 
-  metric("sipena.admin.exported", 1, { outcome: "success" });
+  metric("tilik.admin.exported", 1, { outcome: "success" });
   const dateStr = new Date().toISOString().slice(0, 10);
   return new NextResponse(`\uFEFF${lines.join("\r\n")}`, {
     status: 200,
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="SIPENA-Rekap-Semua-Lembaga-${dateStr}.csv"`,
+      "Content-Disposition": `attachment; filename="Tilik-Rekap-Semua-Lembaga-${dateStr}.csv"`,
     },
   });
 }

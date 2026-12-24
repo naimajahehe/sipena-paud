@@ -4,10 +4,10 @@ import { AlertCircle, Check, Loader2, PenLine } from "lucide-react";
 import type { SaveStatus as Status } from "@/lib/autosave";
 
 const VIEW = {
-  saved: { icon: Check, label: "Tersimpan", className: "text-emerald-800" },
-  pending: { icon: PenLine, label: "Belum tersimpan", className: "text-amber-900" },
+  saved: { icon: Check, label: "Tersimpan", className: "text-muted" },
+  pending: { icon: PenLine, label: "Belum tersimpan", className: "text-sun-ink" },
   saving: { icon: Loader2, label: "Menyimpan…", className: "text-muted" },
-  error: { icon: AlertCircle, label: "Gagal tersimpan", className: "text-rose-800" },
+  error: { icon: AlertCircle, label: "Gagal tersimpan", className: "text-danger" },
 } as const;
 
 export function SaveStatus({
@@ -31,7 +31,7 @@ export function SaveStatus({
         <button
           type="button"
           onClick={onRetry}
-          className="rounded-lg bg-rose-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-800"
+          className="rounded-lg bg-danger px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90"
         >
           Coba lagi
         </button>

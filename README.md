@@ -1,4 +1,4 @@
-# SIPENA · Sistem Evaluasi Pembelajaran PAUD
+# Tilik · Sistem Evaluasi Pembelajaran PAUD
 
 Platform web berbasis **Next.js App Router + Neon Postgres + Drizzle ORM + Better Auth** untuk evaluasi mutu pembelajaran PAUD menggunakan **38 indikator tervalidasi** (Perencanaan, Pelaksanaan, Dukungan, dan Hasil Pembelajaran), laporan cetak PDF Kategori A–D, dasbor rekap Admin, serta modul **Uji Instrumen** (Aiken's V dengan koreksi Holm & Linear Weighted Cohen's Kappa).
 

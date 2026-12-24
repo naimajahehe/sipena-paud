@@ -55,7 +55,7 @@ function SignInForm() {
           {error && (
             <div
               role="alert"
-              className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+              className="mt-4 rounded-xl border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger"
             >
               {error}
             </div>
@@ -129,7 +129,7 @@ function SignInForm() {
             Belum memiliki akun?{" "}
             <Link
               href="/daftar"
-              className="font-semibold text-leaf underline underline-offset-4 hover:text-leaf"
+              className="font-semibold text-brand underline underline-offset-4 "
             >
               Daftar sebagai Evaluator
             </Link>

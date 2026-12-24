@@ -195,7 +195,7 @@ export function AdminDashboardClient({
         <div className="rounded-3xl bg-white p-5">
           <div className="flex items-center justify-between text-xs font-semibold text-muted">
             <span>Evaluasi Selesai</span>
-            <FileCheck2 className="h-4 w-4 text-leaf" />
+            <FileCheck2 className="h-4 w-4 text-brand" />
           </div>
           <div className="font-number mt-2 text-4xl text-ink">
             {stats.completedCount}
@@ -223,7 +223,7 @@ export function AdminDashboardClient({
             <span>Rata-rata Ketercapaian</span>
             <Shield className="h-4 w-4 text-muted" />
           </div>
-          <div className="font-number mt-2 text-4xl text-leaf">
+          <div className="font-number mt-2 text-4xl text-brand">
             {formatDecimalId(stats.avgPct, 1)}%
           </div>
           <div className="mt-1 text-xs text-muted">
@@ -258,7 +258,7 @@ export function AdminDashboardClient({
               return (
                 <div
                   key={code}
-                  className={`rounded-xl border p-3 text-center ${cat.badgeClass}`}
+                  className={`rounded-xl bg-mist p-3 text-center`}
                 >
                   <div className="text-2xl font-extrabold tabular-nums">
                     {stats.categoryCounts[code]}
@@ -286,11 +286,8 @@ export function AdminDashboardClient({
                 </span>
                 <div className="h-2.5 overflow-hidden rounded-full bg-soft">
                   <div
-                    className="h-full rounded-full"
-                    style={{
-                      width: `${dim.avgPct}%`,
-                      backgroundColor: dim.color,
-                    }}
+                    className="h-full rounded-full bg-brand"
+                    style={{ width: `${dim.avgPct}%` }}
                   />
                 </div>
                 <b className="text-right tabular-nums text-ink">
@@ -422,7 +419,7 @@ export function AdminDashboardClient({
                               Kat. {cat.code}
                             </span>
                           ) : (
-                            <span className="inline-block rounded-lg bg-sun-soft px-2 py-0.5 text-xs font-bold text-sun-ink">
+                            <span className="inline-block rounded-lg bg-soft px-2 py-0.5 text-xs font-bold text-muted">
                               Draf {ev.answeredCount}/{TOTAL_INDICATORS}
                             </span>
                           )}
@@ -491,8 +488,8 @@ export function AdminDashboardClient({
                       <span
                         className={`inline-block rounded-lg px-2.5 py-0.5 text-xs font-bold ${
                           u.role === "admin"
-                            ? "bg-sun-soft text-sun-ink"
-                            : "bg-soft text-leaf"
+                            ? "bg-ink text-white"
+                            : "bg-soft text-brand"
                         }`}
                       >
                         {u.role === "admin" ? "Admin" : "Evaluator"}

@@ -13,7 +13,7 @@ const youngSerif = Young_Serif({
 });
 
 export const metadata: Metadata = {
-  title: "SIPENA · Sistem Evaluasi Pembelajaran PAUD",
+  title: "Tilik · Sistem Evaluasi Pembelajaran PAUD",
   description:
     "Platform evaluasi mutu pembelajaran PAUD berbasis 38 indikator tervalidasi (Perencanaan, Pelaksanaan, Dukungan, dan Hasil Pembelajaran) serta modul Uji Instrumen Aiken's V & Cohen's Kappa.",
 };

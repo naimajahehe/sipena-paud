@@ -68,7 +68,7 @@ export function EvaluationReportClient({
   function handleExportJson() {
     const payload = {
       exportedAt: new Date().toISOString(),
-      instrumentVersion: "SIPENA-38-V1",
+      instrumentVersion: "TILIK-38-V1",
       evaluation,
       summary: {
         totalScore: summary.totalScore,
@@ -84,7 +84,7 @@ export function EvaluationReportClient({
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `SIPENA-Laporan-${(evaluation.satuanPaud || "PAUD")
+    a.download = `Tilik-Laporan-${(evaluation.satuanPaud || "PAUD")
       .replace(/[^a-zA-Z0-9]+/g, "-")
       .slice(0, 40)}-${evaluation.tanggalEvaluasi || "laporan"}.json`;
     a.click();
@@ -104,7 +104,7 @@ export function EvaluationReportClient({
       <div className="no-print flex flex-wrap items-center justify-between gap-3">
         <Link
           href={backHref}
-          className="inline-flex items-center gap-1.5 rounded-full bg-soft px-4 py-2 text-sm font-semibold text-ink hover:bg-soft-hover"
+          className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-ink hover:bg-mist"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Kembali</span>
@@ -114,7 +114,7 @@ export function EvaluationReportClient({
           {canEdit && (
             <Link
               href={`/evaluasi/${evaluation.id}`}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-control bg-white px-4 py-2 text-sm font-semibold text-ink hover:bg-mist"
+              className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-ink hover:bg-mist"
             >
               <Edit3 className="h-4 w-4" />
               <span>Edit Evaluasi</span>
@@ -123,7 +123,7 @@ export function EvaluationReportClient({
           <button
             type="button"
             onClick={handleExportJson}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-control bg-white px-4 py-2 text-sm font-semibold text-ink hover:bg-mist"
+            className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-ink hover:bg-mist"
           >
             <Download className="h-4 w-4" />
             <span>Unduh JSON</span>
@@ -142,7 +142,7 @@ export function EvaluationReportClient({
       </div>
 
       {!isFinal && (
-        <section className="rounded-2xl border border-amber-300 bg-amber-50 p-5 text-amber-950">
+        <section className="rounded-2xl border border-sun-soft bg-sun-soft p-5 text-sun-ink">
           <h2 className="text-lg font-bold">Draf, bukan laporan resmi</h2>
           <p className="mt-1 text-sm">
             {missingCount > 0
@@ -168,8 +168,8 @@ export function EvaluationReportClient({
           <div>
             <div className="text-xs font-bold text-muted">
               {isFinal
-                ? "SIPENA · Laporan Resmi Evaluasi Pembelajaran PAUD"
-                : "SIPENA · Draf Evaluasi Pembelajaran PAUD"}
+                ? "Tilik · Laporan Resmi Evaluasi Pembelajaran PAUD"
+                : "Tilik · Draf Evaluasi Pembelajaran PAUD"}
             </div>
             <h1 className="mt-1 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
               {evaluation.namaProgram || "Evaluasi Pembelajaran PAUD"}
@@ -180,7 +180,7 @@ export function EvaluationReportClient({
             </p>
           </div>
           <span
-            className={`inline-flex items-center rounded-xl border px-3.5 py-1.5 text-xs font-bold ${isFinal ? summary.category.badgeClass : "border-amber-300 bg-amber-100 text-amber-950"}`}
+            className={`inline-flex items-center rounded-xl border px-3.5 py-1.5 text-xs font-bold ${isFinal ? summary.category.badgeClass : "border-soft bg-soft text-muted"}`}
           >
             {isFinal ? summary.category.title : "Draf"}
           </span>
@@ -366,10 +366,10 @@ export function EvaluationReportClient({
                 <td className="border border-line px-3 py-2.5 text-center tabular-nums">
                   {summary.totalScore}
                 </td>
-                <td className="border border-line px-3 py-2.5 text-center tabular-nums text-leaf">
+                <td className="border border-line px-3 py-2.5 text-center tabular-nums text-brand">
                   {formatDecimalId(summary.percentage, 2)}%
                 </td>
-                <td className="border border-line px-3 py-2.5 text-center text-xs text-leaf">
+                <td className="border border-line px-3 py-2.5 text-center text-xs text-brand">
                   {isFinal ? summary.category.title : "Belum ditetapkan"}
                 </td>
               </tr>
@@ -415,19 +415,19 @@ export function EvaluationReportClient({
             {summary.weakIndicators.slice(0, 6).map((item) => (
               <div
                 key={item.code}
-                className="print-break-avoid rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 text-xs"
+                className="print-break-avoid rounded-xl border border-line bg-mist p-3.5 text-xs"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <strong className="text-sun-ink">
+                  <strong>
                     {item.code} · {item.aspect} ({item.dimensionName})
                   </strong>
-                  <span className="rounded-md bg-amber-200/80 px-2 py-0.5 font-bold text-amber-950">
+                  <span className="rounded-md bg-soft-hover px-2 py-0.5 font-bold">
                     Skor {item.score}
                   </span>
                 </div>
-                <p className="mt-1 text-sun-ink">{item.statement}</p>
+                <p className="mt-1 text-muted">{item.statement}</p>
                 {item.note && (
-                  <p className="mt-1 italic text-sun-ink">
+                  <p className="mt-1 italic text-muted">
                     Bukti/Catatan: {item.note}
                   </p>
                 )}
@@ -440,7 +440,7 @@ export function EvaluationReportClient({
             atau 2.
           </p>
         ) : (
-          <p className="mt-2 rounded-xl bg-emerald-50 p-3.5 text-xs font-medium text-emerald-900">
+          <p className="mt-2 rounded-xl bg-mist p-3.5 text-xs font-medium text-ink">
             Seluruh indikator mencapai skor 3 (Terpenuhi) atau 4 (Sangat
             Terpenuhi). Dokumentasikan praktik baik yang sudah konsisten untuk
             dipertahankan dan dibagikan.
@@ -475,7 +475,7 @@ export function EvaluationReportClient({
                   <span>Simpan Rekomendasi</span>
                 </button>
                 {savedNotice && (
-                  <span className="text-xs font-medium text-leaf">
+                  <span className="text-xs font-medium text-brand">
                     {savedNotice}
                   </span>
                 )}
@@ -530,7 +530,7 @@ export function EvaluationReportClient({
                   <div key={ind.code} className="print-break-avoid py-3 text-sm">
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="min-w-0 flex-1">
-                        <span className="mr-2 inline-block rounded bg-soft px-1.5 py-0.5 text-xs font-bold text-leaf">
+                        <span className="mr-2 inline-block rounded bg-soft px-1.5 py-0.5 text-xs font-bold text-brand">
                           {ind.code}
                         </span>
                         <span className="font-bold text-ink">
@@ -546,7 +546,7 @@ export function EvaluationReportClient({
                         )}
                       </div>
                       <div className="shrink-0 text-right">
-                        <span className="inline-block rounded-lg bg-mist px-2.5 py-1 text-xs font-bold text-leaf">
+                        <span className="inline-block rounded-lg bg-mist px-2.5 py-1 text-xs font-bold text-brand">
                           {score > 0 ? `Skor ${score}` : "Kosong"}
                         </span>
                         {scaleObj && (

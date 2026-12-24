@@ -58,7 +58,7 @@ export async function GET(request: Request) {
         .leftJoin(userTable, eq(evaluations.userId, userTable.id))
         .orderBy(desc(evaluations.updatedAt));
 
-      metric("sipena.evaluations.list", 1, { outcome: "success", scope: "admin" });
+      metric("tilik.evaluations.list", 1, { outcome: "success", scope: "admin" });
       return NextResponse.json({
         items: rows.map((r) => ({
           ...r.evaluation,
@@ -75,14 +75,14 @@ export async function GET(request: Request) {
       .where(eq(evaluations.userId, currentUser.id))
       .orderBy(desc(evaluations.updatedAt));
 
-    metric("sipena.evaluations.list", 1, { outcome: "success", scope: "self" });
+    metric("tilik.evaluations.list", 1, { outcome: "success", scope: "self" });
     return NextResponse.json({ items: rows });
   } catch (error) {
     console.error("GET /api/evaluations error:", error);
-    metric("sipena.evaluations.list", 1, { outcome: "error" });
+    metric("tilik.evaluations.list", 1, { outcome: "error" });
     return NextResponse.json({ error: "Gagal memuat daftar evaluasi." }, { status: 500 });
   } finally {
-    metric("sipena.evaluations.duration_ms", performance.now() - startedAt, { method: "GET" });
+    metric("tilik.evaluations.duration_ms", performance.now() - startedAt, { method: "GET" });
   }
 }
 
@@ -172,16 +172,16 @@ export async function POST(request: Request) {
       })
       .returning();
 
-    metric("sipena.evaluations.created", 1, {
+    metric("tilik.evaluations.created", 1, {
       outcome: "success",
       status: created.status,
     });
     return NextResponse.json({ item: created }, { status: 201 });
   } catch (error) {
     console.error("POST /api/evaluations error:", error);
-    metric("sipena.evaluations.created", 1, { outcome: "error" });
+    metric("tilik.evaluations.created", 1, { outcome: "error" });
     return NextResponse.json({ error: "Gagal membuat evaluasi baru." }, { status: 500 });
   } finally {
-    metric("sipena.evaluations.duration_ms", performance.now() - startedAt, { method: "POST" });
+    metric("tilik.evaluations.duration_ms", performance.now() - startedAt, { method: "POST" });
   }
 }

@@ -8,24 +8,24 @@
   --text-xs: 0.8125rem;
   --text-xs--line-height: 1.5;
 
-  --color-ink: #12332e;
-  --color-muted: #4a6068;
-  --color-ground: #f6fafc;
-  --color-mist: #eff6f9;
-  --color-soft: #e3eff5;
-  --color-soft-hover: #cfe3ec;
-  --color-line: #d8e4ea;
-  --color-control: #a9c0ca;
+  /* Satu warna utama (biru pulpen). Kuning hanya untuk aksen kecil dan
+     peringatan, merah hanya untuk kesalahan. */
+  --color-ink: #17203d;
+  --color-muted: #545d78;
+  --color-ground: #f6f8fd;
+  --color-mist: #f1f4fc;
+  --color-soft: #e4eaf9;
+  --color-soft-hover: #d3ddf5;
+  --color-line: #dce3f2;
+  --color-control: #a7b2d0;
 
-  --color-sky: #bfe3f2;
-  --color-sun: #ffb938;
-  --color-sun-soft: #ffedbd;
-  --color-sun-ink: #653f00;
-  --color-leaf: #176049;
+  --color-brand: #2747b5;
+  --color-brand-deep: #1c358f;
+  --color-focus: #2747b5;
 
-  --color-brand: #c8451a;
-  --color-brand-deep: #a43510;
-  --color-focus: #1f6f94;
+  --color-sun: #ffc53d;
+  --color-sun-soft: #fff1cc;
+  --color-sun-ink: #5f3f00;
 
   --color-danger: #a3163a;
   --color-danger-soft: #fdeaee;
@@ -76,7 +76,7 @@
 }
 
 .gauge-ring {
-  background: conic-gradient(var(--gauge-color, var(--color-leaf)) var(--angle, 0deg), var(--color-soft) 0);
+  background: conic-gradient(var(--gauge-color, var(--color-brand)) var(--angle, 0deg), var(--color-soft) 0);
 }
 
 @media print {
@@ -87,7 +87,7 @@
 
   body {
     background: #ffffff !important;
-    color: #183e35 !important;
+    color: var(--color-ink) !important;
     font-size: 11px !important;
   }
 
@@ -106,7 +106,7 @@
   }
 
   .print-card {
-    border: 1px solid #d5dfd7 !important;
+    border: 1px solid var(--color-line) !important;
     box-shadow: none !important;
     border-radius: 8px !important;
   }

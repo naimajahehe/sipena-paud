@@ -22,7 +22,7 @@ export const QUALITY_CATEGORIES: Record<CategoryCode, QualityCategory> = {
     title: "Kategori A (Sangat Baik / Mandiri)",
     shortLabel: "Sangat Baik / Mandiri",
     rangeLabel: "86% – 100%",
-    badgeClass: "bg-emerald-100 text-emerald-900 border-emerald-200",
+    badgeClass: "bg-brand text-white border-brand",
     description:
       "Program pembelajaran berjalan sangat sistematis, efektif, holistik, dan dapat menjadi praktik baik rujukan.",
   },
@@ -31,7 +31,7 @@ export const QUALITY_CATEGORIES: Record<CategoryCode, QualityCategory> = {
     title: "Kategori B (Baik / Berkembang)",
     shortLabel: "Baik / Berkembang",
     rangeLabel: "71% – 85%",
-    badgeClass: "bg-teal-100 text-teal-900 border-teal-200",
+    badgeClass: "bg-soft-hover text-ink border-soft-hover",
     description:
       "Program pembelajaran berjalan baik dan konsisten pada sebagian besar indikator, dengan beberapa ruang penguatan.",
   },
@@ -40,7 +40,7 @@ export const QUALITY_CATEGORIES: Record<CategoryCode, QualityCategory> = {
     title: "Kategori C (Cukup / Rintisan)",
     shortLabel: "Cukup / Rintisan",
     rangeLabel: "56% – 70%",
-    badgeClass: "bg-amber-100 text-amber-900 border-amber-200",
+    badgeClass: "bg-soft text-ink border-soft",
     description:
       "Program pembelajaran sudah berjalan namun masih memerlukan perbaikan terarah pada beberapa dimensi.",
   },
@@ -49,7 +49,7 @@ export const QUALITY_CATEGORIES: Record<CategoryCode, QualityCategory> = {
     title: "Kategori D (Perlu Pendampingan Khusus)",
     shortLabel: "Perlu Pendampingan Khusus",
     rangeLabel: "< 56%",
-    badgeClass: "bg-rose-100 text-rose-900 border-rose-200",
+    badgeClass: "bg-sun-soft text-sun-ink border-sun-soft",
     description:
       "Program pembelajaran memerlukan pendampingan intensif dan perbaikan menyeluruh sejak perencanaan hingga evaluasi.",
   },
@@ -71,7 +71,6 @@ export interface DimensionSummary {
   id: string;
   name: string;
   shortName: string;
-  color: string;
   indicatorCount: number;
   answeredCount: number;
   score: number;
@@ -134,7 +133,6 @@ export function computeEvaluationSummary(
       id: dim.id,
       name: dim.name,
       shortName: dim.shortName,
-      color: dim.color,
       indicatorCount: dim.indicators.length,
       answeredCount: dimAnswered,
       score: dimScore,

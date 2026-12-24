@@ -88,11 +88,11 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ error: "Pengguna tidak ditemukan." }, { status: 404 });
     }
 
-    metric("sipena.admin.role_updated", 1, { outcome: "success", role });
+    metric("tilik.admin.role_updated", 1, { outcome: "success", role });
     return NextResponse.json({ user: updated });
   } catch (error) {
     console.error("PATCH /api/admin/users error:", error);
-    metric("sipena.admin.role_updated", 1, { outcome: "error" });
+    metric("tilik.admin.role_updated", 1, { outcome: "error" });
     return NextResponse.json({ error: "Gagal mengubah peran pengguna." }, { status: 500 });
   }
 }
